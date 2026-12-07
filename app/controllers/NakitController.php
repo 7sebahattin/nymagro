@@ -47,6 +47,7 @@ final class NakitController extends Controller
             $data = [
                 'kasa_id'       => $kasaId,
                 'cari_id'       => !empty($_POST['cari_id']) ? (int)$_POST['cari_id'] : null,
+                'fatura_id'     => !empty($_POST['fatura_id']) ? (int)$_POST['fatura_id'] : null,
                 'islem_tipi'    => $_POST['islem_tipi'], // 'giris' (tahsilat) | 'cikis' (ödeme)
                 'odeme_yontemi' => $odemeYontemi,
                 'tutar'         => Tutar::coz($_POST['tutar'] ?? 0),

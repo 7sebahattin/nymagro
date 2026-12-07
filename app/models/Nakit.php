@@ -75,6 +75,10 @@ class Nakit
         if (!empty($data['cari_id'])) {
             TenantContext::assertSirketKaydi('cariler', (int)$data['cari_id'], 'Cari bulunamadı veya bu şirkete ait değil.');
         }
+        $seciliFaturaId = !empty($data['fatura_id']) ? (int)$data['fatura_id'] : 0;
+        if ($seciliFaturaId > 0) {
+            TenantContext::assertSirketKaydi('faturalar', $seciliFaturaId, 'Seçilen fatura bulunamadı veya bu şirkete ait değil.');
+        }
         $this->db->begin();
         try {
             // 1. Hareketi ekle
@@ -84,6 +88,7 @@ class Nakit
                 'hareket_tipi'  => $hareketTipi,
                 'odeme_yontemi' => $data['odeme_yontemi'] ?? null,
                 'cari_id'       => $data['cari_id'] ?? null,
+                'fatura_id'     => $seciliFaturaId > 0 ? $seciliFaturaId : null,
                 'islem_tipi'    => $islemTipi, // 'giris' veya 'cikis'
                 'tutar'         => $data['tutar'],
                 'tarih'         => $data['tarih'] ?? date('Y-m-d H:i:s'),
@@ -105,12 +110,15 @@ class Nakit
             if (!empty($data['cari_id'])) {
                 require_once MODELS_PATH . '/Fatura.php';
                 $faturaModel = new Fatura();
-                // Tahsilat/ödemeyi carinin açık faturalarına en eskiden yeniye
-                // (FIFO) dağıt — aksi halde fatura listesindeki "Kalan" sütunu
-                // ve "Bekleyen Tahsilat" kartı bu ödemeden sonra da hep ilk
-                // tutarda donuk kalır (cariler.bakiye doğru güncellenirken,
-                // faturalar.kalan_tutar hiç güncellenmemiş olurdu).
-                $faturaModel->fifoOdemeDagit((int)$data['cari_id'], $islemTipi, (float)$data['tutar'], $id);
+                if ($seciliFaturaId > 0 && method_exists($faturaModel, 'seciliFaturayaOdemeDagit')) {
+                    $faturaModel->seciliFaturayaOdemeDagit((int)$data['cari_id'], $seciliFaturaId, $islemTipi, (float)$data['tutar'], $id);
+                } else {
+                    // Tahsilat/ödemeyi carinin açık faturalarına en eskiden yeniye
+                    // (FIFO) dağıt — aksi halde fatura listesindeki "Kalan" sütunu
+                    // ve "Bekleyen Tahsilat" kartı bu ödemeden sonra da hep ilk
+                    // tutarda donuk kalır.
+                    $faturaModel->fifoOdemeDagit((int)$data['cari_id'], $islemTipi, (float)$data['tutar'], $id);
+                }
                 $faturaModel->recomputeCariBalance((int)$data['cari_id']);
             }
 

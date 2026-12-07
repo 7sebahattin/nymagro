@@ -89,24 +89,50 @@ $toplamFatura = $sumInvoices($faturaGecmisi);
 $toplamNakit = $sumPayments($odemeGecmisi, $isMusteri ? 'giris' : 'cikis');
 $otherNakit = $sumPayments($odemeGecmisi, $isMusteri ? 'cikis' : 'giris');
 $initials = mb_strtoupper(mb_substr((string)($cari['unvan'] ?? $entityTitle), 0, 1));
+
+$kayitliNot = trim((string)($cari['notlar'] ?? ''));
+$notVar = $kayitliNot !== '';
+
+$acikFaturalar = [];
+foreach ($faturaGecmisi as $fRow) {
+    $fDurum = (string)($fRow['durum'] ?? '');
+    $fKalan = (float)($fRow['kalan_tutar'] ?? 0);
+    if ($fDurum !== 'iptal' && $fDurum !== 'taslak' && $fKalan > 0.004) {
+        $acikFaturalar[] = $fRow;
+    }
+}
 ?>
 
 <style>
 .cd-page{display:flex;flex-direction:column;gap:18px}
 .cd-hero-row{display:grid;grid-template-columns:1fr;gap:22px}
-.cd-profile{border-radius:4px;background:var(--card-bg);border:1px solid var(--border);border-left:4px solid var(--accent);box-shadow:0 10px 25px rgba(15,23,42,.18);padding:20px 28px}
-.cd-profile-main{display:flex;align-items:center;gap:24px}
-.cd-avatar{width:76px;height:76px;border-radius:50%;background:var(--accent);border:4px solid var(--border2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;font-weight:900;flex:0 0 auto}
-.cd-profile h2{margin:0;color:var(--text);font-size:24px;font-weight:900;letter-spacing:.02em;text-transform:uppercase;line-height:1.2}
-.cd-profile small{display:block;margin-top:7px;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
-.cd-note-inline{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.cd-profile{border-radius:8px;background:var(--card-bg);border:1px solid var(--border);border-left:4px solid var(--accent);box-shadow:0 10px 25px rgba(15,23,42,.18);padding:18px 24px}
+.cd-profile-main{display:flex;align-items:flex-start;gap:20px}
+.cd-profile-info{flex:1;min-width:0}
+.cd-profile-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cd-avatar{width:68px;height:68px;border-radius:50%;background:var(--accent);border:4px solid var(--border2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:900;flex:0 0 auto}
+.cd-profile h2{margin:0;color:var(--text);font-size:22px;font-weight:900;letter-spacing:.02em;text-transform:uppercase;line-height:1.2}
+.cd-profile small{display:block;margin-top:5px;color:var(--muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+.cd-note-trigger{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid var(--border2);background:var(--surface-2);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.cd-note-trigger:hover{background:var(--card-bg);border-color:var(--accent);color:var(--text)}
+.cd-note-trigger i{color:var(--warning);font-size:13px}
+.cd-note-badge{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:12px;padding:9px 12px;border-radius:8px;background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.28);color:var(--text);font-size:13px;line-height:1.45}
+.cd-note-badge-text{display:flex;align-items:flex-start;gap:8px;min-width:0;word-break:break-word;white-space:pre-line}
+.cd-note-badge-text i{color:var(--warning);margin-top:3px;flex-shrink:0}
+.cd-note-badge-edit{border:none;background:transparent;color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;padding:2px 6px;border-radius:5px}
+.cd-note-badge-edit:hover{background:var(--surface-2);color:var(--text)}
+.cd-note-inline{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:none}
+.cd-note-inline.open{display:block}
 .cd-note-inline label{display:block;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
-.cd-note-inline textarea{width:100%;min-height:44px;border:1px solid var(--border2);border-radius:6px;background:var(--surface-2);color:var(--text);resize:vertical;outline:0;font-size:13.5px;padding:8px 10px}
+.cd-note-inline textarea{width:100%;min-height:60px;border:1px solid var(--border2);border-radius:7px;background:var(--surface-2);color:var(--text);resize:vertical;outline:0;font-size:13.5px;padding:8px 10px}
 .cd-note-inline textarea:focus{border-color:var(--accent)}
-.cd-note-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
-.cd-note-actions button{border:0;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:800}
-.cd-note-save{background:#22c55e;color:#fff}
+.cd-note-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px}
+.cd-note-actions button{border:0;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.cd-note-save{background:#059669;color:#fff}
+.cd-note-save:hover{background:#047857;color:#fff}
 .cd-note-clear{background:var(--surface-2);color:var(--text2)}
+.cd-note-clear:hover{color:var(--text)}
+.cd-note-status{font-size:12px;font-weight:600;color:var(--success);margin-right:auto}
 .cd-summary{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:18px}
 .cd-stat{min-height:82px;border-radius:10px;color:#fff;box-shadow:0 4px 12px rgba(15,23,42,.16);display:grid;grid-template-columns:72px 1fr;align-items:center;overflow:hidden;position:relative;transition:transform .22s cubic-bezier(.22,.61,.36,1),box-shadow .22s ease,filter .22s ease;will-change:transform}
 .cd-stat:hover{transform:translateY(-4px) scale(1.028);box-shadow:0 14px 28px rgba(15,23,42,.30);filter:brightness(1.05);z-index:2}
@@ -159,14 +185,15 @@ $initials = mb_strtoupper(mb_substr((string)($cari['unvan'] ?? $entityTitle), 0,
 .cd-btn-det:hover{filter:brightness(1.15);color:#fff}
 .cd-status{color:var(--danger);font-weight:600}
 .cd-empty{background:rgba(245,158,11,.14);color:var(--warning);padding:16px;border-radius:8px;font-size:13.5px;font-weight:500}
-.cd-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin-top:12px;font-size:13px;color:var(--text2)}
+.cd-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin-top:10px;font-size:13px;color:var(--text2)}
 .cd-info-grid strong{color:var(--text)}
 .cd-mobile-info{display:none}
 .cd-alert{border-radius:8px;padding:12px 14px;font-size:13.5px;font-weight:700}
 .cd-alert.success{background:rgba(34,197,94,.15);color:var(--success)}.cd-alert.error{background:rgba(239,68,68,.15);color:var(--danger)}
+.cd-inv-hint{font-size:12px;color:var(--muted);margin-top:5px}
 @media(max-width:1180px){.cd-summary{grid-template-columns:repeat(2,minmax(180px,1fr))}.cd-panels{grid-template-columns:1fr}}
 @media(max-width:760px){
-  .cd-profile{padding:18px}.cd-profile-main{gap:14px}.cd-profile h2{font-size:19px}.cd-avatar{width:60px;height:60px;font-size:24px}
+  .cd-profile{padding:16px}.cd-profile-main{gap:12px}.cd-profile h2{font-size:18px}.cd-avatar{width:54px;height:54px;font-size:22px}
   .cd-summary{grid-template-columns:1fr}.cd-stat{grid-template-columns:64px 1fr}
   .cd-actions{display:grid;grid-template-columns:1fr 1fr}.cd-btn{justify-content:center}
   .cd-actions .dropdown{width:100%}.cd-actions .dropdown .cd-btn{width:100%}.cd-more .dropdown-menu{min-width:100%}
@@ -184,9 +211,17 @@ $initials = mb_strtoupper(mb_substr((string)($cari['unvan'] ?? $entityTitle), 0,
     <div class="cd-profile">
       <div class="cd-profile-main">
         <div class="cd-avatar"><?= htmlspecialchars($initials) ?></div>
-        <div>
-          <h2><?= htmlspecialchars($cari['unvan'] ?? '-') ?></h2>
-          <small><?= htmlspecialchars($entityTitle) ?> kartı</small>
+        <div class="cd-profile-info">
+          <div class="cd-profile-top">
+            <div>
+              <h2><?= htmlspecialchars($cari['unvan'] ?? '-') ?></h2>
+              <small><?= htmlspecialchars($entityTitle) ?> kartı</small>
+            </div>
+            <button type="button" class="cd-note-trigger" id="cdNoteToggleBtn" onclick="cdToggleNoteEditor()">
+              <i class="fa-regular fa-note-sticky"></i>
+              <span id="cdNoteToggleText"><?= $notVar ? 'Notu Düzenle' : 'Not Ekle' ?></span>
+            </button>
+          </div>
           <div class="cd-info-grid">
             <span><strong>Telefon:</strong> <?= htmlspecialchars(($cari['telefon'] ?? '') !== '' ? $cari['telefon'] : ($cari['cep_telefon'] ?? '-')) ?></span>
             <span><strong>E-posta:</strong> <?= htmlspecialchars($cari['eposta'] ?? '-') ?></span>
@@ -196,12 +231,24 @@ $initials = mb_strtoupper(mb_substr((string)($cari['unvan'] ?? $entityTitle), 0,
         </div>
       </div>
 
-      <div class="cd-note-inline">
-        <label for="cdNote">Not</label>
-        <textarea id="cdNote" placeholder="Bu <?= htmlspecialchars($entityLabel) ?> ile ilgili not kaydetmek için tıklayın."><?= htmlspecialchars($cari['notlar'] ?? '') ?></textarea>
+      <div class="cd-note-badge" id="cdNotePreview" style="<?= $notVar ? '' : 'display:none;' ?>">
+        <div class="cd-note-badge-text">
+          <i class="fa-solid fa-note-sticky"></i>
+          <span id="cdNotePreviewText"><?= htmlspecialchars($kayitliNot) ?></span>
+        </div>
+        <button type="button" class="cd-note-badge-edit" onclick="cdToggleNoteEditor(true)" title="Notu düzenle">
+          <i class="fa-solid fa-pen"></i>
+        </button>
+      </div>
+
+      <div class="cd-note-inline" id="cdNoteEditor">
+        <label for="cdNote">Firma Notu</label>
+        <textarea id="cdNote" placeholder="Bu <?= htmlspecialchars($entityLabel) ?> ile ilgili not yazın..."><?= htmlspecialchars($kayitliNot) ?></textarea>
         <div class="cd-note-actions">
+          <span class="cd-note-status" id="cdNoteStatus"></span>
           <button type="button" class="cd-note-clear" onclick="document.getElementById('cdNote').value=''">Temizle</button>
-          <button type="button" class="cd-note-save" onclick="cdSaveNote()">Notu Kaydet</button>
+          <button type="button" class="cd-note-clear" onclick="cdToggleNoteEditor(false)">Vazgeç</button>
+          <button type="button" class="cd-note-save" onclick="cdSaveNote()">Kaydet</button>
         </div>
       </div>
     </div>
@@ -428,6 +475,29 @@ $initials = mb_strtoupper(mb_substr((string)($cari['unvan'] ?? $entityTitle), 0,
           <input type="hidden" name="cari_id" value="<?= (int)($cari['id'] ?? 0) ?>">
           <input type="hidden" name="islem_tipi" id="pIslemTipi">
           <div class="mb-3">
+            <label class="form-label" for="pFaturaId">Ödenecek Fatura <span style="font-weight:400;color:var(--muted);">(İsteğe Bağlı)</span></label>
+            <select name="fatura_id" id="pFaturaId" class="form-select" onchange="cdPaymentInvoiceChanged(this)">
+              <?php if (empty($acikFaturalar)): ?>
+                <option value="">Açık fatura yok — Genel tahsilat/ödeme</option>
+              <?php else: ?>
+                <option value="">Seçilmedi (Otomatik en eski açık faturadan düş)</option>
+                <?php foreach ($acikFaturalar as $af):
+                  $afNo = (string)($af['fatura_no'] ?: ('#' . (int)$af['id']));
+                  $afKalanFmt = number_format((float)$af['kalan_tutar'], 2, ',', '.');
+                ?>
+                  <option value="<?= (int)$af['id'] ?>"
+                          data-kalan="<?= htmlspecialchars($afKalanFmt, ENT_QUOTES, 'UTF-8') ?>"
+                          data-no="<?= htmlspecialchars($afNo, ENT_QUOTES, 'UTF-8') ?>">
+                    <?= htmlspecialchars($afNo . ' — ' . $fmtDate($af['fatura_tarihi'] ?? '') . ' (Kalan: ' . $afKalanFmt . ' TL)') ?>
+                  </option>
+                <?php endforeach; ?>
+              <?php endif; ?>
+            </select>
+            <?php if (!empty($acikFaturalar)): ?>
+              <div class="cd-inv-hint">Fatura seçildiğinde kalan tutar otomatik doldurulur; isterseniz tutarı değiştirebilirsiniz.</div>
+            <?php endif; ?>
+          </div>
+          <div class="mb-3">
             <label class="form-label">Kasa / Hesap</label>
             <select name="kasa_id" class="form-select">
               <?php foreach (($kasaHesaplar ?? []) as $kh): ?>
@@ -455,15 +525,15 @@ $initials = mb_strtoupper(mb_substr((string)($cari['unvan'] ?? $entityTitle), 0,
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Tutar</label>
+            <label class="form-label" for="pTutarInput">Tutar</label>
             <div class="input-group">
-              <input type="text" name="tutar" class="form-control" placeholder="0,00" required>
+              <input type="text" name="tutar" id="pTutarInput" class="form-control" placeholder="0,00" required>
               <span class="input-group-text">TL</span>
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Açıklama</label>
-            <textarea name="aciklama" class="form-control" rows="2"></textarea>
+            <label class="form-label" for="pAciklamaInput">Açıklama</label>
+            <textarea name="aciklama" id="pAciklamaInput" class="form-control" rows="2" oninput="this.dataset.autoFilled='0'"></textarea>
           </div>
         </form>
       </div>
@@ -488,9 +558,36 @@ function cdToggleDetail(key, btn) {
   btn.textContent = isOpen ? '−' : '+';
   btn.classList.toggle('is-open', isOpen);
 }
+function cdPaymentInvoiceChanged(sel) {
+  const opt = sel.options[sel.selectedIndex];
+  const tutarInp = document.getElementById('pTutarInput');
+  const aciklamaInp = document.getElementById('pAciklamaInput');
+  const tip = (document.getElementById('pIslemTipi')?.value || 'giris');
+  const kalan = opt ? (opt.getAttribute('data-kalan') || '') : '';
+  const faturaNo = opt ? (opt.getAttribute('data-no') || '') : '';
+
+  if (kalan && tutarInp) {
+    tutarInp.value = kalan;
+  }
+  if (aciklamaInp) {
+    if (faturaNo && (aciklamaInp.value.trim() === '' || aciklamaInp.dataset.autoFilled === '1')) {
+      aciklamaInp.value = 'Fatura ' + faturaNo + (tip === 'giris' ? ' tahsilatı' : ' ödemesi');
+      aciklamaInp.dataset.autoFilled = '1';
+    } else if (!faturaNo && aciklamaInp.dataset.autoFilled === '1') {
+      aciklamaInp.value = '';
+      aciklamaInp.dataset.autoFilled = '0';
+    }
+  }
+}
 function openPaymentModal(tip) {
   document.getElementById('pIslemTipi').value = tip;
   document.getElementById('pModalTitle').innerText = tip === 'giris' ? 'Tahsilat Girişi' : 'Ödeme Çıkışı';
+  const faturaSel = document.getElementById('pFaturaId');
+  const tutarInp = document.getElementById('pTutarInput');
+  const aciklamaInp = document.getElementById('pAciklamaInput');
+  if (faturaSel) faturaSel.value = '';
+  if (tutarInp) tutarInp.value = '';
+  if (aciklamaInp) { aciklamaInp.value = ''; aciklamaInp.dataset.autoFilled = '0'; }
   new bootstrap.Modal(document.getElementById('paymentModal')).show();
 }
 async function savePayment() {
@@ -505,14 +602,44 @@ async function savePayment() {
     alert('İşlem kaydedilemedi!');
   }
 }
+function cdToggleNoteEditor(forceOpen) {
+  const editor = document.getElementById('cdNoteEditor');
+  const status = document.getElementById('cdNoteStatus');
+  if (!editor) return;
+  if (status) status.textContent = '';
+  const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !editor.classList.contains('open');
+  editor.classList.toggle('open', shouldOpen);
+  if (shouldOpen) {
+    const ta = document.getElementById('cdNote');
+    if (ta) setTimeout(() => ta.focus(), 30);
+  }
+}
 async function cdSaveNote() {
+  const ta = document.getElementById('cdNote');
+  const preview = document.getElementById('cdNotePreview');
+  const previewText = document.getElementById('cdNotePreviewText');
+  const toggleText = document.getElementById('cdNoteToggleText');
+  const status = document.getElementById('cdNoteStatus');
+  const text = ta ? ta.value.trim() : '';
+
   const fd = new FormData();
-  fd.append('notlar', document.getElementById('cdNote').value);
+  fd.append('notlar', text);
   try {
     const response = await fetch('<?= $noteEndpoint ?>', { method: 'POST', body: fd });
     const res = await response.json();
-    if (res.status === 'success') alert('Not kaydedildi.');
-    else alert(res.message || 'Not kaydedilemedi.');
+    if (res.status === 'success') {
+      if (preview && previewText) {
+        previewText.textContent = text;
+        preview.style.display = text !== '' ? '' : 'none';
+      }
+      if (toggleText) {
+        toggleText.textContent = text !== '' ? 'Notu Düzenle' : 'Not Ekle';
+      }
+      cdToggleNoteEditor(false);
+    } else {
+      if (status) { status.textContent = res.message || 'Not kaydedilemedi.'; }
+      else alert(res.message || 'Not kaydedilemedi.');
+    }
   } catch (e) {
     alert('Not kaydedilemedi.');
   }

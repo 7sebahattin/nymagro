@@ -90,6 +90,80 @@ final class ProfilController extends Controller
         $this->redirect($result['ok'] ? 'profil' : 'profil/sifre-degistir');
     }
 
+    /**
+     * POST /profil/mobil-pin-kaydet
+     * Her kullanıcının mobil alt navigasyonundaki (Ana Sayfa dışındaki) 3
+     * kısayol butonunu kendi tercihine göre kaydetmesini / sıfırlamasını sağlar.
+     */
+    public function mobil_pin_kaydet(): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['status' => 'error', 'message' => 'Geçersiz istek.']);
+            return;
+        }
+
+        $userId = AuthGuard::userId();
+        if ($userId <= 0) {
+            http_response_code(401);
+            echo json_encode(['status' => 'error', 'message' => 'Oturum gerekli.']);
+            return;
+        }
+
+        $reset = !empty($_POST['reset']);
+        $pins  = null;
+        if (!$reset) {
+            $ham = $_POST['pins'] ?? [];
+            if (is_string($ham)) {
+                $cozulmus = json_decode($ham, true);
+                $ham = is_array($cozulmus) ? $cozulmus : [];
+            }
+            if (!is_array($ham)) {
+                $ham = [];
+            }
+            $pins = method_exists('User', 'sanitizeMobileNavPins')
+                ? User::sanitizeMobileNavPins($ham)
+                : array_slice(array_values(array_unique(array_filter(array_map('strval', $ham)))), 0, 3);
+
+            if (count($pins) !== 3) {
+                echo json_encode([
+                    'status'  => 'error',
+                    'message' => 'Alt bar için tam 3 sayfa seçmelisiniz (Ana Sayfa sabittir).',
+                ]);
+                return;
+            }
+        }
+
+        try {
+            if (method_exists($this->users, 'saveMobileNavPins')) {
+                $kaydedilen = $this->users->saveMobileNavPins($userId, $pins);
+            } else {
+                if (function_exists('opcache_invalidate')) {
+                    @opcache_invalidate(MODELS_PATH . '/User.php', true);
+                }
+                $kaydedilen = $pins;
+            }
+
+            $_SESSION['user_mobile_nav_pins']     = $kaydedilen;
+            $_SESSION['user_mobile_nav_pins_uid'] = $userId;
+
+            echo json_encode([
+                'status'     => 'success',
+                'is_default' => $kaydedilen === null,
+                'pins'       => $kaydedilen ?? ['musteriler', 'satislar', 'alislar'],
+                'message'    => $kaydedilen === null
+                    ? 'Alt bar varsayılan kısayollara döndürüldü.'
+                    : 'Kişisel alt bar kısayollarınız kaydedildi.',
+            ]);
+        } catch (Throwable $e) {
+            echo json_encode([
+                'status'  => 'error',
+                'message' => $this->kullaniciHataMesaji($e, 'Alt bar tercihleri kaydedilemedi.'),
+            ]);
+        }
+    }
+
     private function currentUser(): array
     {
         $user = $this->users->find(AuthGuard::userId());

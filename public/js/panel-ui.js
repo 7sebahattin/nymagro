@@ -313,13 +313,206 @@
     });
   }
 
-  /* ── Mobil "Daha" paneli ───────────────────────────────────────────── */
+  /* ── Mobil "Daha" paneli & Kullanıcıya Özel Alt Bar Pin Editörü ────── */
   var dahaBtn = document.querySelector('.js-daha');
   var panel = document.getElementById('bnavMorePanel');
   var overlay = document.getElementById('bnavOverlay');
 
+  var pinToggleBtn = document.getElementById('bnavPinToggleBtn');
+  var pinTitle     = document.getElementById('bnavMoreTitle');
+  var pinCounter   = document.getElementById('bnavPinCounter');
+  var pinMsg       = document.getElementById('bnavPinMsg');
+  var pinGrid      = document.getElementById('bnavPinGrid');
+  var pinSaveBtn   = document.getElementById('bnavPinSaveBtn');
+  var pinCancelBtn = document.getElementById('bnavPinCancelBtn');
+  var pinResetBtn  = document.getElementById('bnavPinResetBtn');
+  var bnavBarInner = document.getElementById('bnavBarInner');
+  var moreGrid     = document.getElementById('bnavMoreNormalGrid');
+
+  var savedPins = [];
+  var draftPins = [];
+  if (panel) {
+    try {
+      var parsed = JSON.parse(panel.getAttribute('data-pins') || '[]');
+      if (Array.isArray(parsed)) savedPins = parsed.slice(0, 3);
+    } catch (e) { savedPins = []; }
+    draftPins = savedPins.slice();
+  }
+
+  function renderPinEditorState() {
+    if (!pinGrid) return;
+    var cards = pinGrid.querySelectorAll('.bnav-pin-card');
+    cards.forEach(function (card) {
+      var k = card.getAttribute('data-key');
+      var idx = draftPins.indexOf(k);
+      var pinned = idx !== -1;
+      card.classList.toggle('is-pinned', pinned);
+      card.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+      var badge = card.querySelector('.bnav-pin-order');
+      if (badge) badge.textContent = pinned ? String(idx + 1) : '';
+    });
+    if (pinCounter) pinCounter.textContent = draftPins.length + ' / 3';
+    if (pinSaveBtn) pinSaveBtn.disabled = draftPins.length !== 3;
+  }
+
+  function setPinEditMode(acik) {
+    if (!panel) return;
+    panel.classList.toggle('is-pin-editing', !!acik);
+    if (pinMsg) pinMsg.textContent = '';
+    if (pinTitle) pinTitle.textContent = acik ? 'Alt Bar Kısayollarını Seç' : 'Tüm Sayfalar';
+    if (pinToggleBtn) {
+      var sp = pinToggleBtn.querySelector('span');
+      if (sp) sp.textContent = acik ? 'Listeye Dön' : 'Alt Barı Düzenle';
+    }
+    if (acik) {
+      draftPins = savedPins.slice();
+      renderPinEditorState();
+    }
+  }
+
+  function applyPinsToDom(newPins) {
+    if (!bnavBarInner || !pinGrid || !moreGrid) return;
+    var base = window.NYM_BASE_URL || '';
+    var adayMap = {};
+    pinGrid.querySelectorAll('.bnav-pin-card').forEach(function (card) {
+      var k = card.getAttribute('data-key');
+      adayMap[k] = {
+        key: k,
+        ad: card.getAttribute('data-ad') || '',
+        bnavAd: card.getAttribute('data-bnav-ad') || '',
+        url: card.getAttribute('data-url') || '/',
+        ikon: card.getAttribute('data-ikon') || 'fa-circle',
+        aktif: card.getAttribute('data-aktif') === '1'
+      };
+    });
+
+    // Alt bardaki Ana Sayfa (ilk link) ve Daha (son buton) sabit; ortadaki 3 pin yenilenir
+    var existingLinks = bnavBarInner.querySelectorAll('a.bnav-item');
+    existingLinks.forEach(function (el) {
+      if (el.getAttribute('data-bnav-key') !== 'dashboard') el.remove();
+    });
+    var dahaEl = bnavBarInner.querySelector('.js-daha');
+    newPins.forEach(function (k) {
+      var item = adayMap[k];
+      if (!item) return;
+      var a = document.createElement('a');
+      a.href = base + item.url;
+      a.className = 'bnav-item' + (item.aktif ? ' active' : '');
+      a.setAttribute('data-bnav-key', item.key);
+      var wrap = document.createElement('span');
+      wrap.className = 'bnav-icon-wrap' + (item.aktif ? ' active' : '');
+      var ico = document.createElement('i');
+      ico.className = 'fa-solid ' + item.ikon + ' bnav-icon';
+      wrap.appendChild(ico);
+      var lbl = document.createElement('span');
+      lbl.className = 'bnav-label';
+      lbl.textContent = item.bnavAd;
+      a.appendChild(wrap);
+      a.appendChild(lbl);
+      bnavBarInner.insertBefore(a, dahaEl);
+    });
+
+    // "Daha" normal grid'ini de pinlenmeyen öğelerle senkronla
+    var statics = Array.prototype.slice.call(moreGrid.querySelectorAll('a[data-bnav-static="1"]'));
+    moreGrid.innerHTML = '';
+    pinGrid.querySelectorAll('.bnav-pin-card').forEach(function (card) {
+      var k = card.getAttribute('data-key');
+      if (newPins.indexOf(k) !== -1) return;
+      var item = adayMap[k];
+      if (!item) return;
+      var a = document.createElement('a');
+      a.href = base + item.url;
+      a.className = 'bnav-more-item' + (item.aktif ? ' active' : '');
+      a.setAttribute('data-bnav-key', item.key);
+      var ico = document.createElement('i');
+      ico.className = 'fa-solid ' + item.ikon;
+      a.appendChild(ico);
+      a.appendChild(document.createTextNode(' ' + item.ad));
+      moreGrid.appendChild(a);
+    });
+    statics.forEach(function (el) { moreGrid.appendChild(el); });
+  }
+
+  function persistPins(payload) {
+    var base = window.NYM_BASE_URL || '';
+    var fd = new FormData();
+    if (payload.reset) {
+      fd.append('reset', '1');
+    } else {
+      fd.append('pins', JSON.stringify(payload.pins || []));
+    }
+    if (pinSaveBtn) pinSaveBtn.disabled = true;
+    if (pinResetBtn) pinResetBtn.disabled = true;
+    if (pinMsg) pinMsg.textContent = '';
+
+    fetch(base + '/profil/mobil-pin-kaydet', { method: 'POST', body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.status === 'success' && Array.isArray(res.pins)) {
+          savedPins = res.pins.slice(0, 3);
+          draftPins = savedPins.slice();
+          if (panel) panel.setAttribute('data-pins', JSON.stringify(savedPins));
+          applyPinsToDom(savedPins);
+          setPinEditMode(false);
+        } else if (pinMsg) {
+          pinMsg.textContent = (res && res.message) ? res.message : 'Kaydedilemedi.';
+        }
+      })
+      .catch(function () {
+        if (pinMsg) pinMsg.textContent = 'Bağlantı hatası — lütfen tekrar deneyin.';
+      })
+      .finally(function () {
+        if (pinResetBtn) pinResetBtn.disabled = false;
+        renderPinEditorState();
+      });
+  }
+
+  if (pinToggleBtn) {
+    pinToggleBtn.addEventListener('click', function () {
+      setPinEditMode(!panel.classList.contains('is-pin-editing'));
+    });
+  }
+  if (pinCancelBtn) {
+    pinCancelBtn.addEventListener('click', function () { setPinEditMode(false); });
+  }
+  if (pinGrid) {
+    pinGrid.addEventListener('click', function (e) {
+      var card = e.target.closest('.bnav-pin-card');
+      if (!card) return;
+      var k = card.getAttribute('data-key');
+      if (!k) return;
+      var idx = draftPins.indexOf(k);
+      if (idx !== -1) {
+        draftPins.splice(idx, 1);
+        if (pinMsg) pinMsg.textContent = '';
+      } else if (draftPins.length >= 3) {
+        if (pinMsg) pinMsg.textContent = 'En fazla 3 sayfa sabitleyebilirsiniz. Önce seçili bir sayfanın işaretini kaldırın.';
+        return;
+      } else {
+        draftPins.push(k);
+        if (pinMsg) pinMsg.textContent = '';
+      }
+      renderPinEditorState();
+    });
+  }
+  if (pinSaveBtn) {
+    pinSaveBtn.addEventListener('click', function () {
+      if (draftPins.length !== 3) {
+        if (pinMsg) pinMsg.textContent = 'Lütfen tam 3 sayfa seçin.';
+        return;
+      }
+      persistPins({ pins: draftPins });
+    });
+  }
+  if (pinResetBtn) {
+    pinResetBtn.addEventListener('click', function () {
+      persistPins({ reset: true });
+    });
+  }
+
   function panelAc() {
     if (!panel || !overlay) return;
+    setPinEditMode(false);
     panel.classList.add('open');
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -327,6 +520,7 @@
   }
   function panelKapat() {
     if (!panel || !overlay) return;
+    setPinEditMode(false);
     panel.classList.remove('open');
     overlay.classList.remove('open');
     document.body.style.overflow = '';
