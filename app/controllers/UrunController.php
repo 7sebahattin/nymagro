@@ -132,7 +132,14 @@ final class UrunController extends Controller
 
         $offset     = ($sayfa - 1) * $limit;
         $toplam     = $this->urun->say($arama, $tipFlt, $katFlt, $markaFlt);
-        $ozet       = $this->urun->listeOzeti($arama, $tipFlt, $katFlt, $markaFlt);
+        if (method_exists($this->urun, 'listeOzeti')) {
+            $ozet = $this->urun->listeOzeti($arama, $tipFlt, $katFlt, $markaFlt);
+        } else {
+            if (function_exists('opcache_invalidate')) {
+                @opcache_invalidate(MODELS_PATH . '/Urun.php', true);
+            }
+            $ozet = null;
+        }
         $sayfaSayisi = (int)ceil($toplam / $limit);
         $urunler    = $this->urun->listele($arama, $tipFlt, $katFlt, $markaFlt, $limit, $offset);
         $kategoriler = $this->urun->kategoriler();
