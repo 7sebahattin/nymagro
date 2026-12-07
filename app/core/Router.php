@@ -61,6 +61,22 @@ final class Router
     {
         $url = $this->parseUrl();
 
+        // 0) Özel favicon/PWA simgeleri: herkese açık, oturum/şema gerektirmez,
+        //    bu yüzden bootstrap'ten ÖNCE ve en ucuz yoldan servis edilir.
+        if (strtolower($url[0] ?? '') === 'ikon') {
+            $parca = strtolower($url[1] ?? '');
+            if (preg_match('~^(\d{1,3})\.png$~', $parca, $m)) {
+                $this->dispatchPublic('IkonController', 'png', [(int)$m[1]]);
+                return;
+            }
+            if (preg_match('~^(panel|site)\.webmanifest$~', $parca, $m)) {
+                $this->dispatchPublic('IkonController', 'manifest', [$m[1]]);
+                return;
+            }
+            http_response_code(404);
+            exit;
+        }
+
         // 1) Auth ve tenant şemasını ayağa kaldır
         AuthGuard::bootstrap();
         Rbac::bootstrap();

@@ -90,6 +90,9 @@ final class TenantContext
 /** main.php'nin kullandığı varlık (asset) yardımcısı. */
 function varlik(string $yol): string { return $yol; }
 
+/** main.php simge/manifest etiketlerini SiteIkon üretir (gerçek sınıf; DB yoksa varsayılan simgeye düşer). */
+require_once CORE_PATH . '/SiteIkon.php';
+
 // View'lerin doğrudan kullandığı gerçek modeller (yalnızca sınıf tanımı için;
 // veritabanına yapıcı çağrılmadan dokunulmaz).
 require_once MODELS_PATH . '/Urun.php';
