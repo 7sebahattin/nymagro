@@ -408,6 +408,32 @@ class Urun
         return (int)($row['n'] ?? 0);
     }
 
+    /** Liste ekranı KPI kartları için filtrelenmiş özet istatistikler. */
+    public function listeOzeti(
+        string $arama    = '',
+        string $tip      = '',
+        string $kategori = '',
+        string $marka    = ''
+    ): array {
+        [$where, $params] = $this->buildWhere($arama, $tip, $kategori, $marka);
+        $row = $this->db->selectOne(
+            "SELECT
+                COUNT(*) AS toplam_kayit,
+                COALESCE(SUM(CASE WHEN tip = 'urun' AND COALESCE(stok_takibi, 'normal') <> 'yok' THEN stok_miktari ELSE 0 END), 0) AS toplam_stok,
+                COALESCE(SUM(CASE WHEN eticaret = 1 THEN 1 ELSE 0 END), 0) AS sitede_sayisi,
+                COALESCE(SUM(CASE WHEN satis_fiyati IS NULL OR satis_fiyati <= 0 THEN 1 ELSE 0 END), 0) AS fiyat_eksik
+             FROM urunler_hizmetler
+             WHERE {$where}",
+            $params
+        );
+        return [
+            'toplam_kayit'  => (int)($row['toplam_kayit'] ?? 0),
+            'toplam_stok'   => (float)($row['toplam_stok'] ?? 0),
+            'sitede_sayisi' => (int)($row['sitede_sayisi'] ?? 0),
+            'fiyat_eksik'   => (int)($row['fiyat_eksik'] ?? 0),
+        ];
+    }
+
     /** Tekil kayıt getir. */
     public function getir(int $id): ?array
     {
