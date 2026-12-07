@@ -894,9 +894,56 @@ body[data-theme="acik"] .btn-close { filter: none; }
 .page-link:hover { background: var(--surface-2); color: var(--text); border-color: var(--border2); }
 .page-item.active .page-link { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-/* Bootstrap kart bileşeni tema değişkenlerine bağlanır */
+/* Bootstrap kart ve buton bileşenleri tema değişkenlerine bağlanır */
 .card { --bs-card-bg: var(--card-bg); --bs-card-border-color: var(--border); --bs-card-color: var(--text); }
 .card-header, .card-footer { background: var(--surface-2); border-color: var(--border); color: var(--text); font-weight: 600; }
+
+/* Açık/koyu tema buton belirsizliği koruması: Bootstrap outline ve light
+   butonlar koyu/açık tema geçişinde okunmaz hale gelmesin */
+.btn-outline-secondary {
+  background: transparent; color: var(--text2); border: 1px solid var(--border2);
+}
+.btn-outline-secondary:hover { background: var(--surface-2); color: var(--text); border-color: var(--border2); }
+
+body:not([data-theme="acik"]) .btn-outline-dark {
+  background: transparent; color: var(--text); border: 1px solid var(--border2);
+}
+body:not([data-theme="acik"]) .btn-outline-dark:hover {
+  background: var(--surface-2); color: var(--text); border-color: var(--text2);
+}
+
+.btn-outline-warning {
+  background: transparent; color: var(--warning); border: 1px solid var(--warning);
+}
+.btn-outline-warning:hover {
+  background: rgba(245, 158, 11, .16); color: var(--warning); border-color: var(--warning);
+}
+.btn-outline-info {
+  background: transparent; color: var(--info); border: 1px solid var(--info);
+}
+.btn-outline-info:hover {
+  background: rgba(59, 130, 246, .16); color: var(--info); border-color: var(--info);
+}
+.btn-outline-success {
+  background: transparent; color: var(--success); border: 1px solid var(--success);
+}
+.btn-outline-success:hover {
+  background: rgba(34, 197, 94, .16); color: var(--success); border-color: var(--success);
+}
+.btn-outline-danger {
+  background: transparent; color: var(--danger); border: 1px solid var(--danger);
+}
+.btn-outline-danger:hover {
+  background: rgba(239, 68, 68, .16); color: var(--danger); border-color: var(--danger);
+}
+.btn-light {
+  background: var(--card-bg); color: var(--text); border: 1px solid var(--border2);
+}
+.btn-light:hover { background: var(--surface-2); color: var(--text); border-color: var(--border2); }
+.btn-secondary {
+  background: #475569; color: #ffffff; border: 1px solid #334155;
+}
+.btn-secondary:hover { background: #334155; color: #ffffff; border-color: #1e293b; }
 
 /* ── 8. Mobil kuralları ──────────────────────────────────────────────── */
 @media (max-width: 767.98px) {
@@ -908,13 +955,26 @@ body[data-theme="acik"] .btn-close { filter: none; }
   .main-wrap {
     margin-left: 0 !important;
     padding-bottom: calc(var(--bnav-h) + var(--safe-bottom) + 60px) !important;
+    min-width: 0;
   }
-  .page-content { padding: 12px 14px; }
+  .page-content { padding: 12px 14px; min-width: 0; max-width: 100%; }
 
   /* Dokunmatik hedefler en az 44px */
   .btn-sm, .ui-btn-sm { min-height: 44px; padding: 6px 14px; }
   .filter-tab { min-height: 44px; padding: 7px 16px; }
   .icon-btn { min-width: 44px; min-height: 44px; }
+
+  /* Mobilde yalnızca ikon gösteren kompakt aksiyon butonları (masaüstünde
+     tam metin görünür, mobilde .mob-btn-label gizlenir) */
+  .mob-btn-label { display: none !important; }
+  .mob-icon-btn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 0 12px !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+  .mob-icon-btn i { font-size: 15px; margin: 0 !important; }
 
   /* GÜVENLİK AĞI — dokunma hedefi asgarisi.
      Onlarca view kendi buton class'ını tanımlıyor (.btn-action, .bt-paragir,
@@ -943,15 +1003,27 @@ body[data-theme="acik"] .btn-close { filter: none; }
   .page-content .cd-plus { min-width: 32px; min-height: 32px; }
 
   /* Onay kutusu/radyo satırları: kutunun KENDİSİ küçüktür (16px) ama etiketine
-     basmak da onu seçer — gerçek dokunma alanı etikettir. Etiketi rahat
-     basılabilir yükseklikte tut; kutunun görsel boyutu değişmez. */
+     basmak da onu seçer — gerçek dokunma alanı etikettir. Toggle switch'ler
+     (.toggle-switch, .switch) hariç tutulur; aksi halde 44px yükseklik anahtarı
+     dev bir daireye dönüştürür. */
   .page-content .form-check-label,
   .page-content .check-label,
-  .page-content label:has(input[type="checkbox"]),
+  .page-content label:has(input[type="checkbox"]):not(.toggle-switch):not(.switch):not(.form-switch),
   .page-content label:has(input[type="radio"]) {
     min-height: 44px;
     display: inline-flex;
     align-items: center;
+  }
+  .page-content .toggle-switch,
+  .page-content .switch {
+    min-height: 0 !important;
+    height: 22px;
+    width: 40px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .page-content .iptalli-wrap {
+    min-height: 44px;
   }
 
   /* Çok sütunlu düzenler tek sütuna iner */
@@ -968,7 +1040,12 @@ body[data-theme="acik"] .btn-close { filter: none; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
 
   /* Tablolar yatay kaydırılır */
-  .table-wrap, .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table-wrap, .table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 
   /* Sayfa içi geniş tablolar taşmasın */
   .page-content table { font-size: 12.5px; }
