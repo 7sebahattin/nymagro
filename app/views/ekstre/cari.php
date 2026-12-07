@@ -12,8 +12,6 @@ $currentUrl = BASE_URL . '/ekstre/cari/' . $cariTip . '/' . (int)($cari['id'] ??
 $excelUrl = BASE_URL . '/ekstre/excel/' . $cariTip . '/' . (int)($cari['id'] ?? 0) . '?baslangic=' . urlencode($baslangic) . '&bitis=' . urlencode($bitis);
 
 $firmaAdi = (string)($firmaAdi ?? APP_NAME);
-// WhatsApp için cari telefonu: önce cep, yoksa sabit telefon.
-$waTelefon = trim((string)($cari['cep_telefon'] ?? '')) ?: trim((string)($cari['telefon'] ?? ''));
 
 $money = static fn($value): string => number_format((float)$value, 2, ',', '.');
 $dateTr = static function($value): string {
@@ -80,8 +78,6 @@ $dateTr = static function($value): string {
 .ext-wa-close{background:none;border:0;color:var(--muted);font-size:20px;line-height:1}
 .ext-wa-body{padding:14px 16px;overflow:auto}
 .ext-wa-body img{width:100%;border:1px solid var(--border);border-radius:4px;background:#fff}
-.ext-wa-phone{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;flex-wrap:wrap}
-.ext-wa-phone input{height:34px;border:1px solid var(--border2);border-radius:4px;padding:6px 10px;color:var(--text2);background:transparent;min-width:200px;flex:1}
 .ext-wa-note{font-size:12px;color:var(--muted);margin-top:10px}
 .ext-wa-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--border)}
 @media(max-width:760px){
@@ -233,15 +229,10 @@ $dateTr = static function($value): string {
     </div>
     <div class="ext-wa-body">
       <img id="extWaImg" alt="Hesap ekstresi görseli">
-      <label class="ext-wa-phone">
-        <span>Telefon</span>
-        <input type="tel" id="extWaPhone" value="<?= htmlspecialchars($waTelefon) ?>" placeholder="05xx xxx xx xx (boş bırakılırsa kişi seçilir)">
-      </label>
       <div class="ext-wa-note" id="extWaNote"></div>
     </div>
     <div class="ext-wa-foot">
       <button type="button" class="ext-tool dark" id="extWaDownload"><i class="fa-solid fa-download"></i> İndir</button>
-      <button type="button" class="ext-tool dark" id="extWaWeb"><i class="fa-brands fa-whatsapp"></i> WhatsApp Web / Masaüstü</button>
       <button type="button" class="ext-tool wa" id="extWaShare"><i class="fa-solid fa-share-nodes"></i> Paylaş</button>
     </div>
   </div>
@@ -261,7 +252,6 @@ $dateTr = static function($value): string {
   var btn = document.getElementById('extWaBtn');
   var modal = document.getElementById('extWaModal');
   var img = document.getElementById('extWaImg');
-  var phoneInput = document.getElementById('extWaPhone');
   var note = document.getElementById('extWaNote');
   var shareBtn = document.getElementById('extWaShare');
   var blob = null, file = null, objectUrl = null;
@@ -294,21 +284,20 @@ $dateTr = static function($value): string {
     holder.appendChild(table);
   }
 
-  function normalizePhone(raw) {
-    var d = String(raw || '').replace(/\D+/g, '');
-    if (!d) return '';
-    if (d.indexOf('00') === 0) d = d.slice(2);
-    if (d.charAt(0) === '0') d = '90' + d.slice(1);
-    else if (d.length === 10 && d.charAt(0) === '5') d = '90' + d;
-    return d;
-  }
-
   function message() {
     return 'Sayın ' + info.unvan + ',\n' + info.aralik + ' tarih aralığına ait hesap ekstreniz ektedir.\n'
       + 'Güncel bakiye: ' + info.bakiye + ' TL\n\n' + info.firma;
   }
 
+  // Telefon/tablet: paylaşım menüsü (WhatsApp'a görsel + mesaj). Bilgisayar: görsel panoya kopyalanır.
+  function isMobile() {
+    if (navigator.userAgentData && navigator.userAgentData.mobile) return true;
+    var ua = navigator.userAgent || '';
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  }
+
   function canShareFile() {
+    if (!isMobile()) return false;
     try { return !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { return false; }
   }
 
@@ -328,10 +317,9 @@ $dateTr = static function($value): string {
 
   function openModal() {
     modal.classList.add('open');
-    shareBtn.style.display = canShareFile() ? '' : 'none';
     note.textContent = canShareFile()
-      ? '"Paylaş" ile açılan menüden WhatsApp\'ı seçip görseli doğrudan gönderebilirsiniz.'
-      : 'Bu cihaz görsel paylaşımını desteklemiyor: "WhatsApp Web / Masaüstü" görseli panoya kopyalar ve sohbeti açar; sohbette Ctrl+V ile yapıştırıp gönderin.';
+      ? '"Paylaş" ile açılan menüden WhatsApp\'ı seçip görseli mesajıyla birlikte gönderebilirsiniz.'
+      : '"Paylaş" görseli panoya kopyalar; WhatsApp sohbetinde Ctrl+V (Mac: Cmd+V) ile yapıştırıp gönderin.';
   }
 
   function closeModal() { modal.classList.remove('open'); }
@@ -376,26 +364,21 @@ $dateTr = static function($value): string {
   });
 
   shareBtn.addEventListener('click', function () {
+    if (!canShareFile()) {
+      copyToClipboard().then(function (ok) {
+        if (!ok) download();
+        note.textContent = ok
+          ? 'Görsel panoya kopyalandı. WhatsApp sohbetinde Ctrl+V (Mac: Cmd+V) ile yapıştırıp gönderin.'
+          : 'Tarayıcı panoya kopyalamaya izin vermedi; görsel indirildi. WhatsApp sohbetine dosyayı ekleyip gönderin.';
+      });
+      return;
+    }
     navigator.share({ files: [file], title: 'Hesap Ekstresi - ' + info.unvan, text: message() })
       .catch(function (err) {
         if (err && err.name === 'AbortError') return;
         // Bazı tarayıcılar metin+dosyayı birlikte kabul etmiyor: yalnızca dosyayla dene.
         return navigator.share({ files: [file] }).catch(function () {});
       });
-  });
-
-  document.getElementById('extWaWeb').addEventListener('click', function () {
-    var phone = normalizePhone(phoneInput.value);
-    var url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message());
-    // Önce panoya kopyala (pencere odaktayken), sonra WhatsApp'ı yeni sekmede aç.
-    copyToClipboard().then(function (ok) {
-      if (!ok) download();
-      note.textContent = ok
-        ? 'Görsel panoya kopyalandı. Açılan WhatsApp sohbetinde Ctrl+V (Mac: Cmd+V) ile yapıştırıp gönderin.'
-        : 'Görsel indirildi. Açılan WhatsApp sohbetine indirilen dosyayı ekleyip gönderin.';
-      var win = window.open(url, '_blank'); // 'noopener' özelliği null döndürdüğü için engel tespitinde kullanılmıyor
-      if (win) win.opener = null; else window.location.href = url;
-    });
   });
 
   document.getElementById('extWaDownload').addEventListener('click', download);
