@@ -176,21 +176,138 @@ $grupAktifMi = function (array $grup) use ($altAktifMi): bool {
     return false;
 };
 
-/* ── Mobil alt navigasyon: sabit dört öğe + "Daha" ────────────────────── */
-$bnavSabit = array_values(array_filter($menu, fn($m) => !empty($m['bnav'])));
+/* ── Mobil alt navigasyon: Ana Sayfa sabit + 3 kullanıcıya özel pin + "Daha" ── */
+$bnavKisaAdlar = [
+    'dashboard'        => 'Ana Sayfa',
+    'musteriler'       => 'Müşteri',
+    'tedarikciler'     => 'Tedarikçi',
+    'personel'         => 'Personel',
+    'urunler'          => 'Ürünler',
+    'depolar'          => 'Depolar',
+    'urun_varyantlari' => 'Varyant',
+    'satislar'         => 'Satış',
+    'alislar'          => 'Alış',
+    'teklifler'        => 'Teklifler',
+    'hesaplar'         => 'Hesaplar',
+    'masraflar'        => 'Masraf',
+    'gelen_efaturalar' => 'E-Fatura',
+    'ebelge'           => 'e-Belge',
+    'krediler'         => 'Krediler',
+    'demirbaslar'      => 'Demirbaş',
+    'projeler'         => 'Projeler',
+    'cek_portfoyu'     => 'Çekler',
+    'senet_portfoyu'   => 'Senetler',
+    'rapor_satis_alis' => 'Satış/Alış',
+    'rapor_finansal'   => 'Finans',
+    'rapor_stok'       => 'Stok Rap.',
+    'rapor_musteri'    => 'Müş. Rap.',
+    'takvim'           => 'Takvim',
+    'fihrist'          => 'Fihrist',
+    'tanimlar'         => 'Tanımlar',
+    'site'             => 'Site',
+    'kullanicilar'     => 'Kullanıcı',
+    'roller'           => 'Roller',
+    'audit'            => 'Audit',
+];
 
-/* "Daha" panelindeki her şey: alt navigasyonda yer bulamayan tüm sayfalar */
-$bnavDaha = [];
+$bnavDashboard = null;
+$bnavAdayHaritasi = [];
 foreach ($menu as $m) {
-    if ($m['tip'] === 'divider' || !empty($m['bnav'])) continue;
+    if ($m['tip'] === 'divider') {
+        continue;
+    }
     if ($m['tip'] === 'link') {
-        $bnavDaha[] = ['ad' => $m['ad'], 'url' => $m['url'], 'ikon' => $m['ikon'], 'aktif' => $activeMenu === $m['key']];
+        $oge = [
+            'key'    => $m['key'],
+            'ad'     => $m['ad'],
+            'bnavAd' => $bnavKisaAdlar[$m['key']] ?? ($m['bnavAd'] ?? $m['ad']),
+            'url'    => $m['url'],
+            'ikon'   => $m['ikon'],
+            'aktif'  => $activeMenu === $m['key'],
+        ];
+        if ($m['key'] === 'dashboard') {
+            $bnavDashboard = $oge;
+        } else {
+            $bnavAdayHaritasi[$m['key']] = $oge;
+        }
     } else {
         foreach ($m['alt'] as $alt) {
-            $bnavDaha[] = ['ad' => $alt['ad'], 'url' => $alt['url'], 'ikon' => $alt['ikon'], 'aktif' => $altAktifMi($alt)];
+            $bnavAdayHaritasi[$alt['key']] = [
+                'key'    => $alt['key'],
+                'ad'     => $alt['ad'],
+                'bnavAd' => $bnavKisaAdlar[$alt['key']] ?? $alt['ad'],
+                'url'    => $alt['url'],
+                'ikon'   => $alt['ikon'],
+                'aktif'  => $altAktifMi($alt),
+            ];
         }
     }
 }
+
+$bnavVarsayilanPinler = ['musteriler', 'satislar', 'alislar'];
+$bnavKullaniciPinleri = null;
+$bnavOturumAcik = class_exists('AuthGuard') && AuthGuard::isLoggedIn();
+if ($bnavOturumAcik) {
+    $bnavUid = AuthGuard::userId();
+    if (($_SESSION['user_mobile_nav_pins_uid'] ?? null) === $bnavUid && array_key_exists('user_mobile_nav_pins', $_SESSION)) {
+        $bnavKullaniciPinleri = is_array($_SESSION['user_mobile_nav_pins']) ? $_SESSION['user_mobile_nav_pins'] : null;
+    } else {
+        try {
+            if (!class_exists('User') && defined('MODELS_PATH') && file_exists(MODELS_PATH . '/User.php')) {
+                require_once MODELS_PATH . '/User.php';
+            }
+            if (class_exists('User')) {
+                $bnavUserModel = new User();
+                if (method_exists($bnavUserModel, 'getMobileNavPins')) {
+                    $bnavKullaniciPinleri = $bnavUserModel->getMobileNavPins($bnavUid);
+                }
+            }
+            $_SESSION['user_mobile_nav_pins']     = $bnavKullaniciPinleri;
+            $_SESSION['user_mobile_nav_pins_uid'] = $bnavUid;
+        } catch (\Throwable $e) {
+            $bnavKullaniciPinleri = null;
+        }
+    }
+}
+
+$bnavSeciliAnahtarlar = [];
+$bnavKaynak = !empty($bnavKullaniciPinleri) ? $bnavKullaniciPinleri : $bnavVarsayilanPinler;
+foreach ($bnavKaynak as $k) {
+    if (isset($bnavAdayHaritasi[$k]) && !in_array($k, $bnavSeciliAnahtarlar, true)) {
+        $bnavSeciliAnahtarlar[] = $k;
+    }
+    if (count($bnavSeciliAnahtarlar) >= 3) {
+        break;
+    }
+}
+// Yetki değişikliği vb. sebeple 3'ten az kaldıysa varsayılanlardan ve diğer erişilebilir sayfalardan tamamla
+foreach (array_merge($bnavVarsayilanPinler, array_keys($bnavAdayHaritasi)) as $yedekKey) {
+    if (count($bnavSeciliAnahtarlar) >= 3) {
+        break;
+    }
+    if (isset($bnavAdayHaritasi[$yedekKey]) && !in_array($yedekKey, $bnavSeciliAnahtarlar, true)) {
+        $bnavSeciliAnahtarlar[] = $yedekKey;
+    }
+}
+
+$bnavSabit = [];
+if ($bnavDashboard !== null) {
+    $bnavSabit[] = $bnavDashboard;
+}
+foreach ($bnavSeciliAnahtarlar as $k) {
+    $bnavSabit[] = $bnavAdayHaritasi[$k];
+}
+
+/* "Daha" panelindeki sayfalar: alt navigasyona sabitlenmemiş tüm erişilebilir sayfalar */
+$bnavDaha = [];
+foreach ($bnavAdayHaritasi as $k => $oge) {
+    if (in_array($k, $bnavSeciliAnahtarlar, true)) {
+        continue;
+    }
+    $bnavDaha[] = $oge;
+}
+$bnavTumAdaylar = array_values($bnavAdayHaritasi);
+$bnavOzelPinAktif = !empty($bnavKullaniciPinleri);
 
 /* ── Tenant / kullanıcı bilgileri ─────────────────────────────────────── */
 $activeCompany = class_exists('TenantContext') ? TenantContext::activeCompany() : null;
@@ -431,9 +548,9 @@ $sayfaIkonu   = $topbarIcon ?? '';
 
 <!-- ═══ MOBİL ALT NAVİGASYON ═══ -->
 <nav class="bottom-nav">
-  <div class="bottom-nav-inner">
-    <?php foreach ($bnavSabit as $b): $aktif = $activeMenu === $b['key']; ?>
-      <a href="<?= BASE_URL . $b['url'] ?>" class="bnav-item<?= $aktif ? ' active' : '' ?>">
+  <div class="bottom-nav-inner" id="bnavBarInner">
+    <?php foreach ($bnavSabit as $b): $aktif = !empty($b['aktif']) || $activeMenu === $b['key']; ?>
+      <a href="<?= BASE_URL . $b['url'] ?>" class="bnav-item<?= $aktif ? ' active' : '' ?>" data-bnav-key="<?= htmlspecialchars($b['key']) ?>">
         <span class="bnav-icon-wrap<?= $aktif ? ' active' : '' ?>">
           <i class="fa-solid <?= $b['ikon'] ?> bnav-icon"></i>
         </span>
@@ -449,17 +566,69 @@ $sayfaIkonu   = $topbarIcon ?? '';
 
 <div class="bnav-overlay" id="bnavOverlay"></div>
 
-<div class="bnav-more-panel" id="bnavMorePanel">
-  <div class="bnav-more-title">Tüm Sayfalar</div>
-  <div class="bnav-more-grid">
+<div class="bnav-more-panel" id="bnavMorePanel"
+     data-pins='<?= htmlspecialchars(json_encode(array_values($bnavSeciliAnahtarlar), JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>'
+     data-default-pins='<?= htmlspecialchars(json_encode($bnavVarsayilanPinler, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>'>
+  <div class="bnav-more-head">
+    <div class="bnav-more-title" id="bnavMoreTitle">Tüm Sayfalar</div>
+    <?php if ($bnavOturumAcik && count($bnavTumAdaylar) >= 3): ?>
+      <button type="button" class="bnav-pin-edit-btn js-bnav-pin-toggle" id="bnavPinToggleBtn">
+        <i class="fa-solid fa-thumbtack"></i>
+        <span>Alt Barı Düzenle</span>
+      </button>
+    <?php endif; ?>
+  </div>
+
+  <div class="bnav-more-grid" id="bnavMoreNormalGrid">
     <?php foreach ($bnavDaha as $d): ?>
-      <a href="<?= BASE_URL . $d['url'] ?>" class="bnav-more-item<?= $d['aktif'] ? ' active' : '' ?>">
+      <a href="<?= BASE_URL . $d['url'] ?>" class="bnav-more-item<?= $d['aktif'] ? ' active' : '' ?>" data-bnav-key="<?= htmlspecialchars($d['key']) ?>">
         <i class="fa-solid <?= $d['ikon'] ?>"></i> <?= htmlspecialchars($d['ad']) ?>
       </a>
     <?php endforeach; ?>
-    <a href="<?= BASE_URL ?>/companies/switch" class="bnav-more-item"><i class="fa-solid fa-right-left"></i> Şirket Değiştir</a>
-    <a href="<?= BASE_URL ?>/cikis" class="bnav-more-item"><i class="fa-solid fa-arrow-right-from-bracket"></i> Çıkış Yap</a>
+    <a href="<?= BASE_URL ?>/companies/switch" class="bnav-more-item" data-bnav-static="1"><i class="fa-solid fa-right-left"></i> Şirket Değiştir</a>
+    <a href="<?= BASE_URL ?>/cikis" class="bnav-more-item" data-bnav-static="1"><i class="fa-solid fa-arrow-right-from-bracket"></i> Çıkış Yap</a>
   </div>
+
+  <?php if ($bnavOturumAcik && count($bnavTumAdaylar) >= 3): ?>
+  <div class="bnav-pin-editor" id="bnavPinEditor">
+    <div class="bnav-pin-info">
+      <span><i class="fa-solid fa-house"></i> <strong>Ana Sayfa</strong> sabittir. Diğer <strong>3</strong> butonu seçin:</span>
+      <span class="bnav-pin-counter" id="bnavPinCounter">3 / 3</span>
+    </div>
+    <div class="bnav-pin-msg" id="bnavPinMsg" aria-live="polite"></div>
+    <div class="bnav-more-grid" id="bnavPinGrid">
+      <?php foreach ($bnavTumAdaylar as $aday):
+        $pinIdx = array_search($aday['key'], $bnavSeciliAnahtarlar, true);
+        $isPinned = $pinIdx !== false;
+      ?>
+        <button type="button"
+                class="bnav-pin-card<?= $isPinned ? ' is-pinned' : '' ?>"
+                data-key="<?= htmlspecialchars($aday['key']) ?>"
+                data-ad="<?= htmlspecialchars($aday['ad'], ENT_QUOTES, 'UTF-8') ?>"
+                data-bnav-ad="<?= htmlspecialchars($aday['bnavAd'], ENT_QUOTES, 'UTF-8') ?>"
+                data-url="<?= htmlspecialchars($aday['url'], ENT_QUOTES, 'UTF-8') ?>"
+                data-ikon="<?= htmlspecialchars($aday['ikon'], ENT_QUOTES, 'UTF-8') ?>"
+                data-aktif="<?= $aday['aktif'] ? '1' : '0' ?>"
+                aria-pressed="<?= $isPinned ? 'true' : 'false' ?>">
+          <span class="bnav-pin-card-left">
+            <i class="fa-solid <?= $aday['ikon'] ?>"></i>
+            <span class="bnav-pin-card-txt"><?= htmlspecialchars($aday['ad']) ?></span>
+          </span>
+          <span class="bnav-pin-order"><?= $isPinned ? ($pinIdx + 1) : '' ?></span>
+        </button>
+      <?php endforeach; ?>
+    </div>
+    <div class="bnav-pin-actions">
+      <button type="button" class="bnav-pin-btn bnav-pin-reset" id="bnavPinResetBtn">Varsayılana Dön</button>
+      <div class="bnav-pin-actions-right">
+        <button type="button" class="bnav-pin-btn bnav-pin-cancel" id="bnavPinCancelBtn">Vazgeç</button>
+        <button type="button" class="bnav-pin-btn bnav-pin-save" id="bnavPinSaveBtn">
+          <i class="fa-solid fa-check"></i> Kaydet
+        </button>
+      </div>
+    </div>
+  </div>
+  <?php endif; ?>
 </div>
 
 <script>

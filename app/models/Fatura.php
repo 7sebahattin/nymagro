@@ -1032,6 +1032,84 @@ class Fatura
     }
 
     /**
+     * Tahsilat/ödeme girilirken kullanıcı belirli bir fatura seçtiyse tutarı
+     * önce o faturaya uygular; artan tutar kalırsa kalan açık faturalara FIFO
+     * sırasıyla dağıtır. Çağıranın açık transaction'ı içinde çalışır.
+     */
+    public function seciliFaturayaOdemeDagit(
+        int $cariId,
+        int $faturaId,
+        string $islemTipi,
+        float $tutar,
+        ?int $kasaHareketId = null
+    ): void {
+        $tutar = round($tutar, 2);
+        if ($cariId <= 0 || $tutar <= 0.004) {
+            return;
+        }
+        if ($faturaId <= 0) {
+            $this->fifoOdemeDagit($cariId, $islemTipi, $tutar, $kasaHareketId);
+            return;
+        }
+
+        $belgeTipleri = $islemTipi === 'giris' ? ['satis', 'perakende'] : ['alis'];
+        $params = [
+            ':fid'        => $faturaId,
+            ':cid'        => $cariId,
+            ':company_id' => TenantContext::activeCompanyId(),
+        ];
+        $ph = [];
+        foreach ($belgeTipleri as $i => $bt) {
+            $key = ':bt' . $i;
+            $ph[] = $key;
+            $params[$key] = $bt;
+        }
+
+        $secili = $this->db->selectOne(
+            "SELECT id, genel_toplam, odenen_tutar, kalan_tutar
+             FROM faturalar
+             WHERE id = :fid AND cari_id = :cid
+               AND belge_tipi IN (" . implode(',', $ph) . ")
+               AND silindi_mi = 0 AND durum NOT IN ('iptal', 'taslak')
+               AND company_id = :company_id
+               AND kalan_tutar > 0.004
+             FOR UPDATE",
+            $params
+        );
+
+        if (!$secili) {
+            $this->fifoOdemeDagit($cariId, $islemTipi, $tutar, $kasaHareketId);
+            return;
+        }
+
+        $uygulamalar = self::fifoDagitimHesapla([$secili], $tutar);
+        $uygulananToplam = 0.0;
+        foreach ($uygulamalar as $guncelleme) {
+            $this->db->update('faturalar', [
+                'odenen_tutar' => $guncelleme['odenen_tutar'],
+                'kalan_tutar'  => $guncelleme['kalan_tutar'],
+                'durum'        => $guncelleme['durum'],
+            ], ['id' => $guncelleme['id']]);
+
+            if ($kasaHareketId !== null && $guncelleme['uygulanan'] > 0.004) {
+                $this->db->insert('fatura_odeme_uygulamalari', [
+                    'fatura_id'       => $guncelleme['id'],
+                    'kasa_hareket_id' => $kasaHareketId,
+                    'tutar'           => $guncelleme['uygulanan'],
+                    'company_id'      => TenantContext::activeCompanyId(),
+                    'period_id'       => TenantContext::activePeriodId(),
+                ]);
+            }
+            $uygulananToplam += (float)$guncelleme['uygulanan'];
+        }
+
+        $artan = round($tutar - $uygulananToplam, 2);
+        if ($artan > 0.004) {
+            $this->fifoOdemeDagit($cariId, $islemTipi, $artan, $kasaHareketId);
+        }
+    }
+
+    /**
      * Saf (DB'siz) FIFO dağıtım hesaplayıcısı — fifoOdemeDagit()'in test
      * edilebilir çekirdeği. $acikFaturalar zaten en eskiden yeniye SIRALI
      * (fatura_tarihi ASC, id ASC) ve kalan_tutar > 0 olan satırlar olmalı.

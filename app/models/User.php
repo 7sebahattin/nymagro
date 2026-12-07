@@ -132,4 +132,109 @@ final class User
 
         return ['ok' => true, 'message' => 'Şifreniz güncellendi.'];
     }
+
+    /** Mobil alt bar (Ana Sayfa hariç) varsayılan 3 sabit kısayol anahtarı. */
+    public const DEFAULT_MOBILE_NAV_PINS = ['musteriler', 'satislar', 'alislar'];
+    public const MOBILE_NAV_PIN_LIMIT    = 3;
+
+    private static bool $mobilePinColChecked = false;
+
+    /**
+     * users.mobile_nav_pins kolonunu idempotent olarak ekler.
+     * Açık transaction içindeyken DDL örtük commit yapacağı için atlanır.
+     */
+    public function ensureMobileNavPinsColumn(): void
+    {
+        if (self::$mobilePinColChecked || $this->db->inTransaction()) {
+            return;
+        }
+        try {
+            $col = $this->db->selectOne(
+                "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'mobile_nav_pins'"
+            );
+            if (!$col) {
+                $this->db->query("ALTER TABLE users ADD COLUMN mobile_nav_pins VARCHAR(255) NULL DEFAULT NULL");
+            }
+            self::$mobilePinColChecked = true;
+        } catch (\Throwable $e) {
+            // Sessizce geç — varsayılan kısayollar kullanılmaya devam eder
+        }
+    }
+
+    /**
+     * Ham pin listesini temizler: 'dashboard' dışlanır, tekilleştirilir, en fazla 3 öğe.
+     *
+     * @param array<int,mixed> $pins
+     * @return array<int,string>
+     */
+    public static function sanitizeMobileNavPins(array $pins): array
+    {
+        $temiz = [];
+        foreach ($pins as $k) {
+            if (!is_string($k)) {
+                continue;
+            }
+            $k = strtolower(trim($k));
+            if ($k === '' || $k === 'dashboard' || !preg_match('/^[a-z0-9_]{2,40}$/', $k)) {
+                continue;
+            }
+            if (!in_array($k, $temiz, true)) {
+                $temiz[] = $k;
+            }
+            if (count($temiz) >= self::MOBILE_NAV_PIN_LIMIT) {
+                break;
+            }
+        }
+        return $temiz;
+    }
+
+    /**
+     * Kullanıcının kayıtlı mobil alt bar pin anahtarlarını döner (kayıt yoksa null).
+     *
+     * @return array<int,string>|null
+     */
+    public function getMobileNavPins(int $userId): ?array
+    {
+        if ($userId <= 0) {
+            return null;
+        }
+        $this->ensureMobileNavPinsColumn();
+        try {
+            $row = $this->db->selectOne(
+                "SELECT mobile_nav_pins FROM users WHERE id = :id LIMIT 1",
+                [':id' => $userId]
+            );
+            $raw = trim((string)($row['mobile_nav_pins'] ?? ''));
+            if ($raw === '') {
+                return null;
+            }
+            $decoded = json_decode($raw, true);
+            if (!is_array($decoded)) {
+                return null;
+            }
+            $temiz = self::sanitizeMobileNavPins($decoded);
+            return empty($temiz) ? null : $temiz;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    /**
+     * Kullanıcının mobil alt bar pin tercihini kaydeder (null = varsayılana dön).
+     *
+     * @param array<int,string>|null $pins
+     * @return array<int,string>|null
+     */
+    public function saveMobileNavPins(int $userId, ?array $pins): ?array
+    {
+        if ($userId <= 0) {
+            return null;
+        }
+        $this->ensureMobileNavPinsColumn();
+        $temiz = is_array($pins) ? self::sanitizeMobileNavPins($pins) : null;
+        $json  = !empty($temiz) ? json_encode($temiz, JSON_UNESCAPED_UNICODE) : null;
+        $this->db->update('users', ['mobile_nav_pins' => $json], ['id' => $userId]);
+        return !empty($temiz) ? $temiz : null;
+    }
 }
