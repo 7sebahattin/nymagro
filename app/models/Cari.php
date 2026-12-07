@@ -356,7 +356,11 @@ class Cari
         }
 
         if (!$this->iliskiliKritikKayitVarMi($id)) {
-            $this->db->query("DELETE FROM cariler WHERE id = :id", [':id' => $id]);
+            TenantContext::assertWritablePeriod('cariler');
+            $this->db->query(
+                "DELETE FROM cariler WHERE id = :id AND company_id = :cid",
+                [':id' => $id, ':cid' => TenantContext::activeCompanyId()]
+            );
             Audit::log('DELETE', $this->moduleForTip((string)($before['tip'] ?? 'musteri')), $id, $before, null,
                 'Cari kalıcı olarak silindi (ilişkili kayıt yok): ' . ($before['unvan'] ?? ''));
             return 1;

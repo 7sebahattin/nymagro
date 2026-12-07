@@ -35,7 +35,8 @@ class NakitModul
         $tutar = $this->money($data['kalan_borc'] ?? 0);
         $taksitSayisi = max(1, min(144, (int)($data['kalan_taksit_sayisi'] ?? 1)));
         $ilkTarih = $this->dateOrToday($data['ilk_taksit_tarihi'] ?? '');
-        $periyot = in_array(($data['odeme_takvimi'] ?? 'aylik'), ['aylik', 'uc_aylik', 'yillik'], true) ? $data['odeme_takvimi'] : 'aylik';
+        $odemeTakvimi = $data['odeme_takvimi'] ?? 'aylik';
+        $periyot = in_array($odemeTakvimi, ['aylik', 'uc_aylik', 'yillik'], true) ? $odemeTakvimi : 'aylik';
 
         $this->db->begin();
         try {
@@ -215,10 +216,11 @@ class NakitModul
         if ($ad === '') {
             throw new InvalidArgumentException('Proje adı boş olamaz.');
         }
+        $durum = $data['durum'] ?? 'aktif';
         $veri = [
             'ad' => $ad,
             'aciklama' => trim((string)($data['aciklama'] ?? '')),
-            'durum' => in_array(($data['durum'] ?? 'aktif'), ['aktif', 'pasif', 'tamamlandi'], true) ? $data['durum'] : 'aktif',
+            'durum' => in_array($durum, ['aktif', 'pasif', 'tamamlandi'], true) ? $durum : 'aktif',
             'company_id' => TenantContext::activeCompanyId(),
             'period_id' => TenantContext::activePeriodId(),
         ];
@@ -260,13 +262,14 @@ class NakitModul
         if ($belgeNo === '') {
             throw new InvalidArgumentException('Belge numarası boş olamaz.');
         }
+        $durum = $data['durum'] ?? 'bekliyor';
         $veri = [
             'tip' => $tip,
             'belge_no' => $belgeNo,
             'cari_id' => !empty($data['cari_id']) ? (int)$data['cari_id'] : null,
             'vade_tarihi' => $this->dateOrToday($data['vade_tarihi'] ?? ''),
             'tutar' => $this->money($data['tutar'] ?? 0),
-            'durum' => in_array(($data['durum'] ?? 'bekliyor'), ['bekliyor', 'tahsil', 'odendi', 'ciro', 'iade', 'kapandi'], true) ? $data['durum'] : 'bekliyor',
+            'durum' => in_array($durum, ['bekliyor', 'tahsil', 'odendi', 'ciro', 'iade', 'kapandi'], true) ? $durum : 'bekliyor',
             'aciklama' => trim((string)($data['aciklama'] ?? '')),
             'company_id' => TenantContext::activeCompanyId(),
             'period_id' => TenantContext::activePeriodId(),
