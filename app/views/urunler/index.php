@@ -13,8 +13,9 @@ $kategoriler = $kategoriler ?? [];
 $markalar    = $markalar ?? [];
 $sayfa       = max(1, (int)($sayfa ?? 1));
 $sayfaSayisi = max(1, (int)($sayfaSayisi ?? 1));
-$limit       = max(1, (int)($limit ?? 50));
-$flash       = $flash ?? [];
+$limit           = max(1, (int)($limit ?? 50));
+$flash           = $flash ?? [];
+$hareketHaritasi = is_array($hareketHaritasi ?? null) ? $hareketHaritasi : [];
 
 // Controller'dan $ozet gelmezse (ör. statik test render'ı) mevcut listeden hesapla
 if (!isset($ozet) || !is_array($ozet)) {
@@ -641,6 +642,15 @@ $bitis     = min($sayfa * $limit, $toplam);
     color: var(--danger);
     border-color: rgba(239, 68, 68, .32);
   }
+  .urn-icon-act.del-locked {
+    color: var(--muted);
+    background: transparent;
+  }
+  .urn-icon-act.del-locked:hover {
+    background: var(--urn-amber-bg);
+    color: var(--urn-amber-text);
+    border-color: var(--urn-amber-border);
+  }
 
   /* Boş Durum */
   .urn-empty {
@@ -829,6 +839,164 @@ $bitis     = min($sayfa * $limit, $toplam);
   .urn-copy-item:last-child { border-bottom: none; }
   .urn-copy-item:hover { background: var(--surface-2); }
   .urn-copy-sku { font-size: 12px; color: var(--muted); }
+
+  /* ── Silme Onay & Engelleme Modalları ── */
+  .urn-modal-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .urn-modal-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .urn-modal-ico.danger {
+    background: rgba(239, 68, 68, .16);
+    color: var(--danger);
+    border: 1px solid rgba(239, 68, 68, .32);
+  }
+  .urn-modal-ico.warn {
+    background: var(--urn-amber-bg);
+    color: var(--urn-amber-text);
+    border: 1px solid var(--urn-amber-border);
+  }
+  .urn-del-target {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  .urn-del-target-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .urn-del-target-code {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .urn-del-notice {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .urn-del-notice.danger {
+    background: rgba(239, 68, 68, .12);
+    border: 1px solid rgba(239, 68, 68, .28);
+    color: var(--text);
+  }
+  .urn-del-notice.warn {
+    background: var(--urn-amber-bg);
+    border: 1px solid var(--urn-amber-border);
+    color: var(--text);
+  }
+  .urn-del-reason {
+    margin-top: 6px;
+    font-weight: 700;
+    color: var(--urn-amber-text);
+  }
+  .urn-del-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border2);
+    background: var(--urn-surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+  }
+  .urn-del-check input {
+    margin-top: 2px;
+    width: 16px;
+    height: 16px;
+    accent-color: #dc2626;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .urn-modal-foot {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .urn-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 9px;
+    border: 1px solid var(--border2);
+    background: var(--urn-surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .14s;
+  }
+  .urn-btn-secondary:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .urn-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 9px;
+    border: none;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .14s, opacity .14s;
+  }
+  .urn-btn-danger:hover:not(:disabled) {
+    background: #b91c1c;
+    color: #ffffff;
+  }
+  .urn-btn-danger:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+  .urn-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 9px;
+    border: none;
+    background: #059669;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .14s;
+  }
+  .urn-btn-primary:hover {
+    background: #047857;
+    color: #ffffff;
+  }
 
   /* ── Responsive ── */
   @media (max-width: 991.98px) {
@@ -1047,6 +1215,23 @@ $bitis     = min($sayfa * $limit, $toplam);
               } else {
                 $barClass = 'low';
               }
+
+              $hareketInfo       = $hareketHaritasi[$id] ?? ['fatura_kalemi' => 0, 'stok_hareketi' => 0];
+              $faturaSayisi      = (int)($hareketInfo['fatura_kalemi'] ?? 0);
+              $stokHareketSayisi = (int)($hareketInfo['stok_hareketi'] ?? 0);
+              $stokVar           = abs($stok) > 0.0001;
+              $silinemez         = $stokVar || $faturaSayisi > 0 || $stokHareketSayisi > 0;
+              $silEngelParcalar  = [];
+              if ($stokVar) {
+                $silEngelParcalar[] = $fmtStok($stok) . ' ' . mb_strtolower($birim, 'UTF-8') . ' mevcut stok';
+              }
+              if ($faturaSayisi > 0) {
+                $silEngelParcalar[] = $faturaSayisi . ' fatura/belge kalemi';
+              }
+              if ($stokHareketSayisi > 0) {
+                $silEngelParcalar[] = $stokHareketSayisi . ' stok hareketi';
+              }
+              $silEngelSebebi = implode(', ', $silEngelParcalar);
             ?>
               <tr class="urn-row"
                   data-name="<?= htmlspecialchars(mb_strtolower($ad, 'UTF-8')) ?>"
@@ -1126,10 +1311,28 @@ $bitis     = min($sayfa * $limit, $toplam);
                       </a>
                     <?php endif; ?>
                     <?php if (Rbac::currentUserCan('URUN_DELETE')): ?>
-                      <a href="#" class="urn-icon-act del" title="Sil" aria-label="<?= htmlspecialchars($ad) ?> sil"
-                         onclick="return nymPost('<?= BASE_URL ?>/urun/sil/<?= $id ?>', 'Bu kayıt silinsin mi?')">
-                        <i class="fa-solid fa-trash-can"></i>
-                      </a>
+                      <?php if ($silinemez): ?>
+                        <button type="button"
+                                class="urn-icon-act del-locked js-urn-delete-blocked"
+                                data-name="<?= htmlspecialchars($ad, ENT_QUOTES, 'UTF-8') ?>"
+                                data-code="<?= htmlspecialchars($kod, ENT_QUOTES, 'UTF-8') ?>"
+                                data-reason="<?= htmlspecialchars($silEngelSebebi, ENT_QUOTES, 'UTF-8') ?>"
+                                data-detail-url="<?= BASE_URL ?>/urun/detay/<?= $id ?>"
+                                title="Hareket veya stok bulunduğu için silinemez (<?= htmlspecialchars($silEngelSebebi, ENT_QUOTES, 'UTF-8') ?>)"
+                                aria-label="<?= htmlspecialchars($ad, ENT_QUOTES, 'UTF-8') ?> silinemez">
+                          <i class="fa-solid fa-lock"></i>
+                        </button>
+                      <?php else: ?>
+                        <button type="button"
+                                class="urn-icon-act del js-urn-delete-btn"
+                                data-url="<?= BASE_URL ?>/urun/sil/<?= $id ?>"
+                                data-name="<?= htmlspecialchars($ad, ENT_QUOTES, 'UTF-8') ?>"
+                                data-code="<?= htmlspecialchars($kod, ENT_QUOTES, 'UTF-8') ?>"
+                                title="Sil"
+                                aria-label="<?= htmlspecialchars($ad, ENT_QUOTES, 'UTF-8') ?> sil">
+                          <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                      <?php endif; ?>
                     <?php endif; ?>
                   </div>
                 </td>
@@ -1176,6 +1379,71 @@ $bitis     = min($sayfa * $limit, $toplam);
       <label for="copySearchInput" class="urn-modal-label">Kopyalanacak Ürünü Arayın (en az 3 karakter)</label>
       <input type="text" id="copySearchInput" class="urn-modal-input" placeholder="Ürün adı veya stok kodu..." autocomplete="off">
       <div id="copySearchResults" class="urn-copy-results"></div>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
+
+<?php if (Rbac::currentUserCan('URUN_DELETE')): ?>
+<!-- ── SİLME İKİ ADIMLI ONAY MODALI ── -->
+<div class="urn-modal-backdrop" id="urnDeleteConfirmModal" role="dialog" aria-modal="true" aria-labelledby="urnDelConfirmTitle">
+  <div class="urn-modal">
+    <div class="urn-modal-head">
+      <div class="urn-modal-title-group">
+        <span class="urn-modal-ico danger" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></span>
+        <h2 id="urnDelConfirmTitle">Ürünü Silmeyi Onayla</h2>
+      </div>
+      <button type="button" class="urn-modal-close" id="urnDelConfirmClose" aria-label="Kapat">&times;</button>
+    </div>
+    <div class="urn-modal-body">
+      <div class="urn-del-target">
+        <div class="urn-del-target-name" id="urnDelConfirmName"></div>
+        <div class="urn-del-target-code" id="urnDelConfirmCode"></div>
+      </div>
+      <div class="urn-del-notice danger">
+        Bu kayıtta hareket veya stok bulunmamaktadır. Silme işlemi sonrasında bu ürün/hizmet listeden kaldırılır. Devam etmeden önce aşağıdaki onay kutusunu işaretleyin.
+      </div>
+      <label class="urn-del-check" for="urnDeleteConfirmCheck">
+        <input type="checkbox" id="urnDeleteConfirmCheck">
+        <span>Bu ürün/hizmeti silmek istediğimi onaylıyorum.</span>
+      </label>
+    </div>
+    <div class="urn-modal-foot">
+      <button type="button" class="urn-btn-secondary" id="urnDelConfirmCancel">Vazgeç</button>
+      <button type="button" class="urn-btn-danger" id="urnDeleteConfirmSubmit" disabled>
+        <i class="fa-solid fa-trash-can"></i>
+        <span>Evet, Sil</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SİLME ENGELLENDİ BİLGİ MODALI ── -->
+<div class="urn-modal-backdrop" id="urnDeleteBlockedModal" role="dialog" aria-modal="true" aria-labelledby="urnDelBlockedTitle">
+  <div class="urn-modal">
+    <div class="urn-modal-head">
+      <div class="urn-modal-title-group">
+        <span class="urn-modal-ico warn" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+        <h2 id="urnDelBlockedTitle">Silme Engellendi</h2>
+      </div>
+      <button type="button" class="urn-modal-close" id="urnDelBlockedClose" aria-label="Kapat">&times;</button>
+    </div>
+    <div class="urn-modal-body">
+      <div class="urn-del-target">
+        <div class="urn-del-target-name" id="urnDelBlockedName"></div>
+        <div class="urn-del-target-code" id="urnDelBlockedCode"></div>
+      </div>
+      <div class="urn-del-notice warn">
+        Bu ürün/hizmete ait stok veya geçmiş işlem hareketi bulunduğu için muhasebe bütünlüğünü korumak adına silinemez.
+        <div class="urn-del-reason" id="urnDelBlockedReason"></div>
+      </div>
+    </div>
+    <div class="urn-modal-foot">
+      <a href="#" class="urn-btn-secondary" id="urnDelBlockedDetailLink">
+        <i class="fa-solid fa-eye"></i>
+        <span>Hareketleri Gör</span>
+      </a>
+      <button type="button" class="urn-btn-primary" id="urnDelBlockedOk">Anladım</button>
     </div>
   </div>
 </div>
@@ -1272,6 +1540,109 @@ $bitis     = min($sayfa * $limit, $toplam);
       }, 280);
     });
   }
+
+  /* Silme iki adımlı onay & engelleme modalları */
+  var delConfirmModal = document.getElementById('urnDeleteConfirmModal');
+  var delConfirmName  = document.getElementById('urnDelConfirmName');
+  var delConfirmCode  = document.getElementById('urnDelConfirmCode');
+  var delConfirmCheck = document.getElementById('urnDeleteConfirmCheck');
+  var delConfirmBtn   = document.getElementById('urnDeleteConfirmSubmit');
+  var delConfirmClose = document.getElementById('urnDelConfirmClose');
+  var delConfirmCancel = document.getElementById('urnDelConfirmCancel');
+  var pendingDeleteUrl = '';
+
+  var delBlockedModal = document.getElementById('urnDeleteBlockedModal');
+  var delBlockedName  = document.getElementById('urnDelBlockedName');
+  var delBlockedCode  = document.getElementById('urnDelBlockedCode');
+  var delBlockedReason = document.getElementById('urnDelBlockedReason');
+  var delBlockedDetail = document.getElementById('urnDelBlockedDetailLink');
+  var delBlockedClose = document.getElementById('urnDelBlockedClose');
+  var delBlockedOk    = document.getElementById('urnDelBlockedOk');
+
+  function closeDeleteConfirm() {
+    if (!delConfirmModal) return;
+    delConfirmModal.classList.remove('open');
+    pendingDeleteUrl = '';
+    if (delConfirmCheck) delConfirmCheck.checked = false;
+    if (delConfirmBtn) delConfirmBtn.disabled = true;
+  }
+
+  function closeDeleteBlocked() {
+    if (!delBlockedModal) return;
+    delBlockedModal.classList.remove('open');
+  }
+
+  document.querySelectorAll('.js-urn-delete-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!delConfirmModal) return;
+      pendingDeleteUrl = btn.getAttribute('data-url') || '';
+      if (delConfirmName) delConfirmName.textContent = (btn.getAttribute('data-name') || '').toLocaleUpperCase('tr');
+      if (delConfirmCode) {
+        var code = btn.getAttribute('data-code') || '';
+        delConfirmCode.textContent = code ? ('Stok Kodu: ' + code) : '';
+        delConfirmCode.style.display = code ? 'block' : 'none';
+      }
+      if (delConfirmCheck) delConfirmCheck.checked = false;
+      if (delConfirmBtn) delConfirmBtn.disabled = true;
+      delConfirmModal.classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('.js-urn-delete-blocked').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!delBlockedModal) return;
+      if (delBlockedName) delBlockedName.textContent = (btn.getAttribute('data-name') || '').toLocaleUpperCase('tr');
+      if (delBlockedCode) {
+        var code = btn.getAttribute('data-code') || '';
+        delBlockedCode.textContent = code ? ('Stok Kodu: ' + code) : '';
+        delBlockedCode.style.display = code ? 'block' : 'none';
+      }
+      if (delBlockedReason) {
+        var reason = btn.getAttribute('data-reason') || '';
+        delBlockedReason.textContent = reason ? ('Tespit edilen kayıtlar: ' + reason) : '';
+      }
+      if (delBlockedDetail) {
+        delBlockedDetail.href = btn.getAttribute('data-detail-url') || '#';
+      }
+      delBlockedModal.classList.add('open');
+    });
+  });
+
+  if (delConfirmCheck && delConfirmBtn) {
+    delConfirmCheck.addEventListener('change', function () {
+      delConfirmBtn.disabled = !delConfirmCheck.checked;
+    });
+  }
+  if (delConfirmBtn) {
+    delConfirmBtn.addEventListener('click', function () {
+      if (!delConfirmCheck || !delConfirmCheck.checked || !pendingDeleteUrl) return;
+      var url = pendingDeleteUrl;
+      closeDeleteConfirm();
+      if (typeof window.nymPost === 'function') {
+        window.nymPost(url);
+      }
+    });
+  }
+  if (delConfirmClose) delConfirmClose.addEventListener('click', closeDeleteConfirm);
+  if (delConfirmCancel) delConfirmCancel.addEventListener('click', closeDeleteConfirm);
+  if (delConfirmModal) {
+    delConfirmModal.addEventListener('click', function (e) {
+      if (e.target === delConfirmModal) closeDeleteConfirm();
+    });
+  }
+  if (delBlockedClose) delBlockedClose.addEventListener('click', closeDeleteBlocked);
+  if (delBlockedOk) delBlockedOk.addEventListener('click', closeDeleteBlocked);
+  if (delBlockedModal) {
+    delBlockedModal.addEventListener('click', function (e) {
+      if (e.target === delBlockedModal) closeDeleteBlocked();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (delConfirmModal && delConfirmModal.classList.contains('open')) closeDeleteConfirm();
+      if (delBlockedModal && delBlockedModal.classList.contains('open')) closeDeleteBlocked();
+    }
+  });
 
   /* İstemci tarafı sütun sıralama (mevcut sayfadaki kayıtlar) */
   var tbody = document.getElementById('urnTableBody');
