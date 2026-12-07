@@ -41,6 +41,7 @@ final class EkstreController extends Controller
             'toplamBorc' => $totalBorc,
             'toplamAlacak' => $totalAlacak,
             'bakiye' => $totalBorc - $totalAlacak,
+            'firmaAdi' => (string)((TenantContext::activeCompany() ?? [])['company_name'] ?? APP_NAME),
         ]);
     }
 
@@ -156,7 +157,7 @@ final class EkstreController extends Controller
     private function dateRange(): array
     {
         $bitis = $this->validDate((string)($_GET['bitis'] ?? '')) ?: date('Y-m-d');
-        $baslangic = $this->validDate((string)($_GET['baslangic'] ?? '')) ?: date('Y-m-d', strtotime($bitis . ' -1 month'));
+        $baslangic = $this->validDate((string)($_GET['baslangic'] ?? '')) ?: date('Y-m-d', strtotime($bitis . ' -1 year'));
         if ($baslangic > $bitis) {
             [$baslangic, $bitis] = [$bitis, $baslangic];
         }
