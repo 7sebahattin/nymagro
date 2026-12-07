@@ -256,7 +256,7 @@ final class UrunController extends Controller
             try {
                 $resimYolu = $this->anaGorselYukle($_FILES['resim_ana']);
             } catch (Exception $e) {
-                $hatalar['resim_ana'] = $e->getMessage();
+                $hatalar['resim_ana'] = $this->kullaniciHataMesaji($e);
             }
         }
 
@@ -464,7 +464,7 @@ final class UrunController extends Controller
             try {
                 $resimYolu = $this->anaGorselYukle($_FILES['resim_ana']);
             } catch (Exception $e) {
-                $hatalar['resim_ana'] = $e->getMessage();
+                $hatalar['resim_ana'] = $this->kullaniciHataMesaji($e);
             }
         }
 
@@ -699,7 +699,7 @@ final class UrunController extends Controller
             try {
                 $this->urun->sil($id);
             } catch (RuntimeException $e) {
-                $this->setFlash('error', $e->getMessage());
+                $this->setFlash('error', $this->kullaniciHataMesaji($e));
                 $this->redirect('urun');
                 return;
             }

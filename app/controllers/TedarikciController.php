@@ -95,7 +95,7 @@ class TedarikciController extends Controller
                     echo json_encode(['success' => false, 'message' => 'Kayıt sırasında bir hata oluştu']);
                 }
             } catch (Exception $e) {
-                echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+                echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
             }
         } else {
             $this->redirect('tedarikci');
@@ -131,7 +131,7 @@ class TedarikciController extends Controller
                     echo json_encode(['success' => false, 'message' => 'Hata oluştu']);
                 }
             } catch (Exception $e) {
-                echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+                echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
             }
             exit;
         }
@@ -265,7 +265,7 @@ class TedarikciController extends Controller
             $this->cariModel->guncelle($id, $veri);
             $this->setFlash('success', 'Tedarikçi bilgileri güncellendi.');
         } catch (Exception $e) {
-            $this->setFlash('error', 'Güncelleme sırasında hata: ' . $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Güncelleme sırasında hata.'));
         }
 
         $this->redirect('tedarikci/detay/' . $id);
@@ -294,7 +294,7 @@ class TedarikciController extends Controller
             (new Fatura())->fifoBakiyeleriYenidenHesapla($id);
             $this->setFlash('success', 'Fatura bakiyeleri, güncel ödeme kayıtlarına göre yeniden hesaplandı.');
         } catch (Exception $e) {
-            $this->setFlash('error', 'Yeniden hesaplama sırasında hata: ' . $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Yeniden hesaplama sırasında hata.'));
         }
         $this->redirect('tedarikci/detay/' . $id);
     }

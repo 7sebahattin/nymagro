@@ -76,7 +76,7 @@ final class CompanyController extends Controller
             $this->company->setDefault(TenantContext::userId(), $companyId);
             $this->setFlash('success', 'Varsayılan şirket güncellendi. Bir sonraki girişte otomatik açılacak.');
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
 
         $referer = (string)($_SERVER['HTTP_REFERER'] ?? '');
@@ -159,7 +159,7 @@ final class CompanyController extends Controller
             $this->setFlash('success', 'Şirket oluşturuldu.');
             $this->redirect('companies/periods/' . $id);
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
             $this->redirect('companies/create');
         }
     }
@@ -206,7 +206,7 @@ final class CompanyController extends Controller
             Audit::log('UPDATE', 'COMPANY', $id, $before, ['company_name' => $data['company_name'] ?? ''], 'Şirket bilgileri güncellendi.');
             $this->setFlash('success', 'Şirket bilgileri güncellendi.');
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $this->redirect('companies/edit/' . $id);
     }

@@ -7,11 +7,22 @@ Nymagro markasına uyarlanmış hâlidir. Aşağıdaki adımları **sırayla** u
 
 ## ⚠️ 0. Önce güvenlik
 
-### a) Yönetici şifresini değiştirin
+### a) İlk yönetici şifresi
 
-`app/core/AuthGuard.php` içinde ilk kurulum için sabit kodlanmış varsayılan
-hesap var: **kullanıcı `admin`, şifre `admin123`**. Bu depo bir dönem herkese
-açıktı; şifre canlı sistemde hâlâ geçerliyse **hemen** panelden değiştirin.
+Sabit/varsayılan bir yönetici şifresi **yoktur** (hiçbir ortamda). Boş
+veritabanında ilk istekte `admin` kullanıcısı şöyle oluşturulur:
+
+- `NYM_ADMIN_INITIAL_PASSWORD` ortam değişkeni tanımlı ve en az 8 karakterse
+  ilk şifre odur (örn. `NYM_ADMIN_INITIAL_PASSWORD='...' php -S ...` veya
+  web sunucusu/PHP-FPM ortamında). Bu durumda zorunlu şifre değişimi yoktur.
+- Değilse rastgele 24 karakterlik bir şifre üretilir ve **yalnızca bir kez**
+  sunucunun `error_log`'una yazılır (`[NYMAGRO KURULUM]` satırı; ekranda
+  görünmez). Bu şifreyle girişte sistem sizi **zorunlu olarak**
+  Profil > Şifre Değiştir sayfasına yönlendirir; şifreyi değiştirmeden panel
+  kullanılamaz. Şifreyi aldıktan sonra o log satırını silin.
+
+Veritabanında zaten kullanıcı varsa hiçbir şeye dokunulmaz. Canlıda eski
+`admin123` şifresiyle kurulmuş bir hesap varsa **hemen** panelden değiştirin.
 
 ### b) `config.php` depoda tutulmaz
 
@@ -23,7 +34,8 @@ cp app/config/config.example.php app/config/config.php
 # sonra DB_HOST / DB_NAME / DB_USER / DB_PASS değerlerini girin
 ```
 
-Canlıya alırken `APP_ENV` değerini `production` yapın — hata mesajları gizlenir.
+`config.example.php` varsayılanı `APP_ENV = 'production'`tır (hata ayrıntıları gizlenir,
+yalnızca hata kimliği gösterilir). Yerel geliştirmede `development` yapabilirsiniz.
 
 ### c) Depo görünürlüğü
 
@@ -218,15 +230,14 @@ Yeni personel için daha kısıtlı roller de hazır gelir: **Veri Giriş**
   modülün view dosyaları tek tek değiştirilmedi — `public/js/panel-ui.js`
   içine eklenen tek bir katman, sayfadaki tüm form/fetch/link'lere otomatik
   güvenlik anahtarı ekler. JS engelliyse sunucu isteği yine de reddeder.
-- **Production'da `admin`/`admin123` artık otomatik seed EDİLMEZ.**
-  `APP_ENV=production` iken ilk kurulumda kriptografik olarak güçlü, rastgele
+- **Hiçbir ortamda sabit varsayılan yönetici şifresi seed EDİLMEZ.**
+  İlk kurulumda `NYM_ADMIN_INITIAL_PASSWORD` yoksa kriptografik olarak güçlü, rastgele
   bir şifre üretilir ve YALNIZCA sunucunun `error_log`'una bir kez yazılır
   (ekranda/veritabanında düz metin olarak asla görünmez). Kurulumdan hemen
   sonra sunucu log dosyanızı kontrol edin, "`[NYMAGRO KURULUM]`" satırını
   bulun, giriş yapıp şifreyi hemen değiştirin, sonra o log satırını silin.
   Zaten mevcut bir Süper Admin hesabınız varsa (ör. bu güncellemeden önce
-  kurulmuş bir site) buna kesinlikle dokunulmaz. `APP_ENV` production
-  değilse (yerel geliştirme) eski `admin123` kolaylığı korunur.
+  kurulmuş bir site) buna kesinlikle dokunulmaz.
 - Başarısız girişlerde 5 denemeden sonra hesap 15 dakika otomatik kilitlenir;
   başarılı girişte sayaç sıfırlanır.
 - Bir kullanıcı pasifleştirildiğinde/kilitlendiğinde veya rolü/izinleri

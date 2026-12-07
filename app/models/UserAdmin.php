@@ -321,7 +321,7 @@ final class UserAdmin
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollBack();
-            return ['ok' => false, 'message' => 'Kullanıcı oluşturulamadı: ' . $e->getMessage()];
+            return ['ok' => false, 'message' => HataMesaji::kullanici($e, 'Kullanıcı oluşturulamadı.')];
         }
 
         Audit::log('USER_CREATE', 'USER', $id, null, [
@@ -403,7 +403,7 @@ final class UserAdmin
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollBack();
-            return ['ok' => false, 'message' => 'Güncellenemedi: ' . $e->getMessage()];
+            return ['ok' => false, 'message' => HataMesaji::kullanici($e, 'Güncellenemedi.')];
         }
 
         if (array_diff($companyIdsBefore, $companyIds) || array_diff($companyIds, $companyIdsBefore)) {
@@ -459,7 +459,7 @@ final class UserAdmin
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollBack();
-            return ['ok' => false, 'message' => 'Durum güncellenemedi: ' . $e->getMessage()];
+            return ['ok' => false, 'message' => HataMesaji::kullanici($e, 'Durum güncellenemedi.')];
         }
 
         $action = $status === 'active' ? 'USER_ENABLE' : 'USER_DISABLE';
@@ -501,7 +501,7 @@ final class UserAdmin
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollBack();
-            return ['ok' => false, 'message' => 'Şifre sıfırlanamadı: ' . $e->getMessage()];
+            return ['ok' => false, 'message' => HataMesaji::kullanici($e, 'Şifre sıfırlanamadı.')];
         }
 
         // Şifre değeri ASLA audit log'a yazılmaz.
@@ -537,7 +537,7 @@ final class UserAdmin
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollBack();
-            return ['ok' => false, 'message' => 'Silinemedi: ' . $e->getMessage()];
+            return ['ok' => false, 'message' => HataMesaji::kullanici($e, 'Silinemedi.')];
         }
 
         Audit::log('USER_DELETE', 'USER', $id, [

@@ -33,7 +33,7 @@ class KrediController extends Controller
             $this->model->krediEkle($_POST);
             $this->setFlash('success', 'Kredi ve ödeme planı kaydedildi.');
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $this->redirect('kredi');
     }
@@ -80,7 +80,7 @@ class KrediController extends Controller
                 $this->setFlash('success', 'Taksit ödendi olarak işaretlendi.');
             }
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $krediId = (int)($_POST['kredi_id'] ?? $_GET['kredi_id'] ?? 0);
         $this->redirect($krediId > 0 ? 'kredi/detay/' . $krediId : 'kredi');

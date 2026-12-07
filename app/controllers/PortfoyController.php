@@ -37,7 +37,7 @@ class PortfoyController extends Controller
             $this->model->portfoyEkle($tip, $_POST);
             $this->setFlash('success', ($tip === 'cek' ? 'Çek' : 'Senet') . ' kaydedildi.');
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $this->redirect($tip);
     }
@@ -64,7 +64,7 @@ class PortfoyController extends Controller
                 $this->setFlash('success', 'Durum güncellendi.');
             }
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $this->redirect($tip);
     }

@@ -31,7 +31,7 @@ class ProjeController extends Controller
             $this->model->projeEkle($_POST);
             $this->setFlash('success', 'Proje kaydedildi.');
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $this->redirect('proje');
     }

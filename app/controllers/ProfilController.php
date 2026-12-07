@@ -81,6 +81,11 @@ final class ProfilController extends Controller
             $_POST['confirm_password'] ?? ''
         );
 
+        if (!empty($result['ok'])) {
+            // Zorunlu şifre değişimi (rastgele ilk şifre) tamamlandı.
+            Database::getInstance()->update('users', ['must_change_password' => 0], ['id' => AuthGuard::userId()]);
+        }
+
         $this->setFlash($result['ok'] ? 'success' : 'danger', $result['message']);
         $this->redirect($result['ok'] ? 'profil' : 'profil/sifre-degistir');
     }
