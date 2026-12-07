@@ -71,8 +71,8 @@ class SiteController extends Controller
             $mesaj->durumGuncelle($id, $status);
             Audit::log('UPDATE', 'SITE', $id, $before, ['durum' => $status], 'İletişim mesajı durumu güncellendi.');
             echo json_encode(['ok' => true]);
-        } catch (Exception $e) {
-            echo json_encode(['ok' => false, 'msg' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['ok' => false, 'msg' => $this->kullaniciHataMesaji($e)]);
         }
     }
 
@@ -91,8 +91,8 @@ class SiteController extends Controller
             $mesaj->sil($id);
             Audit::log('DELETE', 'SITE', $id, $before, null, 'İletişim mesajı silindi.');
             echo json_encode(['ok' => true]);
-        } catch (Exception $e) {
-            echo json_encode(['ok' => false, 'msg' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['ok' => false, 'msg' => $this->kullaniciHataMesaji($e)]);
         }
     }
 
@@ -163,8 +163,8 @@ class SiteController extends Controller
             $this->model->topluAyarKaydet($payload);
             Audit::log('SETTINGS_CHANGE', 'SITE', null, null, ['fields' => array_keys($payload)], 'Site ayarları güncellendi.');
             $this->setFlash('success', 'Site ayarları kaydedildi.');
-        } catch (Exception $e) {
-            $this->setFlash('error', 'Kaydedilemedi: ' . $e->getMessage());
+        } catch (Throwable $e) {
+            $this->setFlash('error', 'Kaydedilemedi: ' . $this->kullaniciHataMesaji($e));
         }
         $returnTab = preg_replace('/[^a-z0-9_-]/', '', (string)($_POST['return_tab'] ?? 'tab-genel'));
         $this->redirect('site#' . ($returnTab ?: 'tab-genel'));
@@ -246,8 +246,8 @@ class SiteController extends Controller
                 $this->panelUrununeSenkronla($newId);
                 echo json_encode(['ok' => true, 'msg' => 'Ürün eklendi.', 'id' => $newId]);
             }
-        } catch (Exception $e) {
-            echo json_encode(['ok' => false, 'msg' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['ok' => false, 'msg' => $this->kullaniciHataMesaji($e)]);
         }
     }
 
@@ -265,8 +265,8 @@ class SiteController extends Controller
             $this->model->urunSil($id);
             Audit::log('DELETE', 'SITE', $id, $before, null, 'Site ürünü silindi: ' . ($before['ad_tr'] ?? ''));
             echo json_encode(['ok' => true, 'msg' => 'Ürün silindi.']);
-        } catch (Exception $e) {
-            echo json_encode(['ok' => false, 'msg' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['ok' => false, 'msg' => $this->kullaniciHataMesaji($e)]);
         }
     }
 
@@ -324,8 +324,8 @@ class SiteController extends Controller
             $id = $this->model->galeriEkle($veri);
             Audit::log('CREATE', 'SITE', $id, null, $veri, 'Galeri öğesi eklendi.');
             echo json_encode(['ok' => true, 'msg' => 'Galeri öğesi eklendi.', 'id' => $id]);
-        } catch (Exception $e) {
-            echo json_encode(['ok' => false, 'msg' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['ok' => false, 'msg' => $this->kullaniciHataMesaji($e)]);
         }
     }
 
@@ -342,8 +342,8 @@ class SiteController extends Controller
             $this->model->galeriSil($id);
             Audit::log('DELETE', 'SITE', $id, null, null, 'Galeri öğesi silindi.');
             echo json_encode(['ok' => true, 'msg' => 'Galeri öğesi silindi.']);
-        } catch (Exception $e) {
-            echo json_encode(['ok' => false, 'msg' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['ok' => false, 'msg' => $this->kullaniciHataMesaji($e)]);
         }
     }
 

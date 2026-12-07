@@ -291,7 +291,7 @@ $katOption = function (array $k) use ($seciliKatId): string {
         <label>Tutar (Brüt) <span style="color:#ef4444;">*</span></label>
         <div class="mf-ctrl">
           <input type="text" id="fTutar" class="mf-inp" placeholder="0,00"
-                 value="<?= $val('tutar') ? number_format((float)$val('tutar'), 2, ',', '.') : '' ?>"
+                 value="<?= $val('tutar') ? number_format((float)$val('tutar'), 2, ',', '') : '' ?>"
                  oninput="hesaplaKDV()">
         </div>
       </div>
@@ -395,9 +395,25 @@ document.getElementById('fKategori').addEventListener('change', togglePersonelSe
 togglePersonelSecimi();
 
 /* ── KDV HESAPLA ─────────────────────────────────── */
+/* Tutar ayrıştırma — sunucudaki Tutar::coz() ile aynı kurallar:
+   "1.250,50" / "1250,50" / "1250.50" / "1.250" (binlik) / "1,250.50". */
+function tutarCoz(str) {
+  let s = String(str || '').replace(/[\s\u00A0₺]|TL|TRY/g, '');
+  if (s === '') return 0;
+  const v = s.lastIndexOf(','), n = s.lastIndexOf('.');
+  if (v !== -1 && n !== -1) {
+    s = v > n ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  } else if (v !== -1) {
+    s = s.replace(',', '.');
+  } else if (n !== -1 && /^-?\d{1,3}(\.\d{3})+$/.test(s)) {
+    s = s.replace(/\./g, '');
+  }
+  const x = Number(s);
+  return isFinite(x) ? x : 0;
+}
+
 function hesaplaKDV() {
-  const tutarStr = document.getElementById('fTutar').value.replace(',', '.').replace(/\s/g, '');
-  const tutar    = parseFloat(tutarStr) || 0;
+  const tutar    = tutarCoz(document.getElementById('fTutar').value);
   const kdvOrani = parseFloat(document.getElementById('fKdvOrani').value) || 0;
 
   const preview  = document.getElementById('tutarPreview');
@@ -428,7 +444,10 @@ if (document.getElementById('fTekrarlayan').checked) toggleTekrar();
 /* ── KAYDET ──────────────────────────────────────── */
 function masrafKaydet() {
   const katId = document.getElementById('fKategori').value;
-  const tutar = document.getElementById('fTutar').value.replace(',', '.').replace(/\s/g,'');
+  // Ham değer gönderilir; ayrıştırma sunucuda (Tutar::coz). Eskiden yalnızca
+  // ilk virgül noktaya çevriliyordu: "1.250,50" → "1.250.50" → sunucuda 1,25.
+  const tutarHam = document.getElementById('fTutar').value.trim();
+  const tutar = tutarCoz(tutarHam);
 
   if (!katId) { showToast('Masraf kalemi seçiniz.', 'error'); return; }
   if (document.getElementById('personelRow').style.display !== 'none' && !document.getElementById('fPersonelId').value) {
@@ -436,7 +455,7 @@ function masrafKaydet() {
     return;
   }
   if (!document.getElementById('fKasaId').value) { showToast('Ödeme hesabı seçiniz.', 'error'); return; }
-  if (!tutar || parseFloat(tutar) <= 0) { showToast('Geçerli bir tutar giriniz.', 'error'); return; }
+  if (!(tutar > 0)) { showToast('Geçerli bir tutar giriniz.', 'error'); return; }
 
   const btn = document.getElementById('btnKaydet');
   btn.disabled = true;
@@ -455,7 +474,7 @@ function masrafKaydet() {
   fd.append('notlar',         document.getElementById('fNotlar').value.trim());
   fd.append('personel_id',    document.getElementById('personelRow').style.display !== 'none' ? document.getElementById('fPersonelId').value : '');
   fd.append('personel_hareket_tipi', document.getElementById('personelRow').style.display !== 'none' ? document.getElementById('fPersonelTip').value : '');
-  fd.append('tutar',          tutar);
+  fd.append('tutar',          tutarHam);
   fd.append('kdv_orani',      document.getElementById('fKdvOrani').value);
   fd.append('odeme_durumu',   dur);
   fd.append('tekrarlayan',    document.getElementById('fTekrarlayan').checked ? '1' : '0');

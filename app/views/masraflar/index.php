@@ -289,7 +289,7 @@ $periodLabel = ['1ay' => 'Son 1 Ay', '3ay' => 'Son 3 Ay', '6ay' => 'Son 6 Ay', '
           </td>
         </tr>
         <?php else: foreach ($masraflar as $m):
-          $brutTutar = (float)$m['tutar'] + (float)$m['kdv_tutari'];
+          $brutTutar = (float)$m['tutar']; // tutar KDV dahil saklanır; kdv_tutari onun içindedir
           $dur       = $m['odeme_durumu'];
           // Vade geçmişse ve bekliyor ise gecikti sayılır
           if ($dur === 'bekliyor' && !empty($m['vade_tarihi']) && $m['vade_tarihi'] < date('Y-m-d')) {

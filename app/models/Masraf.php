@@ -100,10 +100,12 @@ class Masraf
         return $this->db->selectOne(
             "SELECT
                 COUNT(*) AS toplam_adet,
-                COALESCE(SUM(tutar + kdv_tutari), 0) AS toplam_tutar,
-                COALESCE(SUM(CASE WHEN odeme_durumu = 'odendi'   THEN tutar + kdv_tutari ELSE 0 END), 0) AS odendi_tutar,
-                COALESCE(SUM(CASE WHEN odeme_durumu = 'bekliyor' THEN tutar + kdv_tutari ELSE 0 END), 0) AS bekliyor_tutar,
-                COALESCE(SUM(CASE WHEN odeme_durumu = 'gecikti'  THEN tutar + kdv_tutari ELSE 0 END), 0) AS gecikti_tutar,
+                -- tutar KDV DAHİL (brüt) saklanır; kdv_tutari onun İÇİNDEKİ KDV'dir.
+                -- İkisini toplamak KDV'yi iki kez saymak olur (bkz. ekle()).
+                COALESCE(SUM(tutar), 0) AS toplam_tutar,
+                COALESCE(SUM(CASE WHEN odeme_durumu = 'odendi'   THEN tutar ELSE 0 END), 0) AS odendi_tutar,
+                COALESCE(SUM(CASE WHEN odeme_durumu = 'bekliyor' THEN tutar ELSE 0 END), 0) AS bekliyor_tutar,
+                COALESCE(SUM(CASE WHEN odeme_durumu = 'gecikti'  THEN tutar ELSE 0 END), 0) AS gecikti_tutar,
                 COUNT(CASE WHEN odeme_durumu = 'bekliyor' THEN 1 END) AS bekliyor_adet,
                 COUNT(CASE WHEN odeme_durumu = 'gecikti'  THEN 1 END) AS gecikti_adet
              FROM masraflar m
@@ -166,19 +168,28 @@ class Masraf
         $temiz['para_birimi']   = $temiz['para_birimi']   ?? 'TRY';
         $temiz['odeme_durumu']  = $temiz['odeme_durumu']  ?? 'bekliyor';
 
-        $id = $this->db->insert('masraflar', $temiz);
+        $this->db->begin();
+        try {
+            $id = $this->db->insert('masraflar', $temiz);
 
-        if (!empty($temiz['personel_id'])) {
-            $hareketId = $this->personelHareketiEkle($id, $temiz, $personelTip);
-            $this->db->update('masraflar', ['personel_hareket_id' => $hareketId], ['id' => $id]);
+            if (!empty($temiz['personel_id'])) {
+                $hareketId = $this->personelHareketiEkle($id, $temiz, $personelTip);
+                $this->db->update('masraflar', ['personel_hareket_id' => $hareketId], ['id' => $id]);
+            }
+
+            // Eğer ödendi ise ve kasa_id varsa → kasa_hareketleri'ne ekle
+            if (!empty($temiz['kasa_id']) && $temiz['odeme_durumu'] === 'odendi') {
+                $this->kasaHareketiEkle($id, $temiz);
+            }
+
+            Audit::log('CREATE', 'MASRAF', $id, null, $temiz, 'Masraf oluşturuldu: ' . ($temiz['aciklama'] ?? ''));
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
         }
-
-        // Eğer ödendi ise ve kasa_id varsa → kasa_hareketleri'ne ekle
-        if (!empty($temiz['kasa_id']) && $temiz['odeme_durumu'] === 'odendi') {
-            $this->kasaHareketiEkle($id, $temiz);
-        }
-
-        Audit::log('CREATE', 'MASRAF', $id, null, $temiz, 'Masraf oluşturuldu: ' . ($temiz['aciklama'] ?? ''));
 
         return $id;
     }
@@ -189,7 +200,12 @@ class Masraf
         $temiz = array_intersect_key($veri, array_flip($this->fillable));
         if (empty($temiz)) return 0;
 
+        // getir() aktif şirket + aktif dönem ile filtreler: başka döneme (ör.
+        // kapalı 2025) ait bir masrafın id'si gönderilirse burada durur.
         $mevcut = $this->getir($id);
+        if (!$mevcut) {
+            throw new InvalidArgumentException('Masraf bulunamadı veya seçili döneme ait değil.');
+        }
 
         // Form bu alanı her zaman gönderir (boşsa null); yalnızca gerçekten
         // güncellenen bir alan olduğunda zorunlu tut — kısmi güncelleme
@@ -211,25 +227,90 @@ class Masraf
             }
         }
 
-        $rows = $this->db->update('masraflar', $temiz, ['id' => $id]);
-        $this->syncPersonelHareketi($id, $personelTip);
+        $this->db->begin();
+        try {
+            $rows = $this->db->update('masraflar', $temiz, ['id' => $id]);
+            $this->syncPersonelHareketi($id, $personelTip);
 
-        // Düzenleme formundan "Ödendi" durumuna geçildiyse, ekle()/odemeYap()
-        // ile aynı şekilde kasa hareketi oluştur. kasaHareketiEkle() zaten
-        // tekrar kayıt oluşturmayı engelleyen bir güvenlik kontrolü içeriyor.
-        $guncel = array_merge($mevcut ?: [], $temiz);
-        if (($guncel['odeme_durumu'] ?? '') === 'odendi' && !empty($guncel['kasa_id'])) {
-            $this->kasaHareketiEkle($id, $guncel);
+            // Kasa senkronu: masrafın kasa etkisi, güncel haline göre yeniden
+            // kurulur. Eskiden yalnızca "ödendi"ye geçişte hareket ekleniyordu;
+            // ödenmiş masrafın tutarı değişince kasa güncellenmiyor, "bekliyor"a
+            // dönünce kasa çıkışı geri alınmıyor, hesap değişince eski hesap
+            // iade edilmeden yenisinden ikinci kez düşülüyordu.
+            $guncel = array_merge($mevcut, $temiz);
+            $this->kasaEtkisiniEsitle($id, $guncel);
+
+            Audit::log('UPDATE', 'MASRAF', $id, $mevcut, $temiz, 'Masraf güncellendi: ' . ($temiz['aciklama'] ?? $mevcut['aciklama'] ?? ''));
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
         }
-
-        Audit::log('UPDATE', 'MASRAF', $id, $mevcut, $temiz, 'Masraf güncellendi: ' . ($temiz['aciklama'] ?? $mevcut['aciklama'] ?? ''));
 
         return $rows;
     }
 
+    /**
+     * Masrafın kasa_hareketleri'ndeki etkisini, masrafın güncel durumuyla
+     * eşitler: ödendi + hesap varsa tam olarak bir çıkış hareketi (brüt tutar,
+     * doğru hesap) olmalı; değilse hiç olmamalı.
+     */
+    private function kasaEtkisiniEsitle(int $masrafId, array $masraf): void
+    {
+        $hedefKasa  = (int)($masraf['kasa_id'] ?? 0);
+        $hedefTutar = round((float)($masraf['tutar'] ?? 0), 2);
+        $olmali     = ($masraf['odeme_durumu'] ?? '') === 'odendi' && $hedefKasa > 0 && $hedefTutar > 0;
+
+        $mevcutlar = $this->bagliKasaHareketleri($masrafId);
+        if ($olmali && count($mevcutlar) === 1
+            && (int)$mevcutlar[0]['kasa_id'] === $hedefKasa
+            && abs((float)$mevcutlar[0]['tutar'] - $hedefTutar) < 0.005) {
+            return; // zaten doğru
+        }
+
+        $this->kasaHareketleriniGeriAl($mevcutlar);
+        if ($olmali) {
+            $this->kasaHareketiEkle($masrafId, $masraf);
+        }
+    }
+
+    /** Bu masrafa bağlı (aktif şirket + dönem) silinmemiş kasa hareketleri. */
+    private function bagliKasaHareketleri(int $masrafId): array
+    {
+        return $this->db->select(
+            "SELECT id, kasa_id, tutar, islem_tipi FROM kasa_hareketleri
+             WHERE aciklama LIKE :pat AND silindi_mi = 0
+               AND company_id = :cid AND period_id = :pid",
+            [
+                ':pat' => '%[masraf#' . $masrafId . ']%',
+                ':cid' => TenantContext::activeCompanyId(),
+                ':pid' => TenantContext::activePeriodId(),
+            ]
+        );
+    }
+
+    /** Verilen kasa hareketlerini siler ve hesap bakiyelerini geri alır. */
+    private function kasaHareketleriniGeriAl(array $hareketler): void
+    {
+        foreach ($hareketler as $hareket) {
+            $this->db->update('kasa_hareketleri', ['silindi_mi' => 1], ['id' => (int)$hareket['id']]);
+            $isaret = ($hareket['islem_tipi'] ?? 'cikis') === 'giris' ? '-' : '+';
+            $this->db->query(
+                "UPDATE kasa_banka SET guncel_bakiye = guncel_bakiye {$isaret} :t WHERE id = :id AND company_id = :cid",
+                [':t' => (float)$hareket['tutar'], ':id' => (int)$hareket['kasa_id'], ':cid' => TenantContext::activeCompanyId()]
+            );
+        }
+    }
+
     public function sil(int $id): int
     {
+        // getir() aktif dönemle filtreler — başka döneme ait masraf silinemez.
         $masraf = $this->getir($id);
+        if (!$masraf) {
+            throw new InvalidArgumentException('Masraf bulunamadı veya seçili döneme ait değil.');
+        }
 
         $this->db->begin();
         try {
@@ -238,31 +319,10 @@ class Masraf
                 $this->db->update('personel_hareketleri', ['silindi_mi' => 1], ['id' => (int)$masraf['personel_hareket_id']]);
             }
 
-            // Masraf "ödendi" durumundaysa kasaHareketiEkle() ile oluşturulmuş
-            // bağlı kasa_hareketleri kaydı da geri alınmalı — aksi halde masraf
-            // silinse bile kasa/banka bakiyesi kalıcı olarak düşük kalır ve
-            // ekstrede var olmayan bir gidere ait hareket görünmeye devam eder.
-            if (($masraf['odeme_durumu'] ?? '') === 'odendi' && !empty($masraf['kasa_id'])) {
-                $hareket = $this->db->selectOne(
-                    "SELECT id, kasa_id, tutar FROM kasa_hareketleri
-                     WHERE aciklama LIKE :pat AND kasa_id = :kid AND silindi_mi = 0
-                       AND company_id = :cid AND period_id = :pid
-                     LIMIT 1",
-                    [
-                        ':pat' => '%[masraf#' . $id . ']%',
-                        ':kid' => (int)$masraf['kasa_id'],
-                        ':cid' => TenantContext::activeCompanyId(),
-                        ':pid' => TenantContext::activePeriodId(),
-                    ]
-                );
-                if ($hareket) {
-                    $this->db->update('kasa_hareketleri', ['silindi_mi' => 1], ['id' => (int)$hareket['id']]);
-                    $this->db->query(
-                        "UPDATE kasa_banka SET guncel_bakiye = guncel_bakiye + :t WHERE id = :id AND company_id = :cid",
-                        [':t' => (float)$hareket['tutar'], ':id' => (int)$hareket['kasa_id'], ':cid' => TenantContext::activeCompanyId()]
-                    );
-                }
-            }
+            // Masrafa bağlı kasa hareket(ler)i de geri alınmalı — aksi halde
+            // masraf silinse bile kasa/banka bakiyesi kalıcı olarak düşük kalır.
+            // Hesap filtresi yok: hesabı sonradan değişmiş eski kayıtlar da bulunur.
+            $this->kasaHareketleriniGeriAl($this->bagliKasaHareketleri($id));
 
             Audit::log('DELETE', 'MASRAF', $id, $masraf, null, 'Masraf silindi: ' . ($masraf['aciklama'] ?? ''));
 
@@ -286,20 +346,27 @@ class Masraf
             $data['kasa_id'] = $kasaId;
         }
 
-        $rows = $this->db->update('masraflar', $data, ['id' => $id]);
-        Audit::log('UPDATE', 'MASRAF', $id, ['odeme_durumu' => $masraf['odeme_durumu'] ?? null], $data, 'Masraf ödendi olarak işaretlendi: ' . ($masraf['aciklama'] ?? ''));
-        if (!empty($masraf['personel_hareket_id'])) {
-            $this->db->update('personel_hareketleri', [
-                'odeme_durumu' => 'odendi',
-                'tarih' => $tarih,
-                'kasa_id' => $kasaId > 0 ? $kasaId : ($masraf['kasa_id'] ?: null),
-            ], ['id' => (int)$masraf['personel_hareket_id']]);
-        }
+        $this->db->begin();
+        try {
+            $rows = $this->db->update('masraflar', $data, ['id' => $id]);
+            Audit::log('UPDATE', 'MASRAF', $id, ['odeme_durumu' => $masraf['odeme_durumu'] ?? null], $data, 'Masraf ödendi olarak işaretlendi: ' . ($masraf['aciklama'] ?? ''));
+            if (!empty($masraf['personel_hareket_id'])) {
+                $this->db->update('personel_hareketleri', [
+                    'odeme_durumu' => 'odendi',
+                    'tarih' => $tarih,
+                    'kasa_id' => $kasaId > 0 ? $kasaId : ($masraf['kasa_id'] ?: null),
+                ], ['id' => (int)$masraf['personel_hareket_id']]);
+            }
 
-        // Kasa hareketi oluştur
-        if ($kasaId > 0 || !empty($masraf['kasa_id'])) {
-            $hedefKasa = $kasaId ?: (int)$masraf['kasa_id'];
-            $this->kasaHareketiEkle($id, array_merge($masraf, $data, ['kasa_id' => $hedefKasa]));
+            // Kasa hareketi: zaten ödenmiş masraf başka hesaptan "tekrar ödenirse"
+            // eski hesap iade edilir, tek bir doğru hareket kalır.
+            $this->kasaEtkisiniEsitle($id, array_merge($masraf, $data));
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
         }
 
         return $rows;
@@ -586,7 +653,7 @@ class Masraf
             'kasa_id' => !empty($masraf['kasa_id']) ? (int)$masraf['kasa_id'] : null,
             'tarih' => $masraf['odeme_tarihi'] ?: ($masraf['islem_tarihi'] ?? date('Y-m-d')),
             'tip' => $tip,
-            'tutar' => (float)$masraf['tutar'] + (float)($masraf['kdv_tutari'] ?? 0),
+            'tutar' => (float)$masraf['tutar'], // brüt (KDV dahil)
             'aciklama' => trim(($masraf['aciklama'] ?? '') . ' [masraf#' . $masrafId . ']'),
             'odeme_durumu' => ($masraf['odeme_durumu'] ?? '') === 'odendi' ? 'odendi' : 'bekliyor',
             'belge_no' => $masraf['belge_no'] ?? null,
@@ -620,7 +687,7 @@ class Masraf
             'kasa_id' => !empty($masraf['kasa_id']) ? (int)$masraf['kasa_id'] : null,
             'tarih' => $masraf['odeme_tarihi'] ?: ($masraf['islem_tarihi'] ?? date('Y-m-d')),
             'tip' => $tip,
-            'tutar' => (float)$masraf['tutar'] + (float)($masraf['kdv_tutari'] ?? 0),
+            'tutar' => (float)$masraf['tutar'], // brüt (KDV dahil)
             'aciklama' => trim(($masraf['aciklama'] ?? '') . ' [masraf#' . $masrafId . ']'),
             'odeme_durumu' => ($masraf['odeme_durumu'] ?? '') === 'odendi' ? 'odendi' : 'bekliyor',
             'belge_no' => $masraf['belge_no'] ?? null,
@@ -639,7 +706,9 @@ class Masraf
         $kasaId = (int)($masraf['kasa_id'] ?? 0);
         if ($kasaId <= 0) return;
 
-        $tutar = (float)($masraf['tutar'] ?? 0) + (float)($masraf['kdv_tutari'] ?? 0);
+        // tutar zaten KDV dahil (brüt). Eskiden + kdv_tutari ekleniyordu:
+        // 120 TL'lik (%20 KDV dahil) masrafta kasadan 140 TL düşülüyordu.
+        $tutar = round((float)($masraf['tutar'] ?? 0), 2);
         if ($tutar <= 0) return;
 
         // Daha önce bu masraf için hareket var mı? (tenant-scoped)

@@ -96,7 +96,7 @@ class MasrafController extends Controller
             return;
         }
         try {
-            $tutar = (float)str_replace([',', ' '], ['.', ''], $_POST['tutar'] ?? 0);
+            $tutar = Tutar::coz($_POST['tutar'] ?? 0);
             if ($tutar <= 0) throw new Exception('Tutar sıfırdan büyük olmalıdır.');
 
             $id = $this->model->ekle([
@@ -119,8 +119,8 @@ class MasrafController extends Controller
             ]);
 
             echo json_encode(['success' => true, 'id' => $id, 'message' => 'Masraf kaydedildi.']);
-        } catch (Exception $e) {
-            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }
 
@@ -137,7 +137,7 @@ class MasrafController extends Controller
         }
         try {
             $id    = (int)($_POST['id'] ?? 0);
-            $tutar = (float)str_replace([',', ' '], ['.', ''], $_POST['tutar'] ?? 0);
+            $tutar = Tutar::coz($_POST['tutar'] ?? 0);
             if ($id <= 0)    throw new Exception('Geçersiz ID.');
             if ($tutar <= 0) throw new Exception('Tutar sıfırdan büyük olmalıdır.');
 
@@ -160,8 +160,8 @@ class MasrafController extends Controller
                 'notlar'               => trim($_POST['notlar']   ?? ''),
             ]);
             echo json_encode(['success' => true, 'message' => 'Masraf güncellendi.']);
-        } catch (Exception $e) {
-            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }
 
@@ -184,8 +184,8 @@ class MasrafController extends Controller
 
             $this->model->odemeYap($id, $kasaId, $tarih);
             echo json_encode(['success' => true, 'message' => 'Ödeme işaretlendi.']);
-        } catch (Exception $e) {
-            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }
 
@@ -204,8 +204,8 @@ class MasrafController extends Controller
             if ($id <= 0) throw new Exception('Geçersiz ID.');
             $this->model->sil($id);
             echo json_encode(['success' => true, 'message' => 'Masraf silindi.']);
-        } catch (Exception $e) {
-            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }
 
@@ -242,8 +242,8 @@ class MasrafController extends Controller
                 'notlar'        => $kaynak['notlar'] ?? '',
             ]);
             echo json_encode(['success' => true, 'id' => $yeniId, 'message' => 'Masraf kopyalandı. Yeni kayıt bugün tarihiyle oluşturuldu.']);
-        } catch (Exception $e) {
-            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }
 
@@ -389,8 +389,8 @@ class MasrafController extends Controller
                 'renk'      => trim($_POST['renk'] ?? '#5bc0de'),
             ]);
             echo json_encode(['success' => true, 'id' => $id, 'message' => 'Kategori eklendi.']);
-        } catch (Exception $e) {
-            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }
 
@@ -409,8 +409,8 @@ class MasrafController extends Controller
                 'renk' => trim($_POST['renk'] ?? '#5bc0de'),
             ]);
             echo json_encode(['success' => true, 'message' => 'Kategori güncellendi.']);
-        } catch (Exception $e) {
-            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }
 
@@ -425,8 +425,8 @@ class MasrafController extends Controller
             if ($id <= 0) throw new Exception('Geçersiz ID.');
             $this->model->kategoriSil($id);
             echo json_encode(['success' => true, 'message' => 'Kategori silindi.']);
-        } catch (Exception $e) {
-            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }
 }
