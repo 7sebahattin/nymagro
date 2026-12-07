@@ -143,6 +143,18 @@ jobs:
           NYM_ADMIN_INITIAL_PASSWORD: duman-testi-sifresi
         run: php tests/integration/bos_db_smoke.php
 
+      # Cari bakiye, masraf KDV/kasa senkronu, virman, depo, dönem kilidi
+      # (kapalı dönem kaydını açık dönemden değiştirme) gibi muhasebe
+      # bütünlüğü kurallarını gerçek modellerle veritabanında doğrular.
+      # Duman testinin kurduğu veritabanında, kendi şirket/dönemini açarak çalışır.
+      - name: Muhasebe bütünlüğü entegrasyon testi
+        env:
+          NYM_TEST_DB: nym_smoke
+          NYM_TEST_DB_USER: nym_smoke
+          NYM_TEST_DB_PASS: nym_smoke
+          NYM_TEST_DB_HOST: 127.0.0.1
+        run: php tests/integration/muhasebe_butunluk_test.php
+
   # ── 2. FTP ile sunucuya yükle ─────────────────────────────────────
   yukle:
     name: FTP ile yükle
