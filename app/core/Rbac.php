@@ -84,8 +84,16 @@ final class Rbac
 
     public static function bootstrap(): void
     {
-        self::ensureSchema();
-        self::seedDefaults();
+        // Şema imzası güncelse (bkz. Schema::guncelMi) tablo/kolon kontrolleri ve
+        // izin kataloğu eşitlemesi atlanır. İzin kataloğu bu dosyada tanımlı
+        // olduğundan, katalog değişince Rbac.php'nin içerik özeti — dolayısıyla
+        // şema imzası — değişir ve eşitleme bir kez yeniden çalışır.
+        if (!class_exists('Schema') || !Schema::guncelMi()) {
+            self::ensureSchema();
+            self::seedDefaults();
+            return;
+        }
+        self::linkUnmappedUsers();
     }
 
     private static function ensureSchema(): void
@@ -247,7 +255,16 @@ final class Rbac
             self::seedInitialRoles();
         }
 
-        // Kullanıcıların role_id'si boşsa, mevcut `role` string'inden eşle.
+        self::linkUnmappedUsers();
+    }
+
+    /**
+     * Kullanıcıların role_id'si boşsa, mevcut `role` string'inden eşle.
+     * (Ucuz: normalde 0 satır döner; şema imzası güncel olsa da her istekte çalışır.)
+     */
+    private static function linkUnmappedUsers(): void
+    {
+        $db = Database::getInstance();
         $unlinked = $db->select("SELECT id, role FROM users WHERE role_id IS NULL");
         foreach ($unlinked as $u) {
             $roleRow = $db->selectOne("SELECT id FROM roles WHERE code = :c", [':c' => $u['role']]);

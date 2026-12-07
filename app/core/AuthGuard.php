@@ -22,8 +22,12 @@ final class AuthGuard
 
     public static function bootstrap(): void
     {
-        self::ensureUsersTable();
-        self::ensureUserProfileColumns();
+        // Şema imzası güncelse (bkz. Schema::guncelMi) tablo/kolon kontrolleri
+        // atlanır; AuthGuard.php değişince imza değişir ve bir kez yeniden çalışır.
+        if (!class_exists('Schema') || !Schema::guncelMi()) {
+            self::ensureUsersTable();
+            self::ensureUserProfileColumns();
+        }
         self::ensureDefaultAdmin();
     }
 

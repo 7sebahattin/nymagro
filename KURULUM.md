@@ -32,6 +32,61 @@ GitHub → Settings → General → en altta *Change repository visibility*.
 
 ---
 
+## Boş sunucuya ilk kurulum (sıra önemli)
+
+Veritabanı **boşsa** (yeni sunucu, yeni müşteri) aşağıdaki sırayı izleyin.
+Var olan bir canlı siteyi güncelliyorsanız bu bölümü atlayıp 1. adımdan
+devam edin.
+
+1. **Veritabanını oluşturun** (utf8mb4):
+
+   ```sql
+   CREATE DATABASE nymagro CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;
+   CREATE USER 'nymagro'@'localhost' IDENTIFIED BY '...';
+   GRANT ALL PRIVILEGES ON nymagro.* TO 'nymagro'@'localhost';
+   ```
+
+2. **`config.php` yazın** — bkz. 0b: `config.example.php` dosyasını
+   `app/config/config.php` olarak kopyalayıp DB bilgilerini girin.
+
+3. **Tabloları kurun** — iki yoldan biri yeterlidir:
+   - Uygulamayı tarayıcıda **bir kez açın.** Çekirdek tablolar
+     (`app/core/Schema.php`) ilk istekte otomatik oluşturulur; ardından
+     kullanıcı/rol/şirket/dönem tabloları ve `admin` kullanıcısı gelir.
+     İlk yönetici şifresi için 0a'ya bakın (`NYM_ADMIN_INITIAL_PASSWORD`).
+   - Ya da elle: `mysql -u KULLANICI -p VERITABANI < db/schema.sql`
+     (yalnızca `CREATE TABLE IF NOT EXISTS` içerir; tekrar çalıştırmak
+     zararsızdır, var olan tablolara dokunmaz). Sonra uygulamayı yine bir
+     kez açın — kalan tablolar ve `admin` kullanıcısı o istekte kurulur.
+
+4. **Marka ve ürün betiklerini çalıştırın** (bu sırayla):
+
+   ```bash
+   mysql -u KULLANICI -p VERITABANI < db/nymagro-rebrand.sql
+   mysql -u KULLANICI -p VERITABANI < db/nymagro-urunler.sql
+   ```
+
+   Bu betikler `site_settings` / `site_urunler` tablolarına yazar; bu
+   tablolar 3. adımda `db/schema.sql` (veya ilk açılış) ile oluşmuş olur.
+   Boş veritabanında 3. adım atlanırsa betikler "tablo yok" hatası verir.
+
+5. Ardından aşağıdaki 4–7. adımlar (dosya yükleme, logo/görseller, arama
+   motoru, kontrol listesi) aynen geçerlidir.
+
+Notlar:
+
+- Şema kodla birlikte sürümlenir: `Schema::SURUM` artırıldığında (veya
+  `AuthGuard`/`Rbac`/`TenantContext`/`Schema` dosyaları değiştiğinde) eksik
+  tablo/kolon kontrolleri bir kez yeniden çalışır, sonra istekler hafif
+  yoldan devam eder. Ayrı bir "migration" komutu gerekmez.
+- `db/schema.sql` elle düzenlenmez; `app/core/Schema.php`'den üretilir:
+  `php -r 'require "app/core/Schema.php"; echo Schema::sqlDosyasi();' > db/schema.sql`
+- Boş veritabanı duman testi:
+  `NYM_TEST_DB=bos_test_db NYM_TEST_DB_USER=... NYM_TEST_DB_PASS=... php tests/integration/bos_db_smoke.php`
+  (**verilen veritabanındaki tüm tablolar silinir** — canlı DB'yi vermeyin).
+
+---
+
 ## 1. Veritabanını yedekleyin
 
 ```bash
