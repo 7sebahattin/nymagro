@@ -315,8 +315,13 @@ final class MusteriController extends Controller
         }
         $cari = $this->cariModel->getir($id);
         if ($cari) {
-            $this->cariModel->sil($id);
-            $this->setFlash('success', '"' . htmlspecialchars($cari['unvan']) . '" silindi.');
+            try {
+                $this->cariModel->sil($id);
+                $this->setFlash('success', '"' . htmlspecialchars($cari['unvan']) . '" silindi.');
+            } catch (Throwable $e) {
+                // Kapalı/kilitli dönem gibi durumlarda anlamlı mesaj (genel 500 sayfası değil).
+                $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Müşteri silinemedi.'));
+            }
         } else {
             $this->setFlash('error', 'Kayıt bulunamadı.');
         }

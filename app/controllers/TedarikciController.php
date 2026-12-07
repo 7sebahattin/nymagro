@@ -304,10 +304,15 @@ class TedarikciController extends Controller
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('tedarikci');
         }
-        if ($this->cariModel->sil($id) > 0) {
-            $this->setFlash('success', 'Tedarikçi silindi.');
-        } else {
-            $this->setFlash('error', 'Tedarikçi bulunamadı.');
+        try {
+            if ($this->cariModel->sil($id) > 0) {
+                $this->setFlash('success', 'Tedarikçi silindi.');
+            } else {
+                $this->setFlash('error', 'Tedarikçi bulunamadı.');
+            }
+        } catch (Throwable $e) {
+            // Kapalı/kilitli dönem gibi durumlarda anlamlı mesaj (genel 500 sayfası değil).
+            $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Tedarikçi silinemedi.'));
         }
         $this->redirect('tedarikci');
     }
