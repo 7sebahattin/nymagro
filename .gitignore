@@ -17,6 +17,9 @@ error_log
 logs/
 storage/logs/
 
+# Ozel (girissiz erisilemeyen) dosya deposu: cari dokumanlari, masraf belgeleri, e-fatura PDF'leri
+storage/private/
+
 # Yuklenen dosyalar (calisma zamani icerigi, kod degil)
 public/uploads/*
 !public/uploads/.htaccess

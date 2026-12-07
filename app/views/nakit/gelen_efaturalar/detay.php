@@ -39,7 +39,7 @@ input,select,textarea{width:100%;border:1px solid var(--border2);border-radius:4
         <div><small>Kalan TL</small><b><?= $fmt($fatura['kalan_tutar_tl']) ?> TL</b></div>
         <div><small>Ödeme Durumu</small><b><?= $statusText[$fatura['odeme_durumu']] ?? $fatura['odeme_durumu'] ?></b></div>
         <div><small>Vade Durumu</small><b><?= $dueText[$fatura['vade_durumu']] ?? $fatura['vade_durumu'] ?></b></div>
-        <div><small>PDF</small><b><?= !empty($fatura['pdf_path']) ? '<a target="_blank" href="' . BASE_URL . '/' . htmlspecialchars($fatura['pdf_path']) . '">Görüntüle</a>' : 'PDF Eksik' ?></b></div>
+        <div><small>PDF</small><b><?= !empty($fatura['pdf_path']) ? '<a target="_blank" href="' . BASE_URL . '/nakit/gelen-e-faturalar/pdf/' . (int)$fatura['id'] . '">Görüntüle</a>' : 'PDF Eksik' ?></b></div>
       </div>
 
       <h5 style="margin-top:16px;background:#64748b">Fatura Kalemleri</h5>

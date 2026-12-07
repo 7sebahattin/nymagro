@@ -231,7 +231,9 @@ jobs:
             **/.DS_Store
             **/Thumbs.db
             app/config/config.php
+            storage/private/**
             public/uploads/**
+            public/public/uploads/**
             public/error_log
             **/*.log
 
