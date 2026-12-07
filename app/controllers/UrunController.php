@@ -417,6 +417,16 @@ final class UrunController extends Controller
     // ─── detay ───────────────────────────────────────────────────────────
     public function detay(int $id): void
     {
+        if (method_exists($this->urun, 'planliFiyatlariSenkronla')) {
+            try {
+                $this->urun->planliFiyatlariSenkronla($id);
+            } catch (Throwable $e) {
+                // Planlı fiyat eşitlemesi okuma ekranını bozmasın
+            }
+        } elseif (function_exists('opcache_invalidate')) {
+            @opcache_invalidate(MODELS_PATH . '/Urun.php', true);
+        }
+
         $kayit = $this->urun->getir($id);
         if (!$kayit) {
             $this->setFlash('error', 'Kayıt bulunamadı.');
@@ -439,22 +449,43 @@ final class UrunController extends Controller
             ];
         }
 
+        $alisFiyatGecmisi  = [];
+        $satisFiyatGecmisi = [];
+        if (method_exists($this->urun, 'fiyatGecmisiGetir')) {
+            try {
+                $tumFiyatlar = $this->urun->fiyatGecmisiGetir($id);
+                foreach ($tumFiyatlar as $fg) {
+                    if (($fg['fiyat_tipi'] ?? '') === 'alis') {
+                        $alisFiyatGecmisi[] = $fg;
+                    } elseif (($fg['fiyat_tipi'] ?? '') === 'satis') {
+                        $satisFiyatGecmisi[] = $fg;
+                    }
+                }
+            } catch (Throwable $e) {
+                // Tablo erişilemezse sayfa yine de açılsın
+            }
+        } elseif (function_exists('opcache_invalidate')) {
+            @opcache_invalidate(MODELS_PATH . '/Urun.php', true);
+        }
+
         require_once MODELS_PATH . '/Depo.php';
         $dModel = new Depo();
         $depolar = $dModel->listele();
 
         $this->view('urunler/detay', [
-            'urun'             => $kayit,
-            'hareketSayilari'  => $hareketSayilari,
-            'satisGecmisi'     => $satisGecmisi,
-            'alisGecmisi'      => $alisGecmisi,
-            'manuelHareketler' => $manuelHareketler,
-            'depoStoklari'     => $depoStoklari,
-            'depolar'          => $depolar,
-            'topbarTitle'      => 'Ürün Detayı: ' . $kayit['ad'],
-            'topbarIcon'       => 'fa-box-open',
-            'activeMenu'       => 'urunler',
-            'flash'            => $this->getFlash()
+            'urun'              => $kayit,
+            'hareketSayilari'   => $hareketSayilari,
+            'alisFiyatGecmisi'  => $alisFiyatGecmisi,
+            'satisFiyatGecmisi' => $satisFiyatGecmisi,
+            'satisGecmisi'      => $satisGecmisi,
+            'alisGecmisi'       => $alisGecmisi,
+            'manuelHareketler'  => $manuelHareketler,
+            'depoStoklari'      => $depoStoklari,
+            'depolar'           => $depolar,
+            'topbarTitle'       => 'Ürün Detayı: ' . $kayit['ad'],
+            'topbarIcon'        => 'fa-box-open',
+            'activeMenu'        => 'urunler',
+            'flash'             => $this->getFlash()
         ]);
     }
 
@@ -648,6 +679,69 @@ final class UrunController extends Controller
                 $this->setFlash('error', 'Geçerli bir miktar ve depo seçiniz.');
             }
         }
+        $this->redirect("urun/detay/{$id}");
+    }
+
+    // ─── fiyatGuncelle (POST) ────────────────────────────────────────────
+    public function fiyatGuncelle(int $id): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect("urun/detay/{$id}");
+        }
+
+        $fiyatTipi        = trim((string)($_POST['fiyat_tipi'] ?? ''));
+        $gecerlilikTarihi = trim((string)($_POST['gecerlilik_tarihi'] ?? date('Y-m-d')));
+        $aciklama         = trim((string)($_POST['aciklama'] ?? ''));
+
+        $hamFiyat = trim((string)($_POST['yeni_fiyat'] ?? ''));
+        // Türkçe binlik nokta + ondalık virgül desteği (ör. 1.250,50 → 1250.50)
+        if (strpos($hamFiyat, ',') !== false && strpos($hamFiyat, '.') !== false) {
+            $hamFiyat = str_replace('.', '', $hamFiyat);
+        }
+        $hamFiyat = str_replace(',', '.', $hamFiyat);
+
+        if (!in_array($fiyatTipi, ['alis', 'satis'], true)) {
+            $this->setFlash('error', 'Geçersiz fiyat tipi seçildi.');
+            $this->redirect("urun/detay/{$id}");
+        }
+        if ($hamFiyat === '' || !is_numeric($hamFiyat) || (float)$hamFiyat < 0) {
+            $this->setFlash('error', 'Lütfen geçerli bir fiyat tutarı giriniz.');
+            $this->redirect("urun/detay/{$id}");
+        }
+
+        $yeniFiyat = (float)$hamFiyat;
+        $etiket    = $fiyatTipi === 'alis' ? 'Alış fiyatı' : 'Satış fiyatı';
+
+        try {
+            if (method_exists($this->urun, 'fiyatGuncelleVeKaydet')) {
+                $sonuc = $this->urun->fiyatGuncelleVeKaydet($id, $fiyatTipi, $yeniFiyat, $gecerlilikTarihi, $aciklama);
+            } else {
+                if (function_exists('opcache_invalidate')) {
+                    @opcache_invalidate(MODELS_PATH . '/Urun.php', true);
+                }
+                $alan = $fiyatTipi === 'alis' ? 'alis_fiyati' : 'satis_fiyati';
+                $this->urun->guncelle($id, [$alan => $yeniFiyat]);
+                $sonuc = [
+                    'ileri_tarihli'     => false,
+                    'aktif_fiyat'       => $yeniFiyat,
+                    'kaydedilen_fiyat'  => $yeniFiyat,
+                    'gecerlilik_tarihi' => $gecerlilikTarihi,
+                ];
+            }
+
+            $fmtFiyat = number_format($yeniFiyat, 2, ',', '.') . ' TL';
+            $ts       = strtotime($sonuc['gecerlilik_tarihi']);
+            $fmtTarih = $ts ? date('d.m.Y', $ts) : $sonuc['gecerlilik_tarihi'];
+
+            if (!empty($sonuc['ileri_tarihli'])) {
+                $this->setFlash('success', "{$etiket} {$fmtTarih} tarihinden itibaren {$fmtFiyat} olarak geçerli olacak şekilde kaydedildi.");
+            } else {
+                $this->setFlash('success', "{$etiket} {$fmtFiyat} olarak kaydedildi (Başlangıç: {$fmtTarih}).");
+            }
+        } catch (Throwable $e) {
+            $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Fiyat kaydedilemedi.'));
+        }
+
         $this->redirect("urun/detay/{$id}");
     }
 

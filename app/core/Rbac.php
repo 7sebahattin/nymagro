@@ -542,6 +542,7 @@ final class Rbac
         'DepoController::sayimKaydet'   => 'UPDATE',
         'SiteController::ayarlarKaydet' => 'UPDATE',
         'UrunController::stokGiris'     => 'UPDATE',
+        'UrunController::fiyatGuncelle' => 'UPDATE',
         // classifyAction('eslestir') VIEW döner — oysa bu uç cari/ürün bağlar,
         // yeni cari/ürün kartı açar ve belge durumunu değiştirir. Override
         // olmadan yalnızca VIEW izniyle erişilebilirdi.

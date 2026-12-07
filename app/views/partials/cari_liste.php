@@ -66,8 +66,10 @@ $buildUrl = function (array $extra = []) use ($baseParams, $cfg): string {
 .cari-search-input{padding:8px 14px 8px 36px;border:1.5px solid var(--border2);border-radius:7px;font-size:13.5px;color:var(--text);background:var(--input-bg);outline:none;width:230px;transition:border-color .2s,box-shadow .2s}
 .cari-search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
 .cari-summary-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
-.cari-sum-card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:15px 20px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-card)}
-.cari-sum-icon{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.cari-sum-card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:15px 20px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-card);position:relative;transition:transform .22s cubic-bezier(.22,.61,.36,1),box-shadow .22s ease,border-color .22s ease;will-change:transform}
+.cari-sum-card:hover{transform:translateY(-4px) scale(1.022);box-shadow:0 12px 24px rgba(15,23,42,.24);border-color:var(--border2);z-index:2}
+.cari-sum-icon{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;transition:transform .22s ease}
+.cari-sum-card:hover .cari-sum-icon{transform:scale(1.08)}
 .cari-sum-val{font-size:22px;font-weight:800;color:var(--text);line-height:1;font-variant-numeric:tabular-nums}
 .cari-sum-label{font-size:11.5px;color:var(--text2);font-weight:700;text-transform:uppercase;margin-top:4px}
 .cari-table-card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-card);overflow:hidden}

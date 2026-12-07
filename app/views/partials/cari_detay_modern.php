@@ -108,8 +108,10 @@ $initials = mb_strtoupper(mb_substr((string)($cari['unvan'] ?? $entityTitle), 0,
 .cd-note-save{background:#22c55e;color:#fff}
 .cd-note-clear{background:var(--surface-2);color:var(--text2)}
 .cd-summary{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:18px}
-.cd-stat{min-height:82px;border-radius:10px;color:#fff;box-shadow:0 4px 12px rgba(15,23,42,.16);display:grid;grid-template-columns:72px 1fr;align-items:center;overflow:hidden}
-.cd-stat-icon{height:100%;display:flex;align-items:center;justify-content:center;font-size:30px;color:rgba(255,255,255,.95)}
+.cd-stat{min-height:82px;border-radius:10px;color:#fff;box-shadow:0 4px 12px rgba(15,23,42,.16);display:grid;grid-template-columns:72px 1fr;align-items:center;overflow:hidden;position:relative;transition:transform .22s cubic-bezier(.22,.61,.36,1),box-shadow .22s ease,filter .22s ease;will-change:transform}
+.cd-stat:hover{transform:translateY(-4px) scale(1.028);box-shadow:0 14px 28px rgba(15,23,42,.30);filter:brightness(1.05);z-index:2}
+.cd-stat-icon{height:100%;display:flex;align-items:center;justify-content:center;font-size:30px;color:rgba(255,255,255,.95);transition:transform .22s ease}
+.cd-stat:hover .cd-stat-icon{transform:scale(1.08)}
 .cd-stat-body{text-align:center;padding:8px 18px 8px 0}
 .cd-stat-title{font-size:12.5px;font-weight:700;opacity:.96;margin-bottom:4px}
 .cd-stat-value{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
