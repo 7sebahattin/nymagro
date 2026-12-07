@@ -703,8 +703,12 @@ final class SatisController extends Controller
         }
         $f = $this->fatura->getir($id);
         if ($f) {
-            $this->fatura->iptalEt($id);
-            $this->setFlash('success', "Fatura #{$f['fatura_no']} iptal edildi.");
+            try {
+                $this->fatura->iptalEt($id);
+                $this->setFlash('success', "Fatura #{$f['fatura_no']} iptal edildi.");
+            } catch (Throwable $e) {
+                $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Fatura iptal edilemedi.'));
+            }
         } else {
             $this->setFlash('error', 'Fatura bulunamadı.');
         }
@@ -720,8 +724,12 @@ final class SatisController extends Controller
         }
         $f = $this->fatura->getir($id);
         if ($f) {
-            $this->fatura->sil($id);
-            $this->setFlash('success', "Fatura #{$f['fatura_no']} silindi.");
+            try {
+                $this->fatura->sil($id);
+                $this->setFlash('success', "Fatura #{$f['fatura_no']} silindi.");
+            } catch (Throwable $e) {
+                $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Fatura silinemedi.'));
+            }
         } else {
             $this->setFlash('error', 'Fatura bulunamadı.');
         }
