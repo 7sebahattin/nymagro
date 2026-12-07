@@ -577,7 +577,18 @@ class Urun
 
     // ─── STOK VE GEÇMİŞ İŞLEMLERİ ───────────────────────────────────────
 
-    /** Manuel stok hareketi ekle ve stok miktarını güncelle */
+    /**
+     * Manuel stok hareketi ekle ve stok miktarını güncelle.
+     *
+     * @return bool true: hareket yazıldı YA DA ürün stok takipsiz olduğu için
+     *              bilerek atlandı (aşağıdaki kapı). Yazma hatası artık false
+     *              ile DEĞİL, istisna ile bildirilir.
+     * @throws Throwable stok hareketi yazılamazsa — kendi (iç) işlemi geri
+     *              alındıktan sonra istisna YENİDEN fırlatılır. Eskiden hata
+     *              yutulup false dönülüyordu; çağıranlar (Fatura::ekle/guncelle,
+     *              reverseStockAndBalance) dönüşü kontrol etmediği için fatura
+     *              kısmi yazılıyor ve "kaydedildi" deniyordu (bkz. Database::begin()).
+     */
     public function stokHareketiEkle(int $urunId, float $miktar, string $islemTipi, string $aciklama = '', ?int $depoId = null): bool
     {
         // ── STOK TAKİBİ KAPISI (tüm stok yollarının ortak geçidi) ──────────
@@ -596,9 +607,10 @@ class Urun
             return true;
         }
 
+        // begin() try DIŞINDA: begin() başarısız olursa catch'teki rollBack()
+        // açılmamış bir seviyeyi (dıştaki işlemi) kapatmasın.
+        $this->db->begin();
         try {
-            $this->db->begin();
-
             // Hareketi kaydet
             $this->db->insert('stok_hareketleri', [
                 'urun_id'    => $urunId,
@@ -634,14 +646,20 @@ class Urun
             $this->db->query($sqlTotal, [':miktar' => $miktar, ':id' => $urunId, ':company_id' => TenantContext::activeCompanyId()]);
 
             $this->db->commit();
-            Audit::log('UPDATE', 'URUN', $urunId, null,
-                ['islem_tipi' => $islemTipi, 'miktar' => $miktar, 'depo_id' => $depoId],
-                "Stok hareketi: {$aciklama}");
-            return true;
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
+            // Yalnızca bu metodun kendi işini geri al (iç seviyede savepoint)
+            // ve hatayı YUTMA: dıştaki işlem (örn. fatura) bunu görüp tamamen
+            // geri almalı; kullanıcıya "başarılı" denmemeli.
             $this->db->rollBack();
-            return false;
+            throw $e;
         }
+
+        // Audit commit'ten SONRA ve try DIŞINDA: burada oluşacak bir hata,
+        // commit edilmiş bu seviye yerine dıştaki işlemi geri almasın.
+        Audit::log('UPDATE', 'URUN', $urunId, null,
+            ['islem_tipi' => $islemTipi, 'miktar' => $miktar, 'depo_id' => $depoId],
+            "Stok hareketi: {$aciklama}");
+        return true;
     }
 
     /** Önceki Satışlar (faturalar tablosundan) */

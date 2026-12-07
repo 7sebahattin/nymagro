@@ -25,7 +25,10 @@ final class Database
     /** @var PDOStatement|false */
     private $stmt = false;
 
-    /** İç içe begin()/commit() çağrılarını doğru saymak için derinlik sayacı. */
+    /**
+     * İç içe begin()/commit() derinliği: 0 = işlem yok, 1 = gerçek transaction,
+     * >1 = savepoint seviyeleri (bkz. begin()).
+     */
     private int $transactionDepth = 0;
 
     // --------------------------------------------------------------
@@ -87,6 +90,10 @@ final class Database
     // --------------------------------------------------------------
     public function query(string $sql, array $params = []): PDOStatement
     {
+        // Açık sayılan bir transaction sunucuda kaybolduysa (DDL örtük commit,
+        // deadlock) bu sorgu autocommit ile kalıcı olurdu — çalıştırma.
+        $this->assertTransactionAlive('query');
+
         [$sql, $params] = $this->expandRepeatedNamedParams($sql, $params);
         $this->stmt = $this->pdo->prepare($sql);
 
@@ -191,17 +198,43 @@ final class Database
     // Transactions
     // --------------------------------------------------------------
     /**
-     * İç içe begin()/commit() çağrılarını destekler: yalnızca en dıştaki
-     * begin() gerçek bir PDO transaction'ı başlatır; iç çağrılar sadece
-     * derinlik sayacını artırır. Böylece bir model başka bir modelin
-     * (örn. Fatura::ekle() içinden Urun::stokHareketiEkle()) kendi
-     * begin()/commit() çağrısı, dıştaki transaction'ı erken kapatmaz.
+     * İç içe begin()/commit()/rollBack() — SAVEPOINT tabanlı.
+     *
+     *  - En dıştaki begin() gerçek bir transaction başlatır (START TRANSACTION);
+     *    en dıştaki commit()/rollBack() onu gerçekten bitirir.
+     *  - İç seviyedeki begin() bir SAVEPOINT açar (nym_sp_<seviye>). İç
+     *    commit() onu RELEASE eder; iç rollBack() YALNIZCA o savepoint'e geri
+     *    döner (ROLLBACK TO SAVEPOINT). Dıştaki transaction AÇIK KALIR.
+     *
+     * Neden: eskiden iç seviyeden çağrılan rollBack() sayacı sıfırlayıp GERÇEK
+     * transaction'ı geri alıyordu. Dış kod (örn. Fatura::ekle() içinden
+     * Urun::stokHareketiEkle()) bundan habersiz devam edince sonraki yazmalar
+     * autocommit ile kalıcı oluyor, dış commit() ise sessizce false dönüyordu:
+     * fatura başlığı yok, kalemlerin bir kısmı yetim, kullanıcıya "kaydedildi".
+     *
+     * Değişmezler:
+     *  - Hiçbir iç seviyedeki rollBack() dıştaki transaction'ı kapatmaz; dış
+     *    kod asla autocommit'e düşüp yazmaya devam edemez.
+     *  - Transaction sunucu tarafında kaybolmuşsa (DDL'nin örtük commit'i,
+     *    deadlock'ta InnoDB'nin tüm işlemi geri alması) derinlik > 0 iken
+     *    query(), begin() ve commit() İSTİSNA fırlatır (bkz. assertTransactionAlive()).
+     *  - commit() başarısızlığı asla sessiz değildir: istisna fırlatır.
+     *  - rollBack() catch bloklarında güvenle çağrılabilir: açık işlem yoksa
+     *    false döner; asıl istisnayı maskelememek için kendisi istisna fırlatmaz.
+     *  - Bir iç işlemin hatası dış işleme ancak İSTİSNA olarak ulaşır; iç
+     *    metot hatayı yutup false dönerse dış işlem onsuz commit edilebilir.
+     *    Bu yüzden iç içe çağrılan metotlar rollBack() sonrası istisnayı
+     *    yeniden fırlatmalıdır (bkz. Urun::stokHareketiEkle()).
      */
     public function begin(): bool
     {
         if ($this->transactionDepth === 0) {
             $this->pdo->beginTransaction();
+            $this->transactionDepth = 1;
+            return true;
         }
+        $this->assertTransactionAlive('begin');
+        $this->pdo->exec('SAVEPOINT ' . $this->savepointName($this->transactionDepth));
         $this->transactionDepth++;
         return true;
     }
@@ -209,38 +242,128 @@ final class Database
     /**
      * Şu an açık bir transaction var mı? DDL (ALTER TABLE/CREATE TABLE)
      * çalıştırmadan önce kontrol edilmeli — MySQL/MariaDB DDL'de örtük
-     * commit yapar, bu da transactionDepth sayacını dış transaction'dan
-     * habersiz bırakıp sonraki rollBack()'i etkisiz/tutarsız kılar.
+     * commit yapar (CREATE TABLE IF NOT EXISTS dahil). Bu, dıştaki gerçek
+     * transaction'ı ve tüm savepoint'leri sessizce kapatır; bu durumda
+     * sonraki query()/begin()/commit() "işlem beklenmedik şekilde sonlanmış"
+     * istisnası fırlatır.
      */
     public function inTransaction(): bool
     {
         return $this->transactionDepth > 0;
     }
 
+    /**
+     * İç seviyede savepoint'i serbest bırakır; en dış seviyede gerçek COMMIT.
+     * Başarısızlık her zaman istisnadır (asla sessiz false dönmez).
+     *
+     * @throws LogicException   açık transaction yokken çağrılırsa
+     * @throws RuntimeException transaction sunucu tarafında kaybolmuşsa
+     * @throws PDOException     COMMIT/RELEASE SAVEPOINT başarısız olursa
+     */
     public function commit(): bool
     {
         if ($this->transactionDepth <= 0) {
-            return false;
+            throw new LogicException('commit(): açık bir veritabanı işlemi (transaction) yok.');
         }
-        $this->transactionDepth--;
-        if ($this->transactionDepth === 0 && $this->pdo->inTransaction()) {
-            return $this->pdo->commit();
+
+        if ($this->transactionDepth > 1) {
+            // İç seviye başarısız olursa derinlik DEĞİŞMEZ: çağıranın catch
+            // bloğundaki rollBack() doğru seviyeyi (bu savepoint'i) kapatır.
+            $this->assertTransactionAlive('commit');
+            $this->pdo->exec('RELEASE SAVEPOINT ' . $this->savepointName($this->transactionDepth - 1));
+            $this->transactionDepth--;
+            return true;
         }
+
+        // En dış seviye: başarısızlıkta işlem burada tamamen kapatılır
+        // (dışında korunacak seviye yok); çağıranın sonraki rollBack()'i
+        // zararsız şekilde false döner.
+        try {
+            $this->assertTransactionAlive('commit');
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            $this->transactionDepth = 0;
+            try {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+            } catch (Throwable $ignored) {
+                // asıl hata $e — onu fırlat
+            }
+            throw $e;
+        }
+        $this->transactionDepth = 0;
         return true;
     }
 
-    /** Herhangi bir seviyeden rollBack() tüm iç içe işlemi geri alır (savepoint desteği yok). */
+    /**
+     * İç seviyede YALNIZCA o seviyenin işini geri alır (ROLLBACK TO SAVEPOINT);
+     * dıştaki transaction açık kalır. En dış seviyede gerçek ROLLBACK.
+     * Açık işlem yoksa false döner (catch bloklarında güvenle çağrılabilir).
+     */
     public function rollBack(): bool
     {
         if ($this->transactionDepth <= 0) {
             return false;
         }
-        $this->transactionDepth = 0;
-        if ($this->pdo->inTransaction()) {
+
+        $seviye = $this->transactionDepth;
+        $this->transactionDepth--;
+
+        if (!$this->pdo->inTransaction()) {
+            // Transaction sunucu tarafında zaten bitmiş (DDL örtük commit /
+            // deadlock). Yalnızca bu seviye kapatılır; dış seviyeler açık
+            // sayılmaya devam eder ki dış kod yazmaya devam etmeye kalkarsa
+            // query()/commit() istisna fırlatsın (autocommit'e düşmesin).
+            return false;
+        }
+
+        if ($seviye === 1) {
             return $this->pdo->rollBack();
         }
-        return false;
+
+        try {
+            $sp = $this->savepointName($seviye - 1);
+            $this->pdo->exec('ROLLBACK TO SAVEPOINT ' . $sp);
+            $this->pdo->exec('RELEASE SAVEPOINT ' . $sp);
+            return true;
+        } catch (Throwable $e) {
+            // Savepoint'e dönülemedi: kısmi veri kalmasın diye TÜM işlem geri
+            // alınır. Dış seviyeler açık sayılmaya devam eder; dış kodun
+            // sonraki query()/commit() çağrısı istisna fırlatır.
+            error_log('[NYMAGRO] ROLLBACK TO SAVEPOINT başarısız, tüm işlem geri alınıyor: ' . $e->getMessage());
+            try {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+            } catch (Throwable $ignored) {
+            }
+            return false;
+        }
     }
+
+    private function savepointName(int $seviye): string
+    {
+        return 'nym_sp_' . $seviye;
+    }
+
+    /**
+     * Derinlik sayacı açık bir işlem gösterirken sunucuda transaction yoksa
+     * (DDL örtük commit'i, deadlock sonrası InnoDB'nin tam geri alması),
+     * sonraki yazmalar autocommit ile kalıcı olur ve atomiklik bozulur. Bu
+     * durumda sessizce devam etmek yerine istisna fırlatılır.
+     */
+    private function assertTransactionAlive(string $islem): void
+    {
+        if ($this->transactionDepth > 0 && !$this->pdo->inTransaction()) {
+            throw new RuntimeException(
+                'Veritabanı işlemi (transaction) beklenmedik şekilde sonlanmış (' . $islem . '): '
+                . 'işlem sırasında örtük commit yapan bir DDL çalışmış ya da sunucu işlemi geri almış '
+                . '(ör. deadlock). Atomiklik korunamadığı için işlem durduruldu.'
+            );
+        }
+    }
+
 
     // --------------------------------------------------------------
     // Yardımcılar

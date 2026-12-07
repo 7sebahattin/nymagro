@@ -192,17 +192,31 @@ class DepoController extends Controller
             $sayimlar = $_POST['sayim'] ?? []; // [urun_id => miktar]
 
             require_once MODELS_PATH . '/Urun.php';
+            // Urun kurucusu (DDL) transaction AÇILMADAN önce örneklenir.
             $uModel = new Urun();
 
-            foreach ($sayimlar as $urunId => $yeniMiktar) {
-                $urunId = (int)$urunId;
-                $mevcut = $this->depo->urunStokMiktari($urunId, $id);
-                $fark = (float)$yeniMiktar - $mevcut;
+            // Sayım tek bir işlem: bir satırın stok hareketi yazılamazsa
+            // (stokHareketiEkle() artık istisna fırlatır) önceki satırlar da
+            // geri alınır — yarım kalmış sayım "başarılı" diye kaydedilmez.
+            $db = Database::getInstance();
+            $db->begin();
+            try {
+                foreach ($sayimlar as $urunId => $yeniMiktar) {
+                    $urunId = (int)$urunId;
+                    $mevcut = $this->depo->urunStokMiktari($urunId, $id);
+                    $fark = (float)$yeniMiktar - $mevcut;
 
-                if ($fark != 0) {
-                    $tip = $fark > 0 ? 'giris' : 'cikis';
-                    $uModel->stokHareketiEkle($urunId, abs($fark), $tip, 'Stok Sayımı Farkı', $id);
+                    if ($fark != 0) {
+                        $tip = $fark > 0 ? 'giris' : 'cikis';
+                        $uModel->stokHareketiEkle($urunId, abs($fark), $tip, 'Stok Sayımı Farkı', $id);
+                    }
                 }
+                $db->commit();
+            } catch (Throwable $e) {
+                $db->rollBack();
+                error_log('[NYMAGRO] Stok sayımı kaydedilemedi (depo #' . $id . '): ' . $e->getMessage());
+                $this->setFlash('error', 'Stok sayımı kaydedilemedi; hiçbir stok değişikliği yapılmadı. Lütfen tekrar deneyin.');
+                $this->redirect('depo/sayim/' . $id);
             }
 
             $this->setFlash('success', 'Stok sayımı başarıyla kaydedildi.');
