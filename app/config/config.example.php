@@ -14,8 +14,10 @@ define('DB_CHARSET', 'utf8mb4');
 
 define('APP_NAME', 'Nymagro');
 
-// Canliya alirken 'production' yapin — hata mesajlari gizlenir.
-define('APP_ENV', 'development');
+// Varsayilan 'production': hata ayrintilari (yol, SQL, iz) kullaniciya gosterilmez,
+// yalnizca hata kimligiyle sade bir sayfa gorunur; ayrinti error_log'a yazilir.
+// YEREL GELISTIRMEDE 'development' yapabilirsiniz (hata ayrintilari ekranda gorunur).
+define('APP_ENV', 'production');
 
 if (!defined('BASE_URL')) {
     $autoBaseUrl = getenv('APP_BASE_URL');

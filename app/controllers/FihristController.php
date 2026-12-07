@@ -35,7 +35,7 @@ class FihristController extends Controller
             $this->fihrist->kaydet($_POST);
             $this->setFlash('success', 'Kart kaydedildi.');
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $this->redirect('fihrist');
     }

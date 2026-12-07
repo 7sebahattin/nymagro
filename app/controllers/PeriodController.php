@@ -53,7 +53,7 @@ final class PeriodController extends Controller
             Audit::log('CREATE', 'PERIOD', $newId, null, ['period_name' => $_POST['period_name'] ?? ''], 'Dönem oluşturuldu.');
             $this->setFlash('success', 'Dönem oluşturuldu.');
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $this->redirect('companies/periods/' . $companyId);
     }
@@ -91,7 +91,7 @@ final class PeriodController extends Controller
             Audit::log('UPDATE', 'PERIOD', $id, $period, ['period_name' => $_POST['period_name'] ?? ''], 'Dönem güncellendi.');
             $this->setFlash('success', 'Dönem güncellendi.');
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $this->redirect('companies/periods/' . (int)$period['company_id']);
     }
@@ -154,7 +154,7 @@ final class PeriodController extends Controller
             Audit::log('SETTINGS_CHANGE', 'PERIOD', $id, ['status' => $period['status']], ['status' => $status], $message);
             $this->setFlash('success', $message);
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $this->redirect('companies/periods/' . (int)$period['company_id']);
     }

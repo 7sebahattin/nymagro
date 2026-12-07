@@ -54,6 +54,16 @@ abstract class Controller
     }
 
     /**
+     * Kullanıcıya gösterilecek güvenli hata metni (bkz. HataMesaji).
+     * Doğrulama istisnalarında mesaj aynen, DB/Error türlerinde
+     * "varsayılan (Hata kodu: XXXX)" döner; ayrıntı error_log'a yazılır.
+     */
+    protected function kullaniciHataMesaji(Throwable $e, string $varsayilan = 'İşlem sırasında beklenmeyen bir hata oluştu.'): string
+    {
+        return HataMesaji::kullanici($e, $varsayilan);
+    }
+
+    /**
      * Redirect helper.
      */
     protected function redirect(string $path): void

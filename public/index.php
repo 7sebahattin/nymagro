@@ -44,6 +44,36 @@ if (!headers_sent()) {
 // 1) Yapılandırma
 require_once dirname(__DIR__) . '/app/config/config.php';
 
+// 1b) Merkezi hata yönetimi (O4): yakalanmamış istisna ve fatal hatalar HTTP 500 döner,
+//     hata kimliğiyle loglanır; production'da ayrıntı (yol/SQL/iz) gösterilmez.
+require_once CORE_PATH . '/HataMesaji.php';
+if (defined('APP_ENV') && APP_ENV === 'development') {
+    // PHP'nin kendi fatal çıktısı yanıtı 200 olarak başlatmasın: ekran çıktısını kapatıp
+    // fatal ayrıntısını yakalayıcının 500 sayfasında gösteriyoruz. Fatal olmayan
+    // uyarı/bildirimler geliştirmede eskisi gibi ekrana basılmaya devam eder.
+    ini_set('display_errors', '0');
+    set_error_handler(static function (int $no, string $str, string $file, int $line): bool {
+        if (!(error_reporting() & $no)) {
+            return false;
+        }
+        echo '<br /><b>Uyarı (' . $no . ')</b>: ' . htmlspecialchars($str, ENT_QUOTES, 'UTF-8')
+            . ' — <b>' . htmlspecialchars($file, ENT_QUOTES, 'UTF-8') . ':' . $line . '</b><br />';
+        return true;
+    });
+}
+set_exception_handler(static function (Throwable $e): void {
+    HataMesaji::yakalanmamisHata($e);
+});
+register_shutdown_function(static function (): void {
+    $son = error_get_last();
+    $fatal = E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR;
+    if ($son !== null && ($son['type'] & $fatal)) {
+        HataMesaji::yakalanmamisHata(
+            new ErrorException($son['message'], 0, $son['type'], $son['file'], $son['line'])
+        );
+    }
+});
+
 // 2) Core sınıfları
 require_once CORE_PATH . '/Varlik.php';
 require_once CORE_PATH . '/SiteIkon.php';

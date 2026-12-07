@@ -167,7 +167,7 @@ final class MusteriController extends Controller
                 'activeMenu'  => 'musteriler',
                 'topbarIcon'  => 'fa-solid fa-user-plus',
                 'topbarTitle' => 'Yeni Müşteri Ekle',
-                'hatalar'     => ['resim' => $e->getMessage()],
+                'hatalar'     => ['resim' => $this->kullaniciHataMesaji($e)],
                 'eski'        => $_POST,
             ]);
             return;
@@ -209,7 +209,7 @@ final class MusteriController extends Controller
                 'activeMenu'  => 'musteriler',
                 'topbarIcon'  => 'fa-solid fa-user-plus',
                 'topbarTitle' => 'Yeni Müşteri Ekle',
-                'hatalar'     => ['genel' => 'Kayıt sırasında hata: ' . $e->getMessage()],
+                'hatalar'     => ['genel' => $this->kullaniciHataMesaji($e, 'Kayıt sırasında hata.')],
                 'eski'        => $_POST,
             ]);
         }
@@ -249,7 +249,7 @@ final class MusteriController extends Controller
                 $veri['resim_yolu'] = $resimYolu;
             }
         } catch (RuntimeException $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
             $this->redirect('musteri/duzenle/' . $id);
         }
 
@@ -271,7 +271,7 @@ final class MusteriController extends Controller
             $this->cariModel->guncelle($id, $veri);
             $this->setFlash('success', 'Müşteri bilgileri güncellendi.');
         } catch (Exception $e) {
-            $this->setFlash('error', 'Güncelleme sırasında hata: ' . $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Güncelleme sırasında hata.'));
         }
 
         $this->redirect('musteri/detay/' . $id);
@@ -300,7 +300,7 @@ final class MusteriController extends Controller
             (new Fatura())->fifoBakiyeleriYenidenHesapla($id);
             $this->setFlash('success', 'Fatura bakiyeleri, güncel tahsilat kayıtlarına göre yeniden hesaplandı.');
         } catch (Exception $e) {
-            $this->setFlash('error', 'Yeniden hesaplama sırasında hata: ' . $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Yeniden hesaplama sırasında hata.'));
         }
         $this->redirect('musteri/detay/' . $id);
     }
@@ -372,7 +372,7 @@ final class MusteriController extends Controller
                 $id = $this->cariModel->ekle($veri);
                 echo json_encode(['status' => 'success', 'id' => $id]);
             } catch (Exception $e) {
-                echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+                echo json_encode(['status' => 'error', 'message' => $this->kullaniciHataMesaji($e)]);
             }
             exit;
         }

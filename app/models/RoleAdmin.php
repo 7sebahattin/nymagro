@@ -65,7 +65,7 @@ final class RoleAdmin
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollBack();
-            return ['ok' => false, 'message' => 'Rol oluşturulamadı: ' . $e->getMessage()];
+            return ['ok' => false, 'message' => HataMesaji::kullanici($e, 'Rol oluşturulamadı.')];
         }
 
         Audit::log('CREATE', 'ROLE', $id, null,
@@ -109,7 +109,7 @@ final class RoleAdmin
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollBack();
-            return ['ok' => false, 'message' => 'Rol güncellenemedi: ' . $e->getMessage()];
+            return ['ok' => false, 'message' => HataMesaji::kullanici($e, 'Rol güncellenemedi.')];
         }
 
         Audit::log('PERMISSION_CHANGE', 'ROLE', $id,
@@ -141,7 +141,7 @@ final class RoleAdmin
             $this->db->commit();
         } catch (Throwable $e) {
             $this->db->rollBack();
-            return ['ok' => false, 'message' => 'Rol silinemedi: ' . $e->getMessage()];
+            return ['ok' => false, 'message' => HataMesaji::kullanici($e, 'Rol silinemedi.')];
         }
 
         Audit::log('DELETE', 'ROLE', $id, ['name' => $role['name']], null,

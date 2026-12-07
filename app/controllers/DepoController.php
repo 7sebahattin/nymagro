@@ -71,7 +71,7 @@ class DepoController extends Controller
                 ));
             }
         } catch (Throwable $e) {
-            $this->setFlash('error', 'Onarım sırasında hata: ' . $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Onarım sırasında hata.'));
         }
         $this->redirect('depo');
     }
@@ -111,7 +111,7 @@ class DepoController extends Controller
                 $this->depo->sil($id);
                 $this->setFlash('success', 'Depo silindi.');
             } catch (RuntimeException $e) {
-                $this->setFlash('error', $e->getMessage());
+                $this->setFlash('error', $this->kullaniciHataMesaji($e));
             }
         }
         $this->redirect('depo');
