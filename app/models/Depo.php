@@ -43,11 +43,59 @@ class Depo
         return $sonuc;
     }
 
-    /** Depoyu siler — içinde stok değeri olan bir depo silinemez. */
+    /** Aktif şirketin ilk (varsayılan) deposu; hiç depo yoksa null. */
+    public function ilkDepoId(): ?int
+    {
+        $row = $this->db->selectOne(
+            "SELECT id FROM depolar WHERE silindi_mi = 0 AND company_id = :cid ORDER BY id ASC LIMIT 1",
+            [':cid' => TenantContext::activeCompanyId()]
+        );
+        return $row ? (int)$row['id'] : null;
+    }
+
+    /**
+     * Aktif şirketin varsayılan deposu. Şirkette hiç depo yoksa "Ana Depo"
+     * oluşturulur — boş veritabanında / yeni açılan şirkette ilk fatura
+     * var olmayan (ya da başka şirkete ait) depo_id = 1'e yazılmasın.
+     */
+    public function varsayilanDepoId(): int
+    {
+        $id = $this->ilkDepoId();
+        if ($id !== null) {
+            return $id;
+        }
+        return $this->ekle(['ad' => 'Ana Depo']);
+    }
+
+    /** Depoda (değeri sıfır olsa bile) fiziksel stok var mı? */
+    public function stokVarMi(int $depoId): bool
+    {
+        $row = $this->db->selectOne(
+            "SELECT COALESCE(SUM(ABS(usd.miktar)), 0) AS toplam
+             FROM urun_stok_depo usd
+             JOIN urunler_hizmetler u ON usd.urun_id = u.id
+             WHERE usd.depo_id = :depo_id AND u.silindi_mi = 0 AND u.company_id = :cid
+               AND " . Urun::stokTakipKosuluSql('u'),
+            [':depo_id' => $depoId, ':cid' => TenantContext::activeCompanyId()]
+        );
+        return (float)($row['toplam'] ?? 0) > 0.0001;
+    }
+
+    /**
+     * Depoyu siler — içinde stok olan bir depo silinemez. Kontrol miktar
+     * üzerinden yapılır: eskiden yalnızca miktar × alış fiyatı > 0 bakılıyordu,
+     * alış fiyatı 0 olan ürünlerin bulunduğu depo stokla birlikte silinebiliyordu.
+     */
     public function sil(int $id): int
     {
-        if ($this->depoDegeri($id) > 0) {
+        if (!$this->getir($id)) {
+            throw new InvalidArgumentException('Depo bulunamadı.');
+        }
+        if ($this->stokVarMi($id)) {
             throw new RuntimeException('İçinde stok olan depo silinemez.');
+        }
+        if ($this->ilkDepoId() === $id) {
+            throw new RuntimeException('Şirketin ana (varsayılan) deposu silinemez.');
         }
         $before = $this->getir($id);
         $sonuc = $this->db->softDelete('depolar', $id);

@@ -293,7 +293,7 @@ final class SatisController extends Controller
             'kaynak_teklif_id'   => $mevcut['kaynak_teklif_id'] ?? null,
         ];
 
-        $depoId = !empty($_POST['depo_id']) ? (int)$_POST['depo_id'] : (int)($mevcut['depo_id'] ?: 1);
+        $depoId = !empty($_POST['depo_id']) ? (int)$_POST['depo_id'] : 0; // 0 → mevcut depo (geçerliyse) ya da varsayılan depo
 
         try {
             $this->fatura->guncelle($id, $faturaVeri, $kalemler, $depoId);
@@ -379,7 +379,7 @@ final class SatisController extends Controller
             $vadeTarihi = $this->tarihCevir($vadeTarihi);
         }
 
-        $depoId = !empty($_POST['depo_id']) ? (int)$_POST['depo_id'] : 1;
+        $depoId = !empty($_POST['depo_id']) ? (int)$_POST['depo_id'] : 0; // 0 → Fatura::depoCoz() şirketin varsayılan deposunu seçer
 
         // ── Sevk türü (yalnızca İrsaliye Kaydet için anlamlıdır) ─────────
         // Müşteriye sevk: mal fiilen depodan çıkar, cari borcu/gelir faturada oluşur.
@@ -629,7 +629,7 @@ final class SatisController extends Controller
             'created_by'     => class_exists('TenantContext') ? TenantContext::userId() : null,
         ];
 
-        $depoId = !empty($data['depo_id']) ? (int)$data['depo_id'] : 1;
+        $depoId = !empty($data['depo_id']) ? (int)$data['depo_id'] : 0;
         $kasaId = !empty($data['kasa_id']) ? (int)$data['kasa_id'] : null;
 
         try {
