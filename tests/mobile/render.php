@@ -280,6 +280,31 @@ function sayfalar(): array
                 'flash' => [],
             ],
         ],
+        // Her belge tipinin kendi ekleme ekranı vardır (bkz. SatisController::ekle()).
+        'satis_ekle_irsaliye' => [
+            'view' => 'satislar/ekle',
+            'vars' => [
+                'belgeTipi' => 'irsaliye',
+                'faturaNo' => 'IRS-2026-000007', 'bugun' => '2026-08-06',
+                'cari' => ['id' => 5, 'unvan' => 'METRO ZİRAAT'], 'eski' => [], 'hatalar' => [],
+                'depolar' => [['id' => 1, 'ad' => 'Finike Depo'], ['id' => 2, 'ad' => 'Merkez Depo']],
+                'acikIrsaliyeler' => [], 'acikTeklifler' => [],
+                'presetKaynakIrsaliyeId' => 0, 'presetKaynakTeklifId' => 0,
+                'flash' => [],
+            ],
+        ],
+        'satis_ekle_numune' => [
+            'view' => 'satislar/ekle',
+            'vars' => [
+                'belgeTipi' => 'numune',
+                'faturaNo' => 'NUM-2026-000007', 'bugun' => '2026-08-06',
+                'cari' => null, 'eski' => [], 'hatalar' => [],
+                'depolar' => [['id' => 1, 'ad' => 'Finike Depo'], ['id' => 2, 'ad' => 'Merkez Depo']],
+                'acikIrsaliyeler' => [], 'acikTeklifler' => [],
+                'presetKaynakIrsaliyeId' => 0, 'presetKaynakTeklifId' => 0,
+                'flash' => [],
+            ],
+        ],
         'alis_ekle' => [
             'view' => 'alislar/ekle',
             'vars' => [

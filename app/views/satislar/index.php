@@ -190,9 +190,8 @@ $qStr = fn(array $extra=[]) => http_build_query(array_filter(array_merge(
      Öncesinde bu blok yalnızca belgeTipi==='satis' için render ediliyordu; İrsaliyeler/
      Numuneler sekmelerinde hiçbir "ekle" butonu yoktu — kullanıcı o sekmeye yalnızca
      Faturalar sekmesindeki "Yeni Fatura" ekranından, doğru butona basarak ulaşabiliyordu.
-     Diğer belge tipleri de aynı paylaşılan /satis/ekle ekranından kaydedildiği için
-     hedef URL'ler aynı kalıyor; yalnızca giriş noktası her sekmede görünür hale
-     getiriliyor.
+     Her belge tipinin kendi giriş ekranı vardır: /satis/ekle (fatura),
+     /satis/ekle?tip=irsaliye ve /satis/ekle?tip=numune.
 
      Perakende sekmesi ve "Perakende Satış Gir" / "Serbest Meslek Makbuzları"
      butonları kullanıcı isteğiyle kaldırıldı. Perakende'nin kendi ekranı
@@ -209,11 +208,11 @@ $qStr = fn(array $extra=[]) => http_build_query(array_filter(array_merge(
       <i class="fa-solid fa-plus"></i> Kayıtlı Müşteriye Satış Gir
     </button>
   <?php elseif ($belgeTipi === 'irsaliye'): ?>
-    <a href="<?= BASE_URL ?>/satis/ekle" class="btn-action" style="background:#5bc0de; color:#fff;">
+    <a href="<?= BASE_URL ?>/satis/ekle?tip=irsaliye" class="btn-action" style="background:#5bc0de; color:#fff;">
       <i class="fa-solid fa-plus"></i> Yeni İrsaliye Ekle
     </a>
   <?php elseif ($belgeTipi === 'numune'): ?>
-    <a href="<?= BASE_URL ?>/satis/ekle" class="btn-action" style="background:#8e44ad; color:#fff;">
+    <a href="<?= BASE_URL ?>/satis/ekle?tip=numune" class="btn-action" style="background:#8e44ad; color:#fff;">
       <i class="fa-solid fa-plus"></i> Yeni Numune Fişi Kaydet
     </a>
   <?php endif; ?>
