@@ -4,6 +4,8 @@ final class TenantContext
 {
     private static array $columnCache = [];
     private static array $tableCache = [];
+    /** @var array<string,array<string,bool>>|null */
+    private static ?array $semaHaritasi = null;
 
     private const COMPANY_TABLES = [
         'cariler', 'urunler_hizmetler', 'depolar', 'urun_stok_depo',
@@ -45,8 +47,14 @@ final class TenantContext
     public static function bootstrap(): void
     {
         // Şema her istekte (giriş yapılmamış olsa bile) hazır olmalı — tablo
-        // yoksa giriş ekranı bile açılamaz.
-        self::ensureSchema();
+        // yoksa giriş ekranı bile açılamaz. Şema imzası güncelse (bkz.
+        // Schema::guncelMi) INFORMATION_SCHEMA/DDL kontrolleri atlanır;
+        // TenantContext.php değişince ya da veritabanına yeni bir tablo
+        // eklenince imza değişir ve kontroller bir kez yeniden çalışır.
+        if (!self::semaGuncelMi()) {
+            self::ensureSchema();
+        }
+        self::ensureStorefrontSource();
 
         // Şirket/dönem seçimi KULLANICIYA aittir. Giriş yapılmamışken bunları
         // çalıştırmak, oturumu olmayan bir ziyaretçi adına (eskiden userId()
@@ -60,6 +68,12 @@ final class TenantContext
 
         self::ensureDefaultTenant();
         self::ensureActiveSelection();
+    }
+
+    /** Şema sürümü kapısı: Schema yüklenmemişse (CLI/test) her zaman tam kontrol. */
+    private static function semaGuncelMi(): bool
+    {
+        return class_exists('Schema') && Schema::guncelMi();
     }
 
     /** Oturum açılmış mı? (AuthGuard yüklenmemiş olabilecek bağlamlarda güvenli.) */
@@ -276,6 +290,12 @@ final class TenantContext
             return self::$columnCache[$key];
         }
 
+        // Toplu harita: tablo haritada varsa sonuç kesindir (sorgu yok).
+        $harita = self::semaHaritasi();
+        if (isset($harita[$table])) {
+            return self::$columnCache[$key] = isset($harita[$table][$column]);
+        }
+
         if (!self::tableExists($table)) {
             return self::$columnCache[$key] = false;
         }
@@ -295,6 +315,10 @@ final class TenantContext
             return self::$tableCache[$table];
         }
 
+        if (isset(self::semaHaritasi()[$table])) {
+            return self::$tableCache[$table] = true;
+        }
+
         $row = Database::getInstance()->selectOne(
             "SELECT COUNT(*) AS n
              FROM information_schema.TABLES
@@ -302,6 +326,31 @@ final class TenantContext
             [':table' => $table]
         );
         return self::$tableCache[$table] = ((int)($row['n'] ?? 0) > 0);
+    }
+
+    /**
+     * Veritabanındaki tüm tablo/kolonların haritası — istek başına TEK sorgu.
+     * Eskiden her hasColumn()/tableExists() ayrı bir INFORMATION_SCHEMA
+     * sorgusuydu (bir istekte onlarca). Haritada OLMAYAN bir tablo için
+     * (ör. bu istekte sonradan CREATE edilmiş) eski tekil sorguya düşülür;
+     * böylece harita bayat kalsa bile yanlış "yok" cevabı verilmez.
+     *
+     * @return array<string,array<string,bool>>
+     */
+    private static function semaHaritasi(): array
+    {
+        if (self::$semaHaritasi === null) {
+            self::$semaHaritasi = [];
+            $rows = Database::getInstance()->select(
+                "SELECT TABLE_NAME AS t, COLUMN_NAME AS c
+                 FROM information_schema.COLUMNS
+                 WHERE TABLE_SCHEMA = DATABASE()"
+            );
+            foreach ($rows as $r) {
+                self::$semaHaritasi[(string)$r['t']][(string)$r['c']] = true;
+            }
+        }
+        return self::$semaHaritasi;
     }
 
     public static function userCanAccessCompany(int $companyId): bool
@@ -451,29 +500,6 @@ final class TenantContext
             self::$columnCache['company_settings.is_storefront_source'] = true;
         }
 
-        // Kurulum: henüz hiçbir şirket "vitrin şirketi" (nymagro.com ile ürün
-        // senkronu yapılan şirket) olarak işaretlenmemişse, adı "Nymagro" ile
-        // eşleşen şirketi otomatik işaretle. Zaten bir vitrin şirketi
-        // ayarlanmışsa (yönetici Şirket Ayarları'ndan değiştirmiş olabilir)
-        // bir daha dokunulmaz.
-        $mevcutVitrin = $db->selectOne("SELECT company_id FROM company_settings WHERE is_storefront_source = 1 LIMIT 1");
-        if (!$mevcutVitrin) {
-            $nymagro = $db->selectOne(
-                "SELECT id FROM companies
-                 WHERE deleted_at IS NULL AND (company_name LIKE 'Nymagro%' OR short_name LIKE 'Nymagro%')
-                 ORDER BY id LIMIT 1"
-            );
-            if ($nymagro) {
-                $cid = (int)$nymagro['id'];
-                $satirVarMi = $db->selectOne("SELECT id FROM company_settings WHERE company_id = :cid", [':cid' => $cid]);
-                if ($satirVarMi) {
-                    $db->query("UPDATE company_settings SET is_storefront_source = 1 WHERE company_id = :cid", [':cid' => $cid]);
-                } else {
-                    $db->insert('company_settings', ['company_id' => $cid, 'is_storefront_source' => 1]);
-                }
-            }
-        }
-
         $db->query("CREATE TABLE IF NOT EXISTS period_opening_balances (
             id INT UNSIGNED NOT NULL AUTO_INCREMENT,
             company_id INT UNSIGNED NOT NULL,
@@ -519,6 +545,39 @@ final class TenantContext
         }
 
         self::ensureTenantUniqueIndexes();
+    }
+
+    /**
+     * Vitrin şirketi otomatik işaretleme (ucuz: vitrin şirketi varsa tek sorgu).
+     * Şema imzası güncel olsa da her istekte çalışır — sonradan "Nymagro" adlı
+     * bir şirket açıldığında eskisi gibi kendiliğinden işaretlensin diye.
+     */
+    private static function ensureStorefrontSource(): void
+    {
+        $db = Database::getInstance();
+
+        // Kurulum: henüz hiçbir şirket "vitrin şirketi" (nymagro.com ile ürün
+        // senkronu yapılan şirket) olarak işaretlenmemişse, adı "Nymagro" ile
+        // eşleşen şirketi otomatik işaretle. Zaten bir vitrin şirketi
+        // ayarlanmışsa (yönetici Şirket Ayarları'ndan değiştirmiş olabilir)
+        // bir daha dokunulmaz.
+        $mevcutVitrin = $db->selectOne("SELECT company_id FROM company_settings WHERE is_storefront_source = 1 LIMIT 1");
+        if (!$mevcutVitrin) {
+            $nymagro = $db->selectOne(
+                "SELECT id FROM companies
+                 WHERE deleted_at IS NULL AND (company_name LIKE 'Nymagro%' OR short_name LIKE 'Nymagro%')
+                 ORDER BY id LIMIT 1"
+            );
+            if ($nymagro) {
+                $cid = (int)$nymagro['id'];
+                $satirVarMi = $db->selectOne("SELECT id FROM company_settings WHERE company_id = :cid", [':cid' => $cid]);
+                if ($satirVarMi) {
+                    $db->query("UPDATE company_settings SET is_storefront_source = 1 WHERE company_id = :cid", [':cid' => $cid]);
+                } else {
+                    $db->insert('company_settings', ['company_id' => $cid, 'is_storefront_source' => 1]);
+                }
+            }
+        }
     }
 
     private static function ensureDefaultTenant(): void
@@ -596,6 +655,15 @@ final class TenantContext
             ]);
         }
 
+        // Eski (company_id/period_id kolonu sonradan eklenmiş) satırları varsayılan
+        // şirkete/döneme bağla. Tabloları tek tek UPDATE ettiği için (~45 sorgu)
+        // kod sürümü başına bir kez, giriş yapılmış ilk istekte çalışır
+        // (bkz. Schema::bayrakGuncelMi). Yeni satırlar tenantAwareInsert() ile
+        // zaten company_id/period_id alır.
+        if (class_exists('Schema') && Schema::bayrakGuncelMi('kiraci_doldurma')) {
+            return;
+        }
+
         foreach (self::COMPANY_TABLES as $table) {
             if (self::tableExists($table) && self::hasColumn($table, 'company_id')) {
                 $db->query("UPDATE `{$table}` SET company_id = :cid WHERE company_id IS NULL", [':cid' => $companyId]);
@@ -606,6 +674,10 @@ final class TenantContext
             if (self::tableExists($table) && self::hasColumn($table, 'period_id')) {
                 $db->query("UPDATE `{$table}` SET period_id = :pid WHERE period_id IS NULL", [':pid' => $periodId]);
             }
+        }
+
+        if (class_exists('Schema')) {
+            Schema::bayrakIsaretle('kiraci_doldurma');
         }
     }
 
