@@ -9,6 +9,7 @@
 class Urun
 {
     private Database $db;
+    private static bool $fiyatTabloHazir = false;
 
     /** Toplu atama için izin verilen sütunlar */
     private array $fillable = [
@@ -463,6 +464,32 @@ class Urun
         $result = $this->db->update('urunler_hizmetler', $temiz, ['id' => $id]);
         self::stokTakipCacheTemizle();   // tip/stok_takibi değişmiş olabilir
         Audit::log('UPDATE', 'URUN', $id, $before, $temiz, 'Ürün/hizmet güncellendi: ' . ($before['ad'] ?? $temiz['ad'] ?? ''));
+
+        // Ürün düzenleme ekranından alış/satış fiyatı değiştiyse geçmişe de işle
+        if ($before && !$this->db->inTransaction()) {
+            try {
+                $paraBirimi = (string)($temiz['para_birimi'] ?? $before['para_birimi'] ?? 'TRY');
+                $degisimler = [
+                    'alis'  => ['alan' => 'alis_fiyati',  'aciklama' => 'Ürün düzenleme ekranından güncellendi'],
+                    'satis' => ['alan' => 'satis_fiyati', 'aciklama' => 'Ürün düzenleme ekranından güncellendi'],
+                ];
+                foreach ($degisimler as $tip => $bilgi) {
+                    $alan = $bilgi['alan'];
+                    if (!array_key_exists($alan, $temiz)) {
+                        continue;
+                    }
+                    $eski = (float)($before[$alan] ?? 0);
+                    $yeni = (float)$temiz[$alan];
+                    if (abs($yeni - $eski) > 0.00005) {
+                        $this->fiyatGecmisiTabloHazirla();
+                        $this->fiyatGecmisiKayitEkle($id, $tip, $eski, $yeni, $paraBirimi, date('Y-m-d'), $bilgi['aciklama']);
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Fiyat geçmişi yazılamasa bile ürün güncellemesi bozulmasın
+            }
+        }
+
         return $result;
     }
 
@@ -926,6 +953,227 @@ class Urun
                 WHERE usd.urun_id = :urun_id AND d.silindi_mi = 0 AND usd.company_id = :company_id
                 ORDER BY d.ad ASC";
         return $this->db->select($sql, [':urun_id' => $urunId, ':company_id' => TenantContext::activeCompanyId()]);
+    }
+
+    /**
+     * urun_fiyat_gecmisi tablosunu idempotent olarak hazırlar.
+     * Açık transaction içindeyken DDL örtük commit yapacağı için atlanır.
+     */
+    public function fiyatGecmisiTabloHazirla(): void
+    {
+        if (self::$fiyatTabloHazir || $this->db->inTransaction()) {
+            return;
+        }
+        $this->db->query(
+            "CREATE TABLE IF NOT EXISTS urun_fiyat_gecmisi (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                company_id INT UNSIGNED NOT NULL DEFAULT 1,
+                urun_id INT UNSIGNED NOT NULL,
+                fiyat_tipi VARCHAR(16) NOT NULL,
+                eski_fiyat DECIMAL(15,4) NULL DEFAULT NULL,
+                yeni_fiyat DECIMAL(15,4) NOT NULL DEFAULT 0.0000,
+                para_birimi VARCHAR(10) NOT NULL DEFAULT 'TRY',
+                gecerlilik_tarihi DATE NOT NULL,
+                aciklama VARCHAR(255) NULL DEFAULT NULL,
+                olusturan_id INT UNSIGNED NULL DEFAULT NULL,
+                olusturan_ad VARCHAR(120) NULL DEFAULT NULL,
+                olusturulma_tarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_ufg_company_urun_tip_tarih (company_id, urun_id, fiyat_tipi, gecerlilik_tarihi, id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+        );
+        self::$fiyatTabloHazir = true;
+    }
+
+    /**
+     * Bir ürüne ait fiyat değişiklik geçmişini (en yeni geçerlilik tarihinden
+     * eskiye) döndürür. $fiyatTipi 'alis' veya 'satis' verilirse filtrelenir.
+     */
+    public function fiyatGecmisiGetir(int $urunId, ?string $fiyatTipi = null): array
+    {
+        $this->fiyatGecmisiTabloHazirla();
+        $params = [
+            ':urun_id'    => $urunId,
+            ':company_id' => TenantContext::activeCompanyId(),
+        ];
+        $where = "urun_id = :urun_id AND company_id = :company_id";
+        if ($fiyatTipi === 'alis' || $fiyatTipi === 'satis') {
+            $where .= " AND fiyat_tipi = :tip";
+            $params[':tip'] = $fiyatTipi;
+        }
+        return $this->db->select(
+            "SELECT id, fiyat_tipi, eski_fiyat, yeni_fiyat, para_birimi,
+                    gecerlilik_tarihi, aciklama, olusturan_ad, olusturulma_tarihi
+             FROM urun_fiyat_gecmisi
+             WHERE {$where}
+             ORDER BY gecerlilik_tarihi DESC, id DESC
+             LIMIT 100",
+            $params
+        );
+    }
+
+    /**
+     * İleri tarihli olarak planlanıp geçerlilik tarihi bugüne ulaşmış bir fiyat
+     * varsa ürünün güncel alis_fiyati / satis_fiyati alanını otomatik eşitler.
+     * Kapalı dönemlerde sessizce atlanır (okuma ekranını bozmaz).
+     */
+    public function planliFiyatlariSenkronla(int $urunId): void
+    {
+        if (TenantContext::isCurrentPeriodClosed()) {
+            return;
+        }
+        $this->fiyatGecmisiTabloHazirla();
+        $urun = $this->getir($urunId);
+        if (!$urun) {
+            return;
+        }
+
+        $bugun = date('Y-m-d');
+        $cid   = TenantContext::activeCompanyId();
+        $guncelle = [];
+
+        foreach (['alis' => 'alis_fiyati', 'satis' => 'satis_fiyati'] as $tip => $alan) {
+            $aktif = $this->db->selectOne(
+                "SELECT yeni_fiyat FROM urun_fiyat_gecmisi
+                 WHERE urun_id = :urun_id AND company_id = :company_id
+                   AND fiyat_tipi = :tip AND gecerlilik_tarihi <= :bugun
+                 ORDER BY gecerlilik_tarihi DESC, id DESC
+                 LIMIT 1",
+                [
+                    ':urun_id'    => $urunId,
+                    ':company_id' => $cid,
+                    ':tip'        => $tip,
+                    ':bugun'      => $bugun,
+                ]
+            );
+            if ($aktif !== null) {
+                $hedef = (float)$aktif['yeni_fiyat'];
+                if (abs($hedef - (float)($urun[$alan] ?? 0)) > 0.00005) {
+                    $guncelle[$alan] = $hedef;
+                }
+            }
+        }
+
+        if (!empty($guncelle)) {
+            $this->db->update('urunler_hizmetler', $guncelle, ['id' => $urunId]);
+        }
+    }
+
+    /**
+     * Ürün detayındaki Alış/Satış Fiyatı kartından yeni fiyat ve geçerlilik
+     * tarihi kaydeder.
+     *
+     * - Geçerlilik tarihi bugün veya daha eski ise, geçerli en güncel fiyata
+     *   göre urunler_hizmetler.alis_fiyati / satis_fiyati hemen güncellenir.
+     * - Geçerlilik tarihi ilerideki bir tarih ise kayıt planlı fiyat olarak
+     *   saklanır ve o tarih geldiğinde otomatik devreye girer.
+     *
+     * @return array{ileri_tarihli:bool, aktif_fiyat:float, kaydedilen_fiyat:float, gecerlilik_tarihi:string}
+     */
+    public function fiyatGuncelleVeKaydet(
+        int $urunId,
+        string $fiyatTipi,
+        float $yeniFiyat,
+        string $gecerlilikTarihi,
+        string $aciklama = ''
+    ): array {
+        if (!in_array($fiyatTipi, ['alis', 'satis'], true)) {
+            throw new RuntimeException('Geçersiz fiyat tipi.');
+        }
+        if ($yeniFiyat < 0) {
+            throw new RuntimeException('Fiyat sıfırdan küçük olamaz.');
+        }
+        $gecerlilikTarihi = trim($gecerlilikTarihi);
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $gecerlilikTarihi)) {
+            $gecerlilikTarihi = date('Y-m-d');
+        } else {
+            [$y, $m, $d] = array_map('intval', explode('-', $gecerlilikTarihi));
+            if (!checkdate($m, $d, $y)) {
+                throw new RuntimeException('Geçerli bir başlangıç tarihi seçiniz.');
+            }
+        }
+
+        $urun = $this->getir($urunId);
+        if (!$urun) {
+            throw new RuntimeException('Ürün bulunamadı.');
+        }
+
+        $this->fiyatGecmisiTabloHazirla();
+
+        $alan        = $fiyatTipi === 'alis' ? 'alis_fiyati' : 'satis_fiyati';
+        $mevcutFiyat = (float)($urun[$alan] ?? 0);
+        $paraBirimi  = (string)($urun['para_birimi'] ?? 'TRY');
+        $bugun       = date('Y-m-d');
+        $ileriTarih  = $gecerlilikTarihi > $bugun;
+
+        $this->fiyatGecmisiKayitEkle(
+            $urunId,
+            $fiyatTipi,
+            $mevcutFiyat,
+            $yeniFiyat,
+            $paraBirimi,
+            $gecerlilikTarihi,
+            $aciklama
+        );
+
+        $aktifFiyat = $mevcutFiyat;
+        if (!$ileriTarih) {
+            $enGuncel = $this->db->selectOne(
+                "SELECT yeni_fiyat FROM urun_fiyat_gecmisi
+                 WHERE urun_id = :urun_id AND company_id = :company_id
+                   AND fiyat_tipi = :tip AND gecerlilik_tarihi <= :bugun
+                 ORDER BY gecerlilik_tarihi DESC, id DESC
+                 LIMIT 1",
+                [
+                    ':urun_id'    => $urunId,
+                    ':company_id' => TenantContext::activeCompanyId(),
+                    ':tip'        => $fiyatTipi,
+                    ':bugun'      => $bugun,
+                ]
+            );
+            $aktifFiyat = $enGuncel !== null ? (float)$enGuncel['yeni_fiyat'] : $yeniFiyat;
+            $this->db->update('urunler_hizmetler', [$alan => $aktifFiyat], ['id' => $urunId]);
+        }
+
+        $etiket = $fiyatTipi === 'alis' ? 'Alış fiyatı' : 'Satış fiyatı';
+        Audit::log(
+            'UPDATE',
+            'URUN',
+            $urunId,
+            [$alan => $mevcutFiyat],
+            [$alan => $yeniFiyat, 'gecerlilik_tarihi' => $gecerlilikTarihi],
+            "{$etiket} kaydedildi ({$gecerlilikTarihi}): " . ($urun['ad'] ?? '')
+        );
+
+        return [
+            'ileri_tarihli'     => $ileriTarih,
+            'aktif_fiyat'       => $aktifFiyat,
+            'kaydedilen_fiyat'  => $yeniFiyat,
+            'gecerlilik_tarihi' => $gecerlilikTarihi,
+        ];
+    }
+
+    private function fiyatGecmisiKayitEkle(
+        int $urunId,
+        string $fiyatTipi,
+        ?float $eskiFiyat,
+        float $yeniFiyat,
+        string $paraBirimi,
+        string $gecerlilikTarihi,
+        string $aciklama = ''
+    ): int {
+        $userId = (class_exists('AuthGuard') && AuthGuard::isLoggedIn()) ? AuthGuard::userId() : null;
+        $userAd = (class_exists('AuthGuard') && AuthGuard::isLoggedIn()) ? AuthGuard::userName() : null;
+        return $this->db->insert('urun_fiyat_gecmisi', [
+            'urun_id'           => $urunId,
+            'fiyat_tipi'        => $fiyatTipi,
+            'eski_fiyat'        => $eskiFiyat,
+            'yeni_fiyat'        => round($yeniFiyat, 4),
+            'para_birimi'       => $paraBirimi !== '' ? $paraBirimi : 'TRY',
+            'gecerlilik_tarihi' => $gecerlilikTarihi,
+            'aciklama'          => mb_substr(trim($aciklama), 0, 255) ?: null,
+            'olusturan_id'      => $userId,
+            'olusturan_ad'      => $userAd ? mb_substr((string)$userAd, 0, 120) : null,
+        ]);
     }
 
     // ─── Private Helpers ──────────────────────────────────────────────────

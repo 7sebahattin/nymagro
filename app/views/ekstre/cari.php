@@ -34,8 +34,10 @@ $dateTr = static function($value): string {
 .ext-filter button{height:38px;border:0;border-radius:7px;background:#c81e1e;color:#fff;font-weight:700;padding:0 16px;font-size:13.5px;cursor:pointer;transition:filter .15s}
 .ext-filter button:hover{filter:brightness(1.08)}
 .ext-summary{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:18px;padding:18px 20px}
-.ext-card{min-height:74px;border-radius:10px;color:#fff;display:grid;grid-template-columns:68px 1fr;align-items:center;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.14)}
-.ext-card i{font-size:28px;text-align:center;color:rgba(255,255,255,.95)}
+.ext-card{min-height:74px;border-radius:10px;color:#fff;display:grid;grid-template-columns:68px 1fr;align-items:center;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.14);position:relative;transition:transform .22s cubic-bezier(.22,.61,.36,1),box-shadow .22s ease,filter .22s ease;will-change:transform}
+.ext-card:hover{transform:translateY(-4px) scale(1.028);box-shadow:0 14px 28px rgba(0,0,0,.28);filter:brightness(1.05);z-index:2}
+.ext-card i{font-size:28px;text-align:center;color:rgba(255,255,255,.95);transition:transform .22s ease}
+.ext-card:hover i{transform:scale(1.08)}
 .ext-card-body{text-align:center;padding:10px 18px 10px 0}
 .ext-card-title{font-size:12.5px;font-weight:700;letter-spacing:.02em;opacity:.96;margin-bottom:4px}
 .ext-card-value{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}

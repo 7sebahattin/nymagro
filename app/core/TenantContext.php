@@ -17,7 +17,7 @@ final class TenantContext
         'gelen_efatura_import_batches', 'gelen_efatura_notlari', 'stok_hareketleri',
         'cek_senet_portfoyu', 'personel_hareketleri',
         'krediler', 'kredi_odeme_plani', 'demirbaslar', 'projeler',
-        'fatura_odeme_uygulamalari',
+        'fatura_odeme_uygulamalari', 'urun_fiyat_gecmisi',
     ];
 
     private const PERIOD_TABLES = [
@@ -30,7 +30,7 @@ final class TenantContext
     ];
 
     private const WRITE_TABLES = [
-        'cariler', 'urunler_hizmetler', 'depolar', 'urun_stok_depo',
+        'cariler', 'urunler_hizmetler', 'depolar', 'urun_stok_depo', 'urun_fiyat_gecmisi',
         'kasa_banka', 'faturalar', 'fatura_kalemleri', 'kasa_hareketleri',
         'masraflar', 'cari_dokumanlar', 'gelen_efaturalar', 'gelen_efatura_kalemleri',
         'gelen_efatura_odemeleri', 'gelen_efatura_import_batches',
