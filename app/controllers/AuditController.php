@@ -84,23 +84,59 @@ final class AuditController extends Controller
     {
         $filters = $this->readFilters();
         $rows = $this->audit->list($filters, 5000, 0);
+        $company = class_exists('TenantContext') ? TenantContext::activeCompany() : null;
 
-        header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="audit-log-' . date('Ymd-His') . '.csv"');
-        echo "\xEF\xBB\xBF";
-        $out = fopen('php://output', 'w');
-        fputcsv($out, ['Tarih', 'Kullanıcı', 'İşlem', 'Modül', 'Kayıt', 'Açıklama', 'Sonuç', 'IP'], ';');
+        $exportRows = [];
+        $basarili = 0;
+        $basarisiz = 0;
         foreach ($rows as $r) {
-            fputcsv($out, [
-                $r['created_at'], $r['user_snapshot'], $r['action'], $r['module'], $r['record_id'],
-                $r['description'], $r['success'] ? 'Başarılı' : 'Başarısız', $r['ip_address'],
-            ], ';');
+            $ok = !empty($r['success']);
+            if ($ok) {
+                $basarili++;
+            } else {
+                $basarisiz++;
+            }
+            $exportRows[] = [
+                'created_at'    => $r['created_at'] ?? '',
+                'user_snapshot' => $r['user_snapshot'] ?? '',
+                'action'        => $r['action'] ?? '',
+                'module'        => $r['module'] ?? '',
+                'record_id'     => $r['record_id'] ?? '',
+                'description'   => $r['description'] ?? '',
+                'sonuc'         => $ok ? 'Başarılı' : 'Başarısız',
+                'ip_address'    => $r['ip_address'] ?? '',
+            ];
         }
-        fclose($out);
 
         Audit::log('BULK_OPERATION', 'AUDIT', null, null, ['row_count' => count($rows)],
-            'Süper Yönetici audit log export etti.', true);
-        exit;
+            'Süper Yönetici audit log Excel export etti.', true);
+
+        XlsxExporter::download('audit-log-' . date('Ymd-His') . '.xlsx', [
+            'sheetName' => 'Audit Log',
+            'title'     => 'Denetim Kayıtları (Audit Log)',
+            'meta'      => array_filter([
+                $company['company_name'] ?? APP_NAME,
+                'Tarih: ' . date('d.m.Y H:i'),
+                'Toplam Kayıt: ' . count($exportRows),
+            ]),
+            'summary'   => [
+                'Toplam Kayıt' => count($exportRows),
+                'Başarılı'     => $basarili,
+                'Başarısız'    => $basarisiz,
+            ],
+            'columns'   => [
+                ['key' => 'created_at',    'label' => 'Tarih',     'type' => 'date',   'align' => 'center'],
+                ['key' => 'user_snapshot', 'label' => 'Kullanıcı', 'type' => 'text',   'align' => 'left'],
+                ['key' => 'action',        'label' => 'İşlem',     'type' => 'text',   'align' => 'center'],
+                ['key' => 'module',        'label' => 'Modül',     'type' => 'text',   'align' => 'center'],
+                ['key' => 'record_id',     'label' => 'Kayıt',     'type' => 'text',   'align' => 'center'],
+                ['key' => 'description',   'label' => 'Açıklama',  'type' => 'text',   'align' => 'left'],
+                ['key' => 'sonuc',         'label' => 'Sonuç',     'type' => 'status', 'align' => 'center'],
+                ['key' => 'ip_address',    'label' => 'IP',        'type' => 'text',   'align' => 'center'],
+            ],
+            'rows'      => $exportRows,
+            'totals'    => false,
+        ]);
     }
 
     /**

@@ -591,6 +591,7 @@ function masrafYazdir(m) {
   };
 
   const fmtTutar = (n) => n.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
   // Bu makbuz window.open('', ...) + document.write() ile TAMAMEN AYRI bir
   // pencere/belgeye yazılır — panel-ui.css hiç yüklenmez, dolayısıyla
@@ -600,36 +601,46 @@ function masrafYazdir(m) {
   // ama bu garanti değildir — bu yüzden burada HER ZAMAN sabit, okunaklı
   // renkler kullanılır; tema sistemine hiç bağlı olunmaz.
   const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
-  <title>Tediye Makbuzu — #${m.id}</title>
+  <title>Tediye Makbuzu — #${esc(m.id)}</title>
   <style>
-    body { font-family:'Segoe UI',sans-serif; padding:30px 50px; color:#111827; background:#fff; font-size:14px; }
-    h1 { text-align:center; font-size:20px; letter-spacing:2px; margin-bottom:30px; font-weight:700; }
-    table { width:100%; border-collapse:collapse; margin-bottom:30px; }
-    td { padding:10px 8px; vertical-align:top; }
-    td:first-child { font-weight:700; text-transform:uppercase; width:160px; white-space:nowrap; }
-    .imza-row td { padding-top:50px; border-top:1px solid #cbd5e1; font-weight:700; font-size:13px; }
+    @page { size: A4 portrait; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { font-family:'Segoe UI',Arial,sans-serif; padding:24px 36px; color:#111827; background:#fff; font-size:14px; margin:0; }
+    .toolbar { display:flex; justify-content:flex-end; gap:8px; margin-bottom:20px; padding-bottom:10px; border-bottom:1px solid #e2e8f0; }
+    .toolbar button { border:0; border-radius:6px; padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer; }
+    .btn-p { background:#111827; color:#fff; }
+    .btn-c { background:#64748b; color:#fff; }
+    h1 { text-align:center; font-size:20px; letter-spacing:2px; margin:0 0 26px; font-weight:700; color:#111827; }
+    table { width:100%; border-collapse:collapse; margin-bottom:28px; }
+    td { padding:10px 8px; vertical-align:top; border-bottom:1px solid #e5e7eb; }
+    td:first-child { font-weight:700; text-transform:uppercase; width:160px; white-space:nowrap; color:#334155; }
+    .imza-row td { padding-top:46px; border-top:1px solid #cbd5e1; border-bottom:0; font-weight:700; font-size:13px; }
     .imza-row td:last-child { text-align:right; }
     .tutar-yazi { font-size:12px; color:#374151; margin-top:4px; }
     @media print {
-      body { padding:10px 20px; }
-      button { display:none !important; }
+      body { padding:0; }
+      .toolbar, button { display:none !important; }
     }
   </style></head><body>
+  <div class="toolbar">
+    <button type="button" class="btn-c" onclick="window.close()">Kapat</button>
+    <button type="button" class="btn-p" onclick="window.print()">Yazdır</button>
+  </div>
   <h1>TEDİYE MAKBUZU</h1>
   <table>
-    <tr><td>Tarih</td><td>${trTarih(m.tarih)}</td></tr>
-    ${m.hesap ? `<tr><td>Ödeme</td><td>Banka (${m.hesap})</td></tr>` : ''}
-    ${m.aciklama || m.notlar ? `<tr><td>Açıklama</td><td>${(m.aciklama || m.notlar).toUpperCase()}</td></tr>` : ''}
-    ${m.belge_no ? `<tr><td>Belge No</td><td>${m.belge_no}</td></tr>` : ''}
+    <tr><td>Tarih</td><td>${esc(trTarih(m.tarih))}</td></tr>
+    ${m.hesap ? `<tr><td>Ödeme</td><td>Banka (${esc(m.hesap)})</td></tr>` : ''}
+    ${m.aciklama || m.notlar ? `<tr><td>Açıklama</td><td>${esc((m.aciklama || m.notlar).toUpperCase())}</td></tr>` : ''}
+    ${m.belge_no ? `<tr><td>Belge No</td><td>${esc(m.belge_no)}</td></tr>` : ''}
     <tr>
       <td>Tutar</td>
       <td>
-        <strong>${fmtTutar(m.tutar)} ₺</strong>
-        <div class="tutar-yazi">${tutarYazi(m.tutar)}</div>
+        <strong>${esc(fmtTutar(m.tutar))} ₺</strong>
+        <div class="tutar-yazi">${esc(tutarYazi(m.tutar))}</div>
       </td>
     </tr>
     <tr>
-      <td>Masraf Kalemi</td><td>${m.kat}</td>
+      <td>Masraf Kalemi</td><td>${esc(m.kat)}</td>
     </tr>
   </table>
   <table>
@@ -638,14 +649,18 @@ function masrafYazdir(m) {
       <td>Ödemeyi Alan</td>
     </tr>
     <tr>
-      <td style="padding-top:40px; font-size:13px;">Sebahattin</td>
-      <td></td>
+      <td style="padding-top:36px; font-size:13px; border:0;">Sebahattin</td>
+      <td style="border:0;"></td>
     </tr>
   </table>
-  <script>window.onload=()=>{ window.print(); }<\/script>
+  <script>window.addEventListener('load', () => { setTimeout(() => window.print(), 150); });<\/script>
   </body></html>`;
 
   const win = window.open('', '_blank', 'width=750,height=650,toolbar=0,scrollbars=1');
+  if (!win) {
+    alert('Yazdırma penceresi tarayıcı tarafından engellendi. Lütfen açılır pencerelere izin verin.');
+    return;
+  }
   win.document.write(html);
   win.document.close();
 }

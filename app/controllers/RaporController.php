@@ -67,6 +67,11 @@ class RaporController extends Controller
             ];
         }
 
+        if (($_GET['export'] ?? '') === 'xlsx') {
+            $this->exportReportXlsx($title, $columns, $result['rows'] ?? [], $result['summary'] ?? [], $cleanFilters);
+            return;
+        }
+
         $this->view('raporlar/report', [
             'pageTitle' => $title,
             'activeMenu' => 'raporlar',
@@ -101,6 +106,11 @@ class RaporController extends Controller
                 'summary' => [],
                 'note' => 'Rapor hazırlanırken teknik bir sorun oluştu. Detaylar log dosyasına yazıldı.',
             ];
+        }
+
+        if (($_GET['export'] ?? '') === 'xlsx') {
+            $this->exportReportXlsx($title, $columns, $result['rows'] ?? [], $result['summary'] ?? [], $cleanFilters);
+            return;
         }
 
         $options = $model->getFilterOptions();
@@ -388,6 +398,31 @@ class RaporController extends Controller
         $this->customerListForm();
     }
 
+    private function exportReportXlsx(string $title, array $columns, array $rows, array $summary, array $filters = []): void
+    {
+        $activeCompany = class_exists('TenantContext') ? TenantContext::activeCompany() : null;
+        $activePeriod = class_exists('TenantContext') ? TenantContext::activePeriod() : null;
+        $meta = array_filter([
+            $activeCompany['company_name'] ?? APP_NAME,
+            !empty($activePeriod['period_name']) ? ($activePeriod['period_name'] . ' Dönemi') : null,
+            'Tarih: ' . date('d.m.Y H:i'),
+        ]);
+        if (!empty($filters['start_date']) || !empty($filters['end_date'])) {
+            $meta[] = 'Aralık: ' . (($filters['start_date'] ?? '') ?: '...') . ' - ' . (($filters['end_date'] ?? '') ?: '...');
+        }
+
+        $filename = XlsxExporter::safeFilename($title . '_' . date('Ymd'), 'rapor');
+        XlsxExporter::download($filename, [
+            'sheetName' => $title,
+            'title'     => $title,
+            'meta'      => $meta,
+            'summary'   => $summary,
+            'columns'   => $columns,
+            'rows'      => $rows,
+            'totals'    => true,
+        ]);
+    }
+
     public function exportCustomerListExcel(): void
     {
         $model = $this->model('Rapor');
@@ -395,24 +430,46 @@ class RaporController extends Controller
         $result = $model->getCustomerListReport($filters);
         $columns = $filters['columns'];
         $available = $model->getAvailableColumns();
+        $activeCompany = class_exists('TenantContext') ? TenantContext::activeCompany() : null;
+        $activePeriod = class_exists('TenantContext') ? TenantContext::activePeriod() : null;
 
-        header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="musteri_listesi_' . date('Ymd') . '.csv"');
-        echo "\xEF\xBB\xBF";
-        $out = fopen('php://output', 'w');
-        fputcsv($out, ['Müşteri Listesi Raporu', date('d.m.Y H:i')], ';');
-        fputcsv($out, ['Kullanılan filtreler', $this->customerFilterSummary($filters)], ';');
-        fputcsv($out, [], ';');
-        fputcsv($out, array_map(fn($key) => $available[$key] ?? $key, $columns), ';');
-        foreach ($result['rows'] as $row) {
-            fputcsv($out, array_map(fn($key) => $this->customerExportValue($key, $row[$key] ?? ''), $columns), ';');
+        $moneyCols = ['risk_limiti', 'acik_hesap_borcu', 'cek_senet_borcu', 'toplam_borc', 'toplam_alacak', 'net_bakiye'];
+        $dateCols  = ['son_satis_tarihi', 'son_tahsilat_tarihi', 'son_islem_tarihi'];
+
+        $colDefs = [];
+        foreach ($columns as $key) {
+            $type = 'text';
+            if (in_array($key, $moneyCols, true)) {
+                $type = 'money';
+            } elseif (in_array($key, $dateCols, true)) {
+                $type = 'date';
+            } elseif ($key === 'bakiye_durumu' || $key === 'durum') {
+                $type = 'status';
+            }
+            $colDefs[$key] = [
+                'key'   => $key,
+                'label' => $available[$key] ?? $key,
+                'type'  => $type,
+                'sum'   => in_array($key, ['acik_hesap_borcu', 'cek_senet_borcu', 'toplam_borc', 'toplam_alacak', 'net_bakiye'], true),
+            ];
         }
-        fputcsv($out, [], ';');
-        foreach (($result['summary'] ?? []) as $label => $value) {
-            fputcsv($out, [$label, $value], ';');
-        }
-        fclose($out);
-        exit;
+
+        $meta = array_filter([
+            $activeCompany['company_name'] ?? APP_NAME,
+            !empty($activePeriod['period_name']) ? ($activePeriod['period_name'] . ' Dönemi') : null,
+            'Tarih: ' . date('d.m.Y H:i'),
+            $this->customerFilterSummary($filters),
+        ]);
+
+        XlsxExporter::download('musteri_listesi_' . date('Ymd') . '.xlsx', [
+            'sheetName' => 'Müşteri Listesi',
+            'title'     => 'Müşteri Listesi Raporu',
+            'meta'      => $meta,
+            'summary'   => $result['summary'] ?? [],
+            'columns'   => $colDefs,
+            'rows'      => $result['rows'] ?? [],
+            'totals'    => true,
+        ]);
     }
 
     public function exportCustomerListPdf(): void
@@ -433,24 +490,36 @@ class RaporController extends Controller
             date('d.m.Y H:i'),
         ])), ENT_QUOTES, 'UTF-8');
         $filterSummary = htmlspecialchars($this->customerFilterSummary($filters), ENT_QUOTES, 'UTF-8');
+        $moneyCols = ['risk_limiti', 'acik_hesap_borcu', 'cek_senet_borcu', 'toplam_borc', 'toplam_alacak', 'net_bakiye'];
 
         header('Content-Type: text/html; charset=UTF-8');
-        echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Müşteri Listesi</title>';
-        echo '<style>@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;font-size:9px;color:#111827;margin:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar{padding:10px 0;margin-bottom:10px}.toolbar button{border:1px solid #cbd5e1;background:#f8fafc;border-radius:4px;padding:7px 12px;font-weight:700;cursor:pointer}.title{display:flex;align-items:center;gap:7px;border-bottom:1px solid #1e293b;padding-bottom:7px;margin-bottom:7px}.logo{width:26px;height:26px;object-fit:contain;border:1px solid #dbe3ef;border-radius:5px;padding:2px;background:#fff}.logo-fallback{width:26px;height:26px;border-radius:5px;background:#1e293b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:10px}.title h1{margin:0;font-size:15px}.title p{margin:3px 0 0;color:#64748b;font-size:9px}.filters{background:#f8fafc;border:1px solid #dbe3ef;padding:5px 7px;margin-bottom:7px;font-size:8px}table{width:100%;border-collapse:collapse;table-layout:auto}thead{display:table-header-group}tr,td,th{break-inside:avoid;page-break-inside:avoid}th,td{border:1px solid #dbe3ef;padding:3px 4px;text-align:left;vertical-align:top}th{background:#1e293b;color:#fff;font-size:7.5px;white-space:normal}td{font-size:7.5px}@media print{.no-print{display:none!important}}</style>';
-        echo '</head><body><div class="toolbar no-print"><button onclick="window.print()">Yazdır / PDF Kaydet</button></div>';
-        echo '<div class="title">' . ($logoUrl ? '<img class="logo" src="' . htmlspecialchars($logoUrl, ENT_QUOTES, 'UTF-8') . '" alt="">' : '<div class="logo-fallback">' . htmlspecialchars(mb_substr($companyName, 0, 1, 'UTF-8'), ENT_QUOTES, 'UTF-8') . '</div>') . '<div><h1>Müşteri Listesi Raporu</h1>' . ($meta ? '<p>' . $meta . '</p>' : '') . '</div></div><div class="filters">' . $filterSummary . '</div><table><thead><tr>';
+        echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Müşteri Listesi — Yazdır</title>';
+        echo '<style>@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}html,body{height:auto;margin:0;padding:0;background:#fff;color:#111827;font-family:Arial,Helvetica,sans-serif;font-size:9px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{padding:12px 16px}.toolbar{display:flex;gap:8px;justify-content:flex-end;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #e2e8f0}.toolbar button{border:0;border-radius:6px;padding:7px 14px;font-weight:700;font-size:12px;cursor:pointer}.btn-p{background:#1e293b;color:#fff}.btn-c{background:#64748b;color:#fff}.title{display:flex;align-items:center;gap:8px;border-bottom:2px solid #1e293b;padding-bottom:7px;margin-bottom:8px;break-inside:avoid;page-break-inside:avoid}.logo{width:28px;height:28px;object-fit:contain;border:1px solid #dbe3ef;border-radius:5px;padding:2px;background:#fff}.logo-fallback{width:28px;height:28px;border-radius:5px;background:#1e293b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px}.title h1{margin:0;font-size:15px}.title p{margin:2px 0 0;color:#475569;font-size:9px}.filters{background:#f8fafc;border:1px solid #dbe3ef;padding:5px 8px;margin-bottom:8px;font-size:8.5px;color:#334155}.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-bottom:8px;break-inside:avoid;page-break-inside:avoid}.s-card{border:1px solid #cbd5e1;background:#f8fafc;border-radius:4px;padding:5px 7px}.s-card span{display:block;font-size:7.5px;color:#64748b;font-weight:700}.s-card strong{display:block;font-size:10.5px;color:#0f172a;margin-top:2px}table{width:100%;border-collapse:collapse;table-layout:auto}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}th,td{border:1px solid #cbd5e1;padding:3.5px 5px;text-align:left;vertical-align:top}th{background:#1e293b;color:#fff;font-size:7.5px;white-space:normal}td{font-size:7.5px}tbody tr:nth-child(even) td{background:#f8fafc}.num{text-align:right;white-space:nowrap}@media print{.wrap{padding:0}.no-print{display:none!important}}</style>';
+        echo '</head><body><div class="wrap"><div class="toolbar no-print"><button class="btn-c" type="button" onclick="window.history.length>1?window.history.back():window.close()">Kapat</button><button class="btn-p" type="button" onclick="window.print()">Yazdır</button></div>';
+        echo '<div class="title">' . ($logoUrl ? '<img class="logo" src="' . htmlspecialchars($logoUrl, ENT_QUOTES, 'UTF-8') . '" alt="">' : '<div class="logo-fallback">' . htmlspecialchars(mb_substr($companyName, 0, 1, 'UTF-8'), ENT_QUOTES, 'UTF-8') . '</div>') . '<div><h1>Müşteri Listesi Raporu</h1>' . ($meta ? '<p>' . $meta . '</p>' : '') . '</div></div>';
+        echo '<div class="filters">' . $filterSummary . '</div>';
+        if (!empty($result['summary'])) {
+            echo '<div class="summary">';
+            foreach ($result['summary'] as $sLabel => $sVal) {
+                echo '<div class="s-card"><span>' . htmlspecialchars((string)$sLabel, ENT_QUOTES, 'UTF-8') . '</span><strong>' . htmlspecialchars((string)$sVal, ENT_QUOTES, 'UTF-8') . '</strong></div>';
+            }
+            echo '</div>';
+        }
+        echo '<table><thead><tr>';
         foreach ($columns as $column) {
-            echo '<th>' . htmlspecialchars($available[$column] ?? $column, ENT_QUOTES, 'UTF-8') . '</th>';
+            $cls = in_array($column, $moneyCols, true) ? ' class="num"' : '';
+            echo '<th' . $cls . '>' . htmlspecialchars($available[$column] ?? $column, ENT_QUOTES, 'UTF-8') . '</th>';
         }
         echo '</tr></thead><tbody>';
         foreach ($result['rows'] as $row) {
             echo '<tr>';
             foreach ($columns as $column) {
-                echo '<td>' . htmlspecialchars((string)$this->customerExportValue($column, $row[$column] ?? ''), ENT_QUOTES, 'UTF-8') . '</td>';
+                $cls = in_array($column, $moneyCols, true) ? ' class="num"' : '';
+                echo '<td' . $cls . '>' . htmlspecialchars((string)$this->customerExportValue($column, $row[$column] ?? ''), ENT_QUOTES, 'UTF-8') . '</td>';
             }
             echo '</tr>';
         }
-        echo '</tbody></table><script>window.print();</script></body></html>';
+        echo '</tbody></table></div><script>window.addEventListener("load",function(){setTimeout(function(){window.print();},200);});</script></body></html>';
         exit;
     }
 

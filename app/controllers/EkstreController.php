@@ -93,35 +93,68 @@ final class EkstreController extends Controller
 
         [$baslangic, $bitis] = $this->dateRange();
         $rows = $this->buildStatementRows($cariId, $tip, $baslangic, $bitis);
-        $filename = $this->safeFilename('hesap_ekstresi_' . ($cari['unvan'] ?? 'cari') . '_' . $bitis . '.xls');
+        $totalBorc = $this->sum($rows, 'borc');
+        $totalAlacak = $this->sum($rows, 'alacak');
+        $bakiye = $totalBorc - $totalAlacak;
+        $company = class_exists('TenantContext') ? TenantContext::activeCompany() : null;
+        $period = class_exists('TenantContext') ? TenantContext::activePeriod() : null;
 
-        while (ob_get_level() > 0) {
-            ob_end_clean();
+        $exportRows = [];
+        foreach ($rows as $idx => $row) {
+            $borc = (float)($row['borc'] ?? 0);
+            $alacak = (float)($row['alacak'] ?? 0);
+            $exportRows[] = [
+                'tarih'     => (string)($row['tarih'] ?? ''),
+                'vade'      => (string)($row['vade'] ?? ''),
+                'hareket'   => (string)($row['hareket'] ?? ''),
+                'belge_no'  => (string)($row['belge_no'] ?? ''),
+                'aciklama'  => (string)($row['aciklama'] ?? ''),
+                'miktar'    => $row['miktar'] ?? '',
+                'odeme'     => (string)($row['odeme'] ?? ''),
+                'fiyat'     => $row['fiyat'] ?? '',
+                'borc'      => abs($borc) > 0.0001 ? $borc : '',
+                'alacak'    => abs($alacak) > 0.0001 ? $alacak : '',
+                'bakiye'    => (float)($row['bakiye'] ?? 0),
+                '_highlight' => ($idx === 0 && ($row['aciklama'] ?? '') === 'Devir bakiye'),
+            ];
         }
 
-        header('Content-Type: application/vnd.ms-excel; charset=utf-8');
-        header('Content-Disposition: attachment; filename="' . $filename . '"');
-        echo "\xEF\xBB\xBF";
-        echo '<table border="1">';
-        echo '<tr><th colspan="11">' . htmlspecialchars((string)($cari['unvan'] ?? '-')) . ' HESAP EKSTRESİ</th></tr>';
-        echo '<tr><th>Tarih</th><th>Vade</th><th>Hareket</th><th>Belge No</th><th>Açıklama</th><th>Miktar</th><th>Ödeme</th><th>Fiyat</th><th>Borç</th><th>Alacak</th><th>Bakiye</th></tr>';
-        foreach ($rows as $row) {
-            echo '<tr>';
-            echo '<td>' . htmlspecialchars($this->dateTr((string)($row['tarih'] ?? ''))) . '</td>';
-            echo '<td>' . htmlspecialchars($this->dateTr((string)($row['vade'] ?? ''))) . '</td>';
-            echo '<td>' . htmlspecialchars((string)($row['hareket'] ?? '')) . '</td>';
-            echo '<td>' . htmlspecialchars((string)($row['belge_no'] ?? '')) . '</td>';
-            echo '<td>' . htmlspecialchars((string)($row['aciklama'] ?? '')) . '</td>';
-            echo '<td>' . htmlspecialchars((string)($row['miktar'] ?? '')) . '</td>';
-            echo '<td>' . htmlspecialchars((string)($row['odeme'] ?? '')) . '</td>';
-            echo '<td>' . htmlspecialchars((string)($row['fiyat'] ?? '')) . '</td>';
-            echo '<td>' . htmlspecialchars($this->money((float)($row['borc'] ?? 0))) . '</td>';
-            echo '<td>' . htmlspecialchars($this->money((float)($row['alacak'] ?? 0))) . '</td>';
-            echo '<td>' . htmlspecialchars($this->money((float)($row['bakiye'] ?? 0))) . '</td>';
-            echo '</tr>';
-        }
-        echo '</table>';
-        exit;
+        $filename = XlsxExporter::safeFilename('hesap_ekstresi_' . ($cari['unvan'] ?? 'cari') . '_' . $bitis, 'hesap_ekstresi');
+        XlsxExporter::download($filename, [
+            'sheetName' => 'Hesap Ekstresi',
+            'title'     => (string)($cari['unvan'] ?? '-') . ' — HESAP EKSTRESİ',
+            'meta'      => array_filter([
+                $company['company_name'] ?? APP_NAME,
+                !empty($period['period_name']) ? ($period['period_name'] . ' Dönemi') : null,
+                'Tarih Aralığı: ' . $this->dateTr($baslangic) . ' - ' . $this->dateTr($bitis),
+                'Düzenleme: ' . date('d.m.Y H:i'),
+            ]),
+            'summary'   => [
+                'Toplam Borç'   => $this->money($totalBorc) . ' TL',
+                'Toplam Alacak' => $this->money($totalAlacak) . ' TL',
+                'Güncel Bakiye' => $this->money($bakiye) . ' TL',
+            ],
+            'columns'   => [
+                ['key' => 'tarih',    'label' => 'Tarih',     'type' => 'date',   'align' => 'center'],
+                ['key' => 'vade',     'label' => 'Vade',      'type' => 'date',   'align' => 'center'],
+                ['key' => 'hareket',  'label' => 'Hareket',   'type' => 'text',   'align' => 'left'],
+                ['key' => 'belge_no', 'label' => 'Belge No',  'type' => 'text',   'align' => 'left'],
+                ['key' => 'aciklama', 'label' => 'Açıklama',  'type' => 'text',   'align' => 'left'],
+                ['key' => 'miktar',   'label' => 'Miktar',    'type' => 'number', 'align' => 'right', 'sum' => false],
+                ['key' => 'odeme',    'label' => 'Ödeme',     'type' => 'text',   'align' => 'left'],
+                ['key' => 'fiyat',    'label' => 'Fiyat',     'type' => 'money',  'align' => 'right', 'sum' => false],
+                ['key' => 'borc',     'label' => 'Borç',      'type' => 'money',  'align' => 'right', 'tint' => 'debit'],
+                ['key' => 'alacak',   'label' => 'Alacak',    'type' => 'money',  'align' => 'right', 'tint' => 'credit'],
+                ['key' => 'bakiye',   'label' => 'Bakiye',    'type' => 'money',  'align' => 'right', 'tint' => 'balance', 'sum' => false],
+            ],
+            'rows'      => $exportRows,
+            'totals'    => [
+                'borc'   => round($totalBorc, 2),
+                'alacak' => round($totalAlacak, 2),
+                'bakiye' => round($bakiye, 2),
+            ],
+            'totalsLabel' => 'GENEL TOPLAM / BAKİYE',
+        ]);
     }
 
     private function buildStatementRows(int $cariId, string $tip, string $baslangic, string $bitis): array

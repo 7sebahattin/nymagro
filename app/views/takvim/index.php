@@ -103,19 +103,20 @@ $upcomingEvents = array_slice($upcomingEvents, 0, 6);
   @media(max-width:1050px){.calendar-page{grid-template-columns:1fr}.calendar-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-sidebar .side-card:last-child{grid-column:1/-1}}
   @media(max-width:680px){.calendar-page{font-size:100%}.calendar-hero{flex-direction:column;align-items:flex-start}.calendar-nav{justify-content:flex-start}.calendar-body{padding:12px;overflow-x:auto}.calendar-weekdays,.calendar-grid{min-width:720px}.calendar-day{min-height:104px}.calendar-sidebar{grid-template-columns:1fr}.note-actions{flex-direction:column}.note-btn{width:100%}}
   @media print{
-    @page{size:landscape;margin:10mm}
-    body{background:var(--card-bg)!important}
-    .sidebar,.topbar,.mobile-bottom-bar,.sidebar-backdrop,.calendar-sidebar,.calendar-nav,.note-modal{display:none!important}
-    .page-wrapper{margin-left:0!important;width:100%!important}
-    .main-content{padding:0!important}
-    .calendar-page{display:block;font-size:78%}
-    .calendar-card{box-shadow:none;border:0;border-radius:0}
-    .calendar-hero{background:var(--card-bg)!important;color:var(--text)!important;padding:0 0 8px}
-    .calendar-title p{color:var(--text2)!important}
-    .calendar-body{padding:0;overflow:visible}
-    .calendar-weekdays,.calendar-grid{min-width:0!important;gap:4px}
-    .calendar-day{min-height:82px;break-inside:avoid;border-color:#d4d4d8}
-    .cal-event{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    @page{size:A4 landscape;margin:8mm}
+    html,body{background:#fff!important;height:auto!important;min-height:0!important;overflow:visible!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .sidebar,.top-bar,.mobile-topbar,.bottom-nav,.bnav-more-panel,.bnav-overlay,.calendar-sidebar,.calendar-nav,.note-modal,.cal-alert{display:none!important}
+    .main-wrap,.page-content{display:block!important;margin:0!important;padding:0!important;min-height:0!important;width:100%!important;overflow:visible!important}
+    .calendar-page{display:block!important;font-size:78%}
+    .calendar-card{box-shadow:none!important;border:0!important;border-radius:0!important;overflow:visible!important;background:#fff!important}
+    .calendar-hero{background:#fff!important;color:#111827!important;padding:0 0 8px!important;border-bottom:2px solid #1e293b!important;margin-bottom:8px!important}
+    .calendar-title h2{color:#111827!important;font-size:18px!important}
+    .calendar-title p{color:#475569!important}
+    .calendar-body{padding:0!important;overflow:visible!important}
+    .calendar-weekdays,.calendar-grid{min-width:0!important;gap:4px!important}
+    .calendar-day{min-height:74px!important;break-inside:avoid;page-break-inside:avoid;border:1px solid #cbd5e1!important;background:#fff!important}
+    .calendar-day.other{background:#f8fafc!important}
+    .cal-event{box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
 

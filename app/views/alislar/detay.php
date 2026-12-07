@@ -58,35 +58,35 @@ $companyLogoUrl = $companyLogoPath !== '' && !empty($company['id']) ? BASE_URL .
     .purchase-print-area { display: block; }
     .purchase-print-title { display: none; }
 
-    @page { size: A4 landscape; margin: 8mm; }
+    @page { size: A4 portrait; margin: 10mm; }
     @media print {
-      html, body { background: var(--card-bg) !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      body * { visibility: hidden; }
-      .purchase-print-area, .purchase-print-area * { visibility: visible; }
-      .sidebar, .topbar, .mobile-bottom-bar, .top-action-row, .no-print { display: none !important; }
-      .page-wrapper { display: block !important; margin-left: 0 !important; min-height: auto !important; }
-      .main-content, .content, .container-fluid { margin: 0 !important; padding: 0 !important; max-width: none !important; }
-      .purchase-print-area { position: absolute; left: 0; top: 0; width: 100%; }
-      .purchase-print-title { display: flex; align-items: center; gap: 7px; border-bottom: 1px solid #1e293b; padding-bottom: 6px; margin-bottom: 6px; break-inside: avoid; page-break-inside: avoid; }
-      .purchase-print-logo { width: 26px; height: 26px; object-fit: contain; border: 1px solid var(--border); border-radius: 5px; padding: 2px; background: var(--card-bg); }
-      .purchase-print-logo-fallback { width: 26px; height: 26px; border-radius: 5px; background: #1e293b; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; }
-      .purchase-print-title h1 { margin: 0; font-size: 15px; color: var(--text); line-height: 1.1; }
-      .purchase-print-title p { margin: 2px 0 0; color: var(--muted); font-size: 9px; }
-      .panels-container { display: grid !important; grid-template-columns: 0.8fr 1.4fr; gap: 6mm; align-items: start; }
-      .panel { box-shadow: none !important; border: 1px solid var(--border); border-radius: 0 !important; overflow: visible !important; break-inside: avoid; page-break-inside: avoid; }
-      .panel-left { max-width: none !important; }
-      .panel-left .p-header, .panel-right .p-header { background: #1e293b !important; color: #fff !important; padding: 5px 8px; font-size: 9px; }
-      .ro-group { padding: 4px 8px; gap: 8px; font-size: 8px; }
-      .ro-group label { width: 70px; }
-      .ro-table { width: 100% !important; table-layout: auto; }
+      html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; overflow: visible !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .sidebar, .top-bar, .mobile-topbar, .bottom-nav, .bnav-more-panel, .bnav-overlay, .top-action-row, .no-print { display: none !important; }
+      .main-wrap, .page-content { display: block !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; width: 100% !important; overflow: visible !important; }
+      .purchase-print-area { display: block !important; position: static !important; width: 100% !important; }
+      .purchase-print-title { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #1e293b; padding-bottom: 7px; margin-bottom: 10px; break-inside: avoid; page-break-inside: avoid; }
+      .purchase-print-logo { width: 32px; height: 32px; object-fit: contain; border: 1px solid #cbd5e1; border-radius: 5px; padding: 2px; background: #fff; }
+      .purchase-print-logo-fallback { width: 32px; height: 32px; border-radius: 5px; background: #1e293b; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+      .purchase-print-title h1 { margin: 0; font-size: 16px; color: #111827 !important; line-height: 1.15; }
+      .purchase-print-title p { margin: 2px 0 0; color: #475569 !important; font-size: 10px; }
+      .panels-container { display: block !important; }
+      .panel { box-shadow: none !important; border: 1px solid #cbd5e1 !important; border-radius: 4px !important; overflow: visible !important; background: #fff !important; margin-bottom: 10px !important; }
+      .panel-left { max-width: none !important; break-inside: avoid; page-break-inside: avoid; }
+      .panel-right { break-inside: auto !important; page-break-inside: auto !important; }
+      .panel-right > div { overflow: visible !important; }
+      .panel-left .p-header, .panel-right .p-header { background: #1e293b !important; color: #fff !important; padding: 6px 10px; font-size: 10px; }
+      .ro-group { padding: 4px 10px; gap: 10px; font-size: 9.5px; border-bottom: 1px solid #e2e8f0 !important; }
+      .ro-group label { width: 85px; color: #111827 !important; }
+      .ro-group .val { color: #334155 !important; }
+      .ro-table { width: 100% !important; table-layout: auto; border-collapse: collapse !important; }
       .ro-table thead { display: table-header-group; }
       .ro-table tr { break-inside: avoid; page-break-inside: avoid; }
-      .ro-table th { background: var(--surface-2) !important; padding: 4px 5px; font-size: 7.5px; white-space: normal; }
-      .ro-table td { padding: 4px 5px; font-size: 7.5px; }
-      .totals-area { padding: 6px 8px; font-size: 8px; line-height: 1.55; break-inside: avoid; page-break-inside: avoid; }
-      .totals-area .val { width: 75px; }
-      .grand-total { font-size: 9px; margin-top: 4px; padding-top: 4px; }
-      .grand-total .val { font-size: 10px; }
+      .ro-table th { background: #f1f5f9 !important; color: #1e293b !important; border-bottom: 1px solid #cbd5e1 !important; padding: 5px 6px; font-size: 9px; white-space: normal; }
+      .ro-table td { color: #111827 !important; border-bottom: 1px solid #e2e8f0 !important; padding: 5px 6px; font-size: 9px; }
+      .totals-area { padding: 8px 10px; font-size: 9.5px; line-height: 1.6; color: #334155 !important; break-inside: avoid; page-break-inside: avoid; }
+      .totals-area .val { width: 95px; color: #111827 !important; font-weight: 600; }
+      .grand-total { font-size: 11px; margin-top: 5px; padding-top: 5px; color: #0f172a !important; }
+      .grand-total .val { font-size: 12px; color: #0f172a !important; }
     }
 
     @media (max-width: 1000px) { .panels-container { flex-direction: column; } .panel-left { max-width: 100%; } }

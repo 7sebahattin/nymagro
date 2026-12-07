@@ -87,20 +87,27 @@ $dateTr = static function($value): string {
   .ext-summary{grid-template-columns:1fr;gap:12px}.ext-tools{gap:8px}.ext-tool{flex:1;text-align:center;justify-content:center}
 }
 @media print{
-  @page{size:landscape;margin:8mm}
-  body{display:block!important;background:var(--card-bg)!important}
-  .sidebar,.topbar,.mobile-bottom-bar,.ext-back,.ext-head,.ext-filter,.ext-summary,.ext-tools,.ext-share,.ext-wa-modal{display:none!important}
-  .page-wrapper{margin-left:0!important;display:block!important;min-height:auto!important}
-  .main-content{padding:0!important}
-  .ext-page{background:var(--card-bg)!important;min-height:auto!important;padding:0!important}
-  .ext-panel{border:0!important;background:var(--card-bg)!important;box-shadow:none!important}
-  .ext-print-head{display:block!important;margin:0 0 12px!important;color:var(--text)!important}
-  .ext-print-head h1{font-size:15px!important;font-weight:700!important;text-align:center!important;margin:0 0 6px!important;text-transform:uppercase!important}
-  .ext-print-head div{font-size:11px!important;text-align:center!important;margin:0!important}
+  @page{size:A4 landscape;margin:8mm}
+  html,body{display:block!important;background:#fff!important;height:auto!important;min-height:0!important;overflow:visible!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sidebar,.top-bar,.mobile-topbar,.bottom-nav,.bnav-more-panel,.bnav-overlay,.ext-back,.ext-head,.ext-filter,.ext-summary,.ext-tools,.ext-share,.ext-wa-modal{display:none!important}
+  .main-wrap,.page-content{display:block!important;margin:0!important;padding:0!important;min-height:0!important;width:100%!important;overflow:visible!important}
+  .ext-page{background:#fff!important;min-height:0!important;padding:0!important}
+  .ext-panel{border:0!important;background:#fff!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important}
+  .ext-print-head{display:block!important;margin:0 0 10px!important;padding-bottom:8px!important;border-bottom:2px solid #1e293b!important;color:#111827!important;break-inside:avoid;page-break-inside:avoid}
+  .ext-print-head .ext-print-firma{font-size:10px!important;font-weight:700!important;color:#475569!important;text-align:center!important;margin-bottom:2px!important;text-transform:uppercase!important}
+  .ext-print-head h1{font-size:15px!important;font-weight:800!important;text-align:center!important;margin:0 0 4px!important;text-transform:uppercase!important;color:#111827!important}
+  .ext-print-head .ext-print-range{font-size:10px!important;text-align:center!important;margin:0 0 8px!important;color:#334155!important}
+  .ext-print-sum{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;margin-top:6px!important}
+  .ext-print-sum-item{border:1px solid #cbd5e1!important;background:#f8fafc!important;border-radius:4px!important;padding:5px 8px!important;text-align:center!important}
+  .ext-print-sum-item small{display:block!important;font-size:8px!important;font-weight:700!important;color:#475569!important}
+  .ext-print-sum-item strong{display:block!important;font-size:11px!important;font-weight:800!important;color:#0f172a!important;margin-top:2px!important}
   .ext-table-wrap{padding:0!important;overflow:visible!important}
-  .ext-table{width:100%!important;min-width:0!important;font-size:9px!important;border-collapse:collapse!important}
-  .ext-table th{background:var(--card-bg)!important;color:var(--text)!important;border:1px solid #999!important;padding:5px!important}
-  .ext-table td{color:var(--text)!important;border:1px solid var(--border2)!important;padding:5px!important}
+  .ext-table{width:100%!important;min-width:0!important;font-size:8.5px!important;border-collapse:collapse!important}
+  .ext-table thead{display:table-header-group}
+  .ext-table tr{break-inside:avoid;page-break-inside:avoid}
+  .ext-table th{background:#1e293b!important;color:#fff!important;border:1px solid #1e293b!important;padding:4.5px 5px!important;font-size:8px!important}
+  .ext-table td{color:#111827!important;border:1px solid #cbd5e1!important;padding:4px 5px!important;font-size:8px!important}
+  .ext-table tbody tr:nth-child(even) td{background:#f8fafc!important}
   .ext-table .num{text-align:right!important;white-space:nowrap!important}
   a[href]::after{content:""!important}
 }
@@ -145,16 +152,22 @@ $dateTr = static function($value): string {
     </div>
 
     <div class="ext-tools">
-      <a class="ext-tool green" href="<?= htmlspecialchars($excelUrl) ?>"><i class="fa-solid fa-list"></i> Excel</a>
-      <button class="ext-tool orange" type="button" onclick="nymYazdir()"><i class="fa-solid fa-print"></i> PDF</button>
+      <a class="ext-tool green" href="<?= htmlspecialchars($excelUrl) ?>"><i class="fa-solid fa-file-excel"></i> Excel</a>
+      <button class="ext-tool orange" type="button" onclick="nymYazdir()"><i class="fa-solid fa-print"></i> Yazdır</button>
       <a class="ext-tool dark" href="mailto:?subject=Hesap%20Ekstresi&body=Hesap%20ekstresi%20ektedir."><i class="fa-regular fa-envelope"></i> Gönder</a>
       <button class="ext-tool wa" type="button" id="extWaBtn"><i class="fa-brands fa-whatsapp"></i> WhatsApp Gönder</button>
     </div>
 
     <div class="ext-table-wrap">
       <div class="ext-print-head">
+        <div class="ext-print-firma"><?= htmlspecialchars($firmaAdi) ?></div>
         <h1><?= htmlspecialchars($cari['unvan'] ?? '-') ?> Hesap Ekstresi</h1>
-        <div>Tarih Aralığı: <?= htmlspecialchars($dateTr($baslangic)) ?> - <?= htmlspecialchars($dateTr($bitis)) ?></div>
+        <div class="ext-print-range">Tarih Aralığı: <?= htmlspecialchars($dateTr($baslangic)) ?> - <?= htmlspecialchars($dateTr($bitis)) ?> | Düzenleme: <?= date('d.m.Y H:i') ?></div>
+        <div class="ext-print-sum">
+          <div class="ext-print-sum-item"><small>Toplam Borç</small><strong><?= $money($toplamBorc) ?> TL</strong></div>
+          <div class="ext-print-sum-item"><small>Toplam Alacak</small><strong><?= $money($toplamAlacak) ?> TL</strong></div>
+          <div class="ext-print-sum-item"><small>Bakiye</small><strong><?= $money($bakiye) ?> TL</strong></div>
+        </div>
       </div>
       <table class="ext-table">
         <thead>
