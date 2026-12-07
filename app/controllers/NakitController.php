@@ -118,9 +118,50 @@ final class NakitController extends Controller
             };
         } catch (Throwable $e) {
             error_log('Gelen E-Fatura controller hatası: ' . $e->getMessage());
-            $this->setFlash('error', 'İşlem sırasında hata oluştu. Teknik detay log dosyasına yazıldı.');
+            $mesaj = $this->kullaniciHataMesaji($e, 'İşlem sırasında hata oluştu. Teknik detay log dosyasına yazıldı.');
+
+            // Liste (varsayılan dal) ve export GET dallarıdır: hata verirlerse
+            // 'nakit/gelen-e-faturalar'a yönlendirmek kendini sonsuza dek
+            // yönlendiren bir döngü yaratırdı (K4). Bu dallarda yönlendirme YOK:
+            //  - export: çıktı kısmen yazılmış olabilir → merkezi yakalayıcıya (HTTP 500) bırak;
+            //  - liste: aynı layout içinde boş liste + hata uyarısı (HTTP 500) göster.
+            if ($action === 'export') {
+                throw $e;
+            }
+            if (!in_array($action, self::GELEN_EFATURA_ALT_AKSIYONLAR, true)) {
+                $this->gelenEFaturaIndexHataSayfasi($mesaj);
+                return;
+            }
+
+            // Alt aksiyonlarda (yeni, detay, odeme-ekle …) listeye dönmek güvenlidir.
+            $this->setFlash('error', $mesaj);
             $this->redirect('nakit/gelen-e-faturalar');
         }
+    }
+
+    /** gelen_e_faturalar() içinde ayrı bir dal olarak işlenen alt aksiyonlar (liste/export hariç). */
+    private const GELEN_EFATURA_ALT_AKSIYONLAR = [
+        'yeni', 'toplu-yukle', 'onizleme', 'kaydet', 'detay', 'pdf-yukle',
+        'odeme-ekle', 'not-ekle', 'toplu-odeme', 'toplu-not', 'iptal',
+    ];
+
+    /**
+     * Liste sorgusu hata verdiğinde: veri sorgusu YAPMADAN (aynı hata tekrar
+     * etmesin) boş liste + hata uyarısı gösterir. Kendine yönlendirmez.
+     */
+    private function gelenEFaturaIndexHataSayfasi(string $mesaj): void
+    {
+        http_response_code(500);
+        $this->view('nakit/gelen_efaturalar/index', [
+            'flash'     => ['tip' => 'error', 'mesaj' => $mesaj],
+            'filters'   => $this->readFilters(),
+            'faturalar' => [],
+            'ozetler'   => [],
+            'hesaplar'  => [],
+            'toplam'    => 0,
+            'sayfa'     => 1,
+            'sayfaSay'  => 1,
+        ]);
     }
 
     private function gelenEFaturaIndex(): void

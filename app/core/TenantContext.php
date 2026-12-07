@@ -665,12 +665,20 @@ final class TenantContext
         }
 
         foreach (self::COMPANY_TABLES as $table) {
+            // gelen_efatura* tablolarının geri-doldurması GelenEFatura modelindedir:
+            // şirketi kayıttan (batch/kullanıcı/tek şirket) çıkarır, körlemesine atamaz.
+            if (str_starts_with($table, 'gelen_efatura')) {
+                continue;
+            }
             if (self::tableExists($table) && self::hasColumn($table, 'company_id')) {
                 $db->query("UPDATE `{$table}` SET company_id = :cid WHERE company_id IS NULL", [':cid' => $companyId]);
             }
         }
 
         foreach (self::PERIOD_TABLES as $table) {
+            if (str_starts_with($table, 'gelen_efatura')) {
+                continue;
+            }
             if (self::tableExists($table) && self::hasColumn($table, 'period_id')) {
                 $db->query("UPDATE `{$table}` SET period_id = :pid WHERE period_id IS NULL", [':pid' => $periodId]);
             }
