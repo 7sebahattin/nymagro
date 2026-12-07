@@ -394,30 +394,72 @@ final class NakitController extends Controller
     private function gelenEFaturaExport(): void
     {
         $rows = $this->gelenEFatura->exportRows($this->readFilters());
-        header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="gelen-efaturalar-' . date('Ymd-His') . '.csv"');
-        echo "\xEF\xBB\xBF";
-        $out = fopen('php://output', 'w');
-        fputcsv($out, ['Düzenleme Tarihi', 'Vade Tarihi', 'Belge Türü', 'Fatura No', 'Tedarikçi/Çalışan', 'Kategori', 'Döviz', 'Genel Toplam', 'Genel Toplam TL', 'Ödenen TL', 'Kalan TL', 'Ödeme Durumu', 'Vade Durumu'], ';');
+        $company = class_exists('TenantContext') ? TenantContext::activeCompany() : null;
+        $period = class_exists('TenantContext') ? TenantContext::activePeriod() : null;
+
+        $toplamTl = 0.0;
+        $odenenTl = 0.0;
+        $kalanTl = 0.0;
+        $exportRows = [];
         foreach ($rows as $row) {
-            fputcsv($out, [
-                $row['duzenleme_tarihi'],
-                $row['vade_tarihi'],
-                $row['belge_turu'],
-                $row['fis_fatura_no'],
-                $row['tedarikci_unvan'] ?: $row['tedarikci_calisan_adi'],
-                $row['kategori'],
-                $row['doviz_tipi'],
-                $row['genel_toplam'],
-                $row['genel_toplam_tl'],
-                $row['toplam_odenen_tl'],
-                $row['kalan_tutar_tl'],
-                $row['odeme_durumu'],
-                $row['vade_durumu'],
-            ], ';');
+            $gt = (float)($row['genel_toplam_tl'] ?? 0);
+            $od = (float)($row['toplam_odenen_tl'] ?? 0);
+            $kl = (float)($row['kalan_tutar_tl'] ?? 0);
+            $toplamTl += $gt;
+            $odenenTl += $od;
+            $kalanTl += $kl;
+
+            $exportRows[] = [
+                'duzenleme_tarihi' => $row['duzenleme_tarihi'] ?? '',
+                'vade_tarihi'      => $row['vade_tarihi'] ?? '',
+                'belge_turu'       => $row['belge_turu'] ?? '',
+                'fis_fatura_no'    => $row['fis_fatura_no'] ?? '',
+                'cari_adi'         => ($row['tedarikci_unvan'] ?? '') ?: ($row['tedarikci_calisan_adi'] ?? ''),
+                'kategori'         => $row['kategori'] ?? '',
+                'doviz_tipi'       => $row['doviz_tipi'] ?? 'TRY',
+                'genel_toplam'     => (float)($row['genel_toplam'] ?? 0),
+                'genel_toplam_tl'  => $gt,
+                'toplam_odenen_tl' => $od,
+                'kalan_tutar_tl'   => $kl,
+                'odeme_durumu'     => $row['odeme_durumu'] ?? '',
+                'vade_durumu'      => $row['vade_durumu'] ?? '',
+            ];
         }
-        fclose($out);
-        exit;
+
+        $fmtTl = static fn(float $v): string => number_format($v, 2, ',', '.') . ' TL';
+        XlsxExporter::download('gelen-efaturalar-' . date('Ymd-His') . '.xlsx', [
+            'sheetName' => 'Gelen E-Faturalar',
+            'title'     => 'Gelen E-Faturalar Listesi',
+            'meta'      => array_filter([
+                $company['company_name'] ?? APP_NAME,
+                !empty($period['period_name']) ? ($period['period_name'] . ' Dönemi') : null,
+                'Tarih: ' . date('d.m.Y H:i'),
+                'Kayıt Sayısı: ' . count($exportRows),
+            ]),
+            'summary'   => [
+                'Fatura Sayısı'   => count($exportRows),
+                'Genel Toplam TL' => $fmtTl($toplamTl),
+                'Ödenen TL'       => $fmtTl($odenenTl),
+                'Kalan TL'        => $fmtTl($kalanTl),
+            ],
+            'columns'   => [
+                ['key' => 'duzenleme_tarihi', 'label' => 'Düzenleme Tarihi',   'type' => 'date',   'align' => 'center'],
+                ['key' => 'vade_tarihi',      'label' => 'Vade Tarihi',        'type' => 'date',   'align' => 'center'],
+                ['key' => 'belge_turu',       'label' => 'Belge Türü',         'type' => 'text',   'align' => 'center'],
+                ['key' => 'fis_fatura_no',    'label' => 'Fatura No',          'type' => 'text',   'align' => 'left'],
+                ['key' => 'cari_adi',         'label' => 'Tedarikçi / Çalışan','type' => 'text',   'align' => 'left'],
+                ['key' => 'kategori',         'label' => 'Kategori',           'type' => 'text',   'align' => 'left'],
+                ['key' => 'doviz_tipi',       'label' => 'Döviz',              'type' => 'text',   'align' => 'center'],
+                ['key' => 'genel_toplam',     'label' => 'Genel Toplam',       'type' => 'number', 'align' => 'right', 'sum' => false],
+                ['key' => 'genel_toplam_tl',  'label' => 'Genel Toplam TL',    'type' => 'money',  'align' => 'right', 'tint' => 'balance'],
+                ['key' => 'toplam_odenen_tl', 'label' => 'Ödenen TL',          'type' => 'money',  'align' => 'right', 'tint' => 'credit'],
+                ['key' => 'kalan_tutar_tl',   'label' => 'Kalan TL',           'type' => 'money',  'align' => 'right', 'tint' => 'debit'],
+                ['key' => 'odeme_durumu',     'label' => 'Ödeme Durumu',       'type' => 'status', 'align' => 'center'],
+                ['key' => 'vade_durumu',      'label' => 'Vade Durumu',        'type' => 'status', 'align' => 'center'],
+            ],
+            'rows'      => $exportRows,
+            'totals'    => true,
+        ]);
     }
 
     private function readFilters(): array

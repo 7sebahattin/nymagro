@@ -38,21 +38,18 @@ $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
     .total-row { display: flex; justify-content: space-between; padding: 9px 12px; border-bottom: 1px solid var(--border); }
     .total-row.grand { border-bottom: none; font-weight: 800; font-size: 17px; color: #fff; background: #1e293b; }
 
-    @page { size: A4; margin: 10mm; }
+    @page { size: A4 portrait; margin: 10mm; }
     @media print {
-        html, body { background: var(--card-bg) !important; margin: 0 !important; padding: 0 !important; }
-        body * { visibility: hidden; }
-        .sidebar, .topbar, .mobile-bottom-bar, .invoice-actions, .no-print { display: none !important; }
-        .page-wrapper { margin-left: 0 !important; display: block !important; min-height: auto !important; }
-        .main-content { padding: 0 !important; }
-        .invoice-print-area, .invoice-print-area * { visibility: visible; }
+        html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
+        .sidebar, .top-bar, .mobile-topbar, .bottom-nav, .bnav-more-panel, .bnav-overlay, .invoice-actions, .no-print { display: none !important; }
+        .main-wrap, .page-content { display: block !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; width: 100% !important; overflow: visible !important; }
         .invoice-print-area {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 190mm !important;
-            margin: 0 auto !important;
+            display: block !important;
+            position: static !important;
+            width: 100% !important;
+            margin: 0 !important;
             padding: 0 !important;
+            background: #fff !important;
             box-shadow: none !important;
             border-radius: 0 !important;
             color-adjust: exact;
@@ -64,11 +61,12 @@ $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
         .items-table { margin-bottom: 10px; }
         .items-table thead { display: table-header-group; }
         .items-table tr { break-inside: avoid; page-break-inside: avoid; }
-        .items-table th, .items-table td { padding: 6px 7px; font-size: 10.5px; }
+        .items-table th { background: #1e293b !important; color: #fff !important; border-color: #1e293b !important; padding: 6px 7px; font-size: 10.5px; }
+        .items-table td { color: #111827 !important; border-color: #cbd5e1 !important; padding: 6px 7px; font-size: 10.5px; }
         .info-grid { gap: 10px; margin-bottom: 12px; }
-        .info-box { padding: 8px 9px; }
+        .info-box { padding: 8px 9px; border-color: #cbd5e1 !important; }
         .company-logo, .company-logo-fallback { width: 34px; height: 34px; font-size: 12px; }
-        .company-info h2 { font-size: 18px; }
+        .company-info h2 { font-size: 18px; color: #111827 !important; }
         .invoice-meta h3 { font-size: 17px; }
         .totals-box { width: 70mm; }
         .total-row { padding: 6px 9px; }
@@ -77,10 +75,10 @@ $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
 </style>
 
 <div class="invoice-actions no-print">
-    <a href="<?= BASE_URL ?>/satis" class="btn-action btn-back"><i class="fa-solid fa-arrow-left"></i> Geri Don</a>
+    <a href="<?= BASE_URL ?>/satis" class="btn-action btn-back"><i class="fa-solid fa-arrow-left"></i> Geri Dön</a>
     <?php if (($fatura['durum'] ?? '') !== 'iptal'): ?>
     <a href="<?= BASE_URL ?>/satis/duzenle/<?= (int)$fatura['id'] ?>" class="btn-action btn-print">
-        <i class="fa-solid fa-pen"></i> Duzenle
+        <i class="fa-solid fa-pen"></i> Düzenle
     </a>
     <?php endif; ?>
     <?php if (($fatura['durum'] ?? '') === 'taslak' && Rbac::currentUserCan('SATIS_UPDATE')): ?>
@@ -90,7 +88,7 @@ $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
     </a>
     <?php endif; ?>
     <button type="button" onclick="window.open('<?= htmlspecialchars($printUrl) ?>', '_blank', 'noopener')" class="btn-action btn-print">
-        <i class="fa-solid fa-print"></i> Yazdir
+        <i class="fa-solid fa-print"></i> Yazdır
     </button>
 </div>
 
@@ -115,7 +113,7 @@ $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
             </div>
         </div>
         <div class="invoice-meta">
-            <h3>SATIS FATURASI</h3>
+            <h3>SATIŞ FATURASI</h3>
             <p><strong>No:</strong> <?= htmlspecialchars($fatura['fatura_no']) ?></p>
             <p><strong>Tarih:</strong> <?= $date($fatura['fatura_tarihi'] ?? null) ?></p>
             <p><strong>Vade:</strong> <?= $date($fatura['vade_tarihi'] ?? null) ?></p>
@@ -124,24 +122,24 @@ $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
 
     <div class="info-grid">
         <div class="info-box">
-            <h4>Musteri Bilgileri</h4>
+            <h4>Müşteri Bilgileri</h4>
             <p><strong><?= htmlspecialchars($fatura['cari_unvan'] ?? '-') ?></strong></p>
             <p><?= nl2br(htmlspecialchars($fatura['cari_adres'] ?? '')) ?></p>
             <p>Tel: <?= htmlspecialchars($fatura['cari_tel'] ?? '-') ?></p>
             <?php if (!empty($fatura['cari_eposta'])): ?><p>E-posta: <?= htmlspecialchars($fatura['cari_eposta']) ?></p><?php endif; ?>
         </div>
         <div class="info-box">
-            <h4>Odeme Bilgileri</h4>
+            <h4>Ödeme Bilgileri</h4>
             <p><strong>Durum:</strong> <?= htmlspecialchars(strtoupper((string)($fatura['durum'] ?? '-'))) ?></p>
             <p><strong>Para Birimi:</strong> <?= htmlspecialchars($fatura['para_birimi'] ?? $settings['default_currency'] ?? 'TRY') ?><?php if (!empty($fatura['para_birimi']) && $fatura['para_birimi'] !== 'TRY' && !empty($fatura['kur'])): ?> (Kur: <?= number_format((float)$fatura['kur'], 4, ',', '.') ?>)<?php endif; ?></p>
-            <p><strong>Aciklama:</strong> <?= htmlspecialchars($fatura['aciklama'] ?? '-') ?></p>
+            <p><strong>Açıklama:</strong> <?= htmlspecialchars($fatura['aciklama'] ?? '-') ?></p>
         </div>
     </div>
 
     <table class="items-table">
         <thead>
             <tr>
-                <th style="width: 42%;">Urun / Hizmet</th>
+                <th style="width: 42%;">Ürün / Hizmet</th>
                 <th class="text-right">Miktar</th>
                 <th class="text-right">Birim Fiyat</th>
                 <th class="text-right">KDV</th>
@@ -178,7 +176,7 @@ $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
             </div>
             <?php if (!empty($fatura['iskonto_tutari'])): ?>
                 <div class="total-row">
-                    <span>Iskonto</span>
+                    <span>İskonto</span>
                     <span><?= $money($fatura['iskonto_tutari']) ?></span>
                 </div>
             <?php endif; ?>

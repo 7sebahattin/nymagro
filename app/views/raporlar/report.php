@@ -29,6 +29,10 @@ $printMeta = array_filter([
 $companyName = $activeCompany['company_name'] ?? APP_NAME;
 $companyLogoPath = trim((string)($activeCompany['logo_path'] ?? ''));
 $companyLogoUrl = $companyLogoPath !== '' && !empty($activeCompany['id']) ? BASE_URL . '/companies/logo/' . (int)$activeCompany['id'] : '';
+$excelQuery = $_GET;
+unset($excelQuery['url']);
+$excelQuery['export'] = 'xlsx';
+$excelUrl = '?' . http_build_query($excelQuery);
 ?>
 
 <style>
@@ -64,40 +68,34 @@ $companyLogoUrl = $companyLogoPath !== '' && !empty($activeCompany['id']) ? BASE
 .report-print-title p { margin: 5px 0 0; color: var(--muted); font-size: 12px; font-weight: 600; }
 @media print {
   @page { size: A4 landscape; margin: 8mm; }
-  html, body { background: var(--card-bg) !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body * { visibility: hidden; }
-  .report-print-area, .report-print-area * { visibility: visible; }
-  .sidebar, .topbar, .mobile-bottom-bar, .report-actions, .filter-box, .no-print { display: none !important; }
-  .page-wrapper { display: block !important; margin-left: 0 !important; min-height: auto !important; }
-  .main-content, .content, .container-fluid { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; overflow: visible !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sidebar, .top-bar, .mobile-topbar, .bottom-nav, .bnav-more-panel, .bnav-overlay, .report-actions, .filter-box, .no-print { display: none !important; }
+  .main-wrap, .page-content { display: block !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; width: 100% !important; overflow: visible !important; }
   .report-page { display: block !important; gap: 0 !important; margin: 0 !important; padding: 0 !important; }
-  .report-print-area { position: absolute; left: 0; top: 0; width: 100%; gap: 7px; }
-  .report-print-title, .summary-card, .report-note, .chart-bars, .table-wrap { box-shadow: none !important; border-radius: 0 !important; break-inside: avoid; page-break-inside: avoid; }
-  .report-print-title { padding: 6px 0 7px; border-width: 0 0 1px; }
-  .report-print-brand { gap: 6px; }
-  .report-print-logo, .report-print-logo-fallback { width: 24px; height: 24px; font-size: 9px; padding: 2px; }
-  .report-print-title h1 { font-size: 15px; }
-  .report-print-title p { font-size: 9px; margin-top: 2px; }
-  .report-note { padding: 5px 7px; font-size: 9px; line-height: 1.25; }
-  .summary-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 5px; }
-  .summary-card { padding: 5px 6px; }
-  .summary-card span { font-size: 8px; }
-  .summary-card strong { font-size: 11px; margin-top: 1px; }
-  .chart-bars { min-height: 90px; padding: 5px; overflow: visible; }
-  .chart-bar { min-width: 44px; font-size: 7px; gap: 2px; }
-  .chart-bar i { width: 22px; max-height: 78px; }
-  .table-wrap { overflow: visible !important; border: 0 !important; background: transparent !important; }
-  .report-table { width: 100% !important; min-width: 0 !important; border-collapse: collapse !important; table-layout: auto; font-size: 8px; }
+  .report-print-area { display: block !important; position: static !important; width: 100% !important; }
+  .report-print-title { padding: 4px 0 7px !important; margin: 0 0 8px !important; border: 0 !important; border-bottom: 2px solid #1e293b !important; border-radius: 0 !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
+  .report-print-brand { gap: 8px; }
+  .report-print-logo, .report-print-logo-fallback { width: 26px; height: 26px; font-size: 10px; padding: 2px; }
+  .report-print-title h1 { font-size: 15px !important; color: #111827 !important; }
+  .report-print-title p { font-size: 9px !important; margin-top: 2px !important; color: #475569 !important; }
+  .report-note { padding: 5px 8px !important; margin: 0 0 7px !important; font-size: 8.5px !important; line-height: 1.3 !important; border-radius: 4px !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; color: #1e3a5f !important; background: #f8fafc !important; border: 1px solid #cbd5e1 !important; }
+  .summary-grid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)) !important; gap: 6px !important; margin: 0 0 8px !important; break-inside: avoid; page-break-inside: avoid; }
+  .summary-card { padding: 5px 7px !important; border: 1px solid #cbd5e1 !important; border-radius: 4px !important; background: #f8fafc !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
+  .summary-card span { font-size: 7.5px !important; color: #475569 !important; }
+  .summary-card strong { font-size: 10.5px !important; margin-top: 2px !important; color: #0f172a !important; }
+  .chart-bars { min-height: 85px !important; padding: 6px !important; margin: 0 0 8px !important; overflow: visible !important; border: 1px solid #cbd5e1 !important; border-radius: 4px !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
+  .chart-bar { min-width: 44px; font-size: 7.5px; gap: 2px; }
+  .chart-bar i { width: 22px; max-height: 70px; }
+  .table-wrap { display: block !important; overflow: visible !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; break-inside: auto !important; page-break-inside: auto !important; margin: 0 !important; }
+  .report-table { width: 100% !important; min-width: 0 !important; border-collapse: collapse !important; table-layout: auto !important; font-size: 8px !important; }
   .report-table thead { display: table-header-group; }
   .report-table tfoot { display: table-row-group; }
-  .report-table tr, .report-table td, .report-table th { break-inside: avoid; page-break-inside: avoid; }
-  .report-table th { background: #1e293b !important; color: #fff !important; padding: 3px 4px; font-size: 7.5px; white-space: normal; }
-  .report-table td { color: var(--text) !important; padding: 3px 4px; font-size: 7.5px; border-color: var(--border) !important; }
-  .report-table tfoot td { background: var(--surface-2) !important; font-weight: 800; }
-  .empty-state { padding: 10px 4px; font-size: 9px; }
-  .report-print-area .summary-grid,
-  .report-print-area .report-note,
-  .report-print-area .chart-bars { display: none !important; }
+  .report-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .report-table th { background: #1e293b !important; color: #fff !important; border: 1px solid #1e293b !important; padding: 4px 5px !important; font-size: 7.5px !important; white-space: normal !important; }
+  .report-table td { color: #111827 !important; padding: 3.5px 5px !important; font-size: 7.5px !important; border: 1px solid #d7dce3 !important; word-break: break-word; }
+  .report-table tbody tr:nth-child(even) td { background: #f8fafc !important; }
+  .report-table tfoot td { background: #e2e8f0 !important; color: #0f172a !important; font-weight: 800 !important; border-top: 2px solid #1e293b !important; }
+  .empty-state { padding: 12px 4px; font-size: 9px; }
 }
 @media (max-width: 640px) { .summary-card strong { font-size: 15px; } .report-btn-sm { flex: 1; justify-content: center; } }
 </style>
@@ -105,8 +103,8 @@ $companyLogoUrl = $companyLogoPath !== '' && !empty($activeCompany['id']) ? BASE
 <div class="report-page">
     <div class="report-actions no-print">
         <a class="report-btn-sm report-muted" href="<?= $base ?>/rapor/satis_alis"><i class="fa-solid fa-arrow-left"></i> Geri dön</a>
-        <button class="report-btn-sm report-muted" type="button" onclick="nymYazdir()"><i class="fa-solid fa-file-pdf"></i> PDF</button>
-        <button class="report-btn-sm report-muted" type="button" onclick="exportReportCsv()"><i class="fa-solid fa-file-excel"></i> Excel</button>
+        <button class="report-btn-sm report-muted" type="button" onclick="nymYazdir()"><i class="fa-solid fa-print"></i> Yazdır</button>
+        <a class="report-btn-sm report-muted" href="<?= $e($excelUrl) ?>"><i class="fa-solid fa-file-excel"></i> Excel</a>
     </div>
 
     <form class="filter-box no-print" method="get">
@@ -274,16 +272,3 @@ $companyLogoUrl = $companyLogoPath !== '' && !empty($activeCompany['id']) ? BASE
     </div>
 </div>
 
-<script>
-function exportReportCsv() {
-  const rows = [...document.querySelectorAll('#reportTable tr')].map(tr =>
-    [...tr.children].map(td => '"' + td.innerText.replaceAll('"', '""') + '"').join(';')
-  ).join('\n');
-  const blob = new Blob(['\ufeff' + rows], {type: 'text/csv;charset=utf-8;'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'rapor.csv';
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-</script>

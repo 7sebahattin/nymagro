@@ -78,6 +78,7 @@ register_shutdown_function(static function (): void {
 require_once CORE_PATH . '/Tutar.php';
 require_once CORE_PATH . '/Varlik.php';
 require_once CORE_PATH . '/SiteIkon.php';
+require_once CORE_PATH . '/XlsxExporter.php';
 require_once CORE_PATH . '/Database.php';
 require_once CORE_PATH . '/Schema.php';
 require_once CORE_PATH . '/TenantContext.php';

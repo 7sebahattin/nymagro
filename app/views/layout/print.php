@@ -1,5 +1,5 @@
 <?php
-$pageTitle = $pageTitle ?? 'Fatura Yazdir';
+$pageTitle = $pageTitle ?? 'Fatura Yazdır';
 ?>
 <!DOCTYPE html>
 <html lang="tr">
@@ -16,12 +16,12 @@ $pageTitle = $pageTitle ?? 'Fatura Yazdir';
     .print-toolbar button, .print-toolbar a { border: 0; border-radius: 6px; padding: 9px 13px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; }
     .print-toolbar button { background: #111827; color: #fff; }
     .print-toolbar a { background: #64748b; color: #fff; }
-    @page { size: A4; margin: 10mm; }
+    @page { size: A4 portrait; margin: 10mm; }
     @media print {
-      html, body { width: 210mm; min-height: 297mm; background: #fff !important; }
-      .print-shell { padding: 0 !important; }
+      html, body { width: auto !important; height: auto !important; min-height: 0 !important; background: #fff !important; overflow: visible !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .print-shell { min-height: 0 !important; padding: 0 !important; }
       .print-toolbar, .no-print { display: none !important; }
-      .invoice-print-area { width: 190mm !important; margin: 0 auto !important; box-shadow: none !important; border-radius: 0 !important; }
+      .invoice-print-area { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
     }
   </style>
 </head>
@@ -29,7 +29,7 @@ $pageTitle = $pageTitle ?? 'Fatura Yazdir';
   <div class="print-shell">
     <div class="print-toolbar no-print">
       <a href="javascript:window.close()">Kapat</a>
-      <button type="button" onclick="window.print()">Yazdir / PDF Kaydet</button>
+      <button type="button" onclick="window.print()">Yazdır</button>
     </div>
     <?= $content ?>
   </div>

@@ -19,6 +19,14 @@ $logoUrl = $logoPath !== '' && !empty($company['id']) ? BASE_URL . '/companies/l
 $money = static fn($value) => number_format((float)$value, 2, ',', '.') . ' TL';
 $date = static fn($value) => $value ? date('d.m.Y', strtotime($value)) : '-';
 $rowCount = count($kalemler ?? []);
+$belgeTipi = (string)($fatura['belge_tipi'] ?? 'satis');
+$belgeBaslik = match ($belgeTipi) {
+    'teklif'     => 'SATIŞ TEKLİFİ',
+    'irsaliye'   => 'SEVK İRSALİYESİ',
+    'numune'     => 'NUMUNE BELGESİ',
+    'iade_satis' => 'SATIŞ İADE FATURASI',
+    default      => 'SATIŞ FATURASI',
+};
 ?>
 <style>
   .invoice-print-area {
@@ -47,12 +55,13 @@ $rowCount = count($kalemler ?? []);
   .invoice-box { border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px 11px; min-height: 82px; }
   .invoice-box h3 { margin: 0 0 7px; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #64748b; }
   .invoice-box p { margin: 2px 0; color: #1f2937; word-break: break-word; }
-  .invoice-items-wrap { margin-top: 12px; break-inside: auto; }
+  .invoice-items-wrap { margin-top: 12px; break-inside: auto; page-break-inside: auto; }
   .invoice-items { width: 100%; border-collapse: collapse; table-layout: fixed; }
   .invoice-items thead { display: table-header-group; }
-  .invoice-items tfoot { display: table-footer-group; }
-  .invoice-items th { background: #f1f5f9; color: #334155; border: 1px solid #dbe3ee; padding: 7px 6px; font-size: 10.5px; text-align: left; }
-  .invoice-items td { border: 1px solid #e5e7eb; padding: <?= $rowCount > 12 ? '5px 6px' : '7px 6px' ?>; vertical-align: top; color: #111827; }
+  .invoice-items tfoot { display: table-row-group; }
+  .invoice-items th { background: #1e293b; color: #fff; border: 1px solid #1e293b; padding: 7px 6px; font-size: 10.5px; text-align: left; }
+  .invoice-items td { border: 1px solid #dbe3ee; padding: <?= $rowCount > 12 ? '5px 6px' : '7px 6px' ?>; vertical-align: top; color: #111827; }
+  .invoice-items tbody tr:nth-child(even) td { background: #f8fafc; }
   .invoice-items tr { break-inside: avoid; page-break-inside: avoid; }
   .invoice-items .num { text-align: right; white-space: nowrap; }
   .invoice-items .line-name { word-break: break-word; }
@@ -93,8 +102,8 @@ $rowCount = count($kalemler ?? []);
       </div>
     </div>
     <div class="invoice-title-box">
-      <h2>SATIS FATURASI</h2>
-      <div class="invoice-meta-line"><span>Fatura No</span><strong><?= htmlspecialchars($fatura['fatura_no'] ?? '-') ?></strong></div>
+      <h2><?= htmlspecialchars($belgeBaslik) ?></h2>
+      <div class="invoice-meta-line"><span>Belge No</span><strong><?= htmlspecialchars($fatura['fatura_no'] ?? '-') ?></strong></div>
       <div class="invoice-meta-line"><span>Tarih</span><strong><?= $date($fatura['fatura_tarihi'] ?? null) ?></strong></div>
       <div class="invoice-meta-line"><span>Vade</span><strong><?= $date($fatura['vade_tarihi'] ?? null) ?></strong></div>
       <div class="invoice-meta-line"><span>Durum</span><strong><?= htmlspecialchars(strtoupper((string)($fatura['durum'] ?? '-'))) ?></strong></div>
@@ -103,17 +112,17 @@ $rowCount = count($kalemler ?? []);
 
   <div class="invoice-party-grid">
     <div class="invoice-box">
-      <h3>Musteri Bilgileri</h3>
+      <h3>Müşteri Bilgileri</h3>
       <p><strong><?= htmlspecialchars($fatura['cari_unvan'] ?? '-') ?></strong></p>
       <?php if (!empty($fatura['cari_adres'])): ?><p><?= nl2br(htmlspecialchars($fatura['cari_adres'])) ?></p><?php endif; ?>
       <p>Tel: <?= htmlspecialchars($fatura['cari_tel'] ?? '-') ?></p>
       <?php if (!empty($fatura['cari_eposta'])): ?><p>E-posta: <?= htmlspecialchars($fatura['cari_eposta']) ?></p><?php endif; ?>
     </div>
     <div class="invoice-box">
-      <h3>Odeme / Belge Bilgileri</h3>
-      <p>Belge tipi: <?= htmlspecialchars($fatura['belge_tipi'] ?? 'satis') ?></p>
+      <h3>Ödeme / Belge Bilgileri</h3>
+      <p>Belge tipi: <?= htmlspecialchars($belgeTipi) ?></p>
       <p>Para birimi: <?= htmlspecialchars($fatura['para_birimi'] ?? $settings['default_currency'] ?? 'TRY') ?><?php if (!empty($fatura['para_birimi']) && $fatura['para_birimi'] !== 'TRY' && !empty($fatura['kur'])): ?> (Kur: <?= number_format((float)$fatura['kur'], 4, ',', '.') ?>)<?php endif; ?></p>
-      <p>Aciklama: <?= htmlspecialchars($fatura['aciklama'] ?? '-') ?></p>
+      <p>Açıklama: <?= htmlspecialchars($fatura['aciklama'] ?? '-') ?></p>
     </div>
   </div>
 
@@ -122,7 +131,7 @@ $rowCount = count($kalemler ?? []);
       <thead>
         <tr>
           <th style="width: 8mm;">#</th>
-          <th>Urun / Hizmet</th>
+          <th>Ürün / Hizmet</th>
           <th style="width: 22mm;" class="num">Miktar</th>
           <th style="width: 27mm;" class="num">Birim</th>
           <th style="width: 18mm;" class="num">KDV</th>
@@ -151,14 +160,14 @@ $rowCount = count($kalemler ?? []);
 
   <div class="invoice-summary-row">
     <div class="invoice-note">
-      <h3>Not / Aciklama</h3>
+      <h3>Not / Açıklama</h3>
       <?= nl2br(htmlspecialchars($fatura['aciklama'] ?? '')) ?>
     </div>
     <div class="invoice-totals">
       <div class="invoice-total-line"><span>Ara Toplam</span><strong><?= $money($fatura['ara_toplam'] ?? 0) ?></strong></div>
       <div class="invoice-total-line"><span>KDV Toplam</span><strong><?= $money($fatura['kdv_tutari'] ?? 0) ?></strong></div>
       <?php if (!empty($fatura['iskonto_tutari'])): ?>
-        <div class="invoice-total-line"><span>Iskonto</span><strong><?= $money($fatura['iskonto_tutari']) ?></strong></div>
+        <div class="invoice-total-line"><span>İskonto</span><strong><?= $money($fatura['iskonto_tutari']) ?></strong></div>
       <?php endif; ?>
       <div class="invoice-total-line grand"><span>GENEL TOPLAM</span><strong><?= $money($fatura['genel_toplam'] ?? 0) ?></strong></div>
       <?php if (!empty($fatura['para_birimi']) && $fatura['para_birimi'] !== 'TRY' && isset($fatura['genel_toplam_doviz'])): ?>
@@ -168,7 +177,7 @@ $rowCount = count($kalemler ?? []);
   </div>
 
   <div class="invoice-sign-row">
-    <div class="invoice-sign">Teslim Alan / Imza</div>
-    <div class="invoice-sign">Duzenleyen / Kase - Imza</div>
+    <div class="invoice-sign">Teslim Alan / İmza</div>
+    <div class="invoice-sign">Düzenleyen / Kaşe - İmza</div>
   </div>
 </section>

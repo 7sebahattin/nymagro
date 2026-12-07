@@ -215,16 +215,32 @@
   window.nymYazdir = function () {
     var body = document.body;
     var oncekiTema = body.getAttribute('data-theme');
+    var bitti = false;
+    var mql = window.matchMedia ? window.matchMedia('print') : null;
     body.setAttribute('data-theme', 'acik');
 
     var geriDon = function () {
+      if (bitti) return;
+      bitti = true;
       if (oncekiTema === null) body.removeAttribute('data-theme');
       else body.setAttribute('data-theme', oncekiTema);
       window.removeEventListener('afterprint', geriDon);
+      window.removeEventListener('focus', odakGeriDon);
+      if (mql && mql.removeEventListener) mql.removeEventListener('change', mediaDegisti);
     };
+    var mediaDegisti = function (e) {
+      if (!e.matches) geriDon();
+    };
+    var odakGeriDon = function () {
+      if (mql && mql.matches) return;
+      setTimeout(function () {
+        if (!mql || !mql.matches) geriDon();
+      }, 250);
+    };
+
     window.addEventListener('afterprint', geriDon);
-    // Safari'de afterprint bazı akışlarda güvenilir tetiklenmeyebilir — yedek.
-    setTimeout(geriDon, 3000);
+    window.addEventListener('focus', odakGeriDon);
+    if (mql && mql.addEventListener) mql.addEventListener('change', mediaDegisti);
 
     window.print();
   };
