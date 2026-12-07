@@ -686,9 +686,13 @@ final class UrunController extends Controller
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $ad = trim($_POST['varyant_ismi'] ?? '');
             if ($ad !== '') {
-                $vModel = new Varyant();
-                $vModel->varyantEkle($ad);
-                $this->setFlash('success', 'Varyant başarıyla eklendi.');
+                try {
+                    $vModel = new Varyant();
+                    $vModel->varyantEkle($ad);
+                    $this->setFlash('success', 'Varyant başarıyla eklendi.');
+                } catch (Throwable $e) {
+                    $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Varyant eklenemedi.'));
+                }
             } else {
                 $this->setFlash('error', 'Varyant ismi boş olamaz.');
             }
@@ -696,14 +700,25 @@ final class UrunController extends Controller
         $this->redirect('urun/varyantlar');
     }
 
-    public function varyantDegeriEkle(int $varyantId): void
+    public function varyantDegeriEkle(int $varyantId = 0): void
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            // Varyant id'si URL'de yoksa POST'tan alınır; hiçbirinde yoksa
+            // eskiden ArgumentCountError (HTTP 500) oluşuyordu.
+            if ($varyantId <= 0) {
+                $varyantId = (int)($_POST['varyant_id'] ?? 0);
+            }
             $deger = trim($_POST['deger'] ?? '');
-            if ($deger !== '') {
-                $vModel = new Varyant();
-                $vModel->degerEkle($varyantId, $deger);
-                $this->setFlash('success', 'Varyant değeri başarıyla eklendi.');
+            if ($varyantId <= 0) {
+                $this->setFlash('error', 'Varyant seçilmedi.');
+            } elseif ($deger !== '') {
+                try {
+                    $vModel = new Varyant();
+                    $vModel->degerEkle($varyantId, $deger);
+                    $this->setFlash('success', 'Varyant değeri başarıyla eklendi.');
+                } catch (Throwable $e) {
+                    $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Varyant değeri eklenemedi.'));
+                }
             } else {
                 $this->setFlash('error', 'Varyant değeri boş olamaz.');
             }

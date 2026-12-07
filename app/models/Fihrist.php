@@ -53,6 +53,9 @@ class Fihrist
         $id = (int)($data['id'] ?? 0);
         if ($id > 0) {
             $before = $this->getir($id);
+            if (!$before) {
+                throw new InvalidArgumentException('Kart bulunamadı veya seçili döneme ait değil.');
+            }
             $this->db->update('fihrist_kartlari', $temiz, ['id' => $id]);
             Audit::log('UPDATE', 'FIHRIST', $id, $before, $temiz, "Fihrist kartı güncellendi: {$unvan}");
             return $id;
@@ -66,6 +69,9 @@ class Fihrist
     public function sil(int $id): int
     {
         $before = $this->getir($id);
+        if (!$before) {
+            throw new InvalidArgumentException('Kart bulunamadı veya seçili döneme ait değil.');
+        }
         $result = $this->db->update('fihrist_kartlari', ['silindi_mi' => 1], ['id' => $id]);
         Audit::log('DELETE', 'FIHRIST', $id, $before, null, 'Fihrist kartı silindi: ' . ($before['unvan'] ?? ''));
         return $result;

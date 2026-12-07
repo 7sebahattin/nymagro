@@ -54,11 +54,11 @@ $secilebilir = array_filter($companies, fn(array $c): bool => ($c['status'] ?? '
           <div class="small mb-1"><span class="text-muted">Aktif dönem:</span> <?= htmlspecialchars($company['active_period_name'] ?? 'Seçilmedi') ?></div>
           <div class="small mb-1"><span class="text-muted">Dönem durumu:</span> <?= htmlspecialchars($company['active_period_status'] ?? '-') ?></div>
           <div class="small mb-3"><span class="text-muted">Rolüm:</span> <?= htmlspecialchars($company['role']) ?></div>
-          <a href="<?= BASE_URL ?>/companies/select/<?= (int)$company['id'] ?>" class="btn btn-success w-100 <?= $company['status'] !== 'active' ? 'disabled' : '' ?>">
+          <a href="#" onclick="return nymPost('<?= BASE_URL ?>/companies/select/<?= (int)$company['id'] ?>')" class="btn btn-success w-100 <?= $company['status'] !== 'active' ? 'disabled' : '' ?>">
             <i class="fa-solid fa-check me-1"></i> Seç
           </a>
           <?php if (empty($company['is_default']) && $company['status'] === 'active'): ?>
-            <a href="<?= BASE_URL ?>/companies/setDefault/<?= (int)$company['id'] ?>" class="btn btn-outline-secondary btn-sm w-100 mt-2">
+            <a href="#" onclick="return nymPost('<?= BASE_URL ?>/companies/setDefault/<?= (int)$company['id'] ?>')" class="btn btn-outline-secondary btn-sm w-100 mt-2">
               <i class="fa-regular fa-star me-1"></i> Varsayılan Yap
             </a>
           <?php endif; ?>

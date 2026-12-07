@@ -44,8 +44,13 @@ class KrediController extends Controller
             $this->redirect('kredi');
         }
         if ($id > 0) {
-            $this->model->krediSil($id);
-            $this->setFlash('success', 'Kredi silindi.');
+            // Kapalı dönem / başka döneme ait kayıt → genel 500 sayfası yerine anlamlı mesaj.
+            try {
+                $this->model->krediSil($id);
+                $this->setFlash('success', 'Kredi silindi.');
+            } catch (Throwable $e) {
+                $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Kredi silinemedi.'));
+            }
         }
         $this->redirect('kredi');
     }

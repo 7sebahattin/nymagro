@@ -65,12 +65,12 @@ $canCreate = AuthGuard::isSuperAdmin() || ($aktifId && TenantContext::canManageC
               $canManage = TenantContext::canManageCompany($cid);
             ?>
             <?php if ($isActive): ?>
-              <a href="<?= BASE_URL ?>/companies/select/<?= $cid ?>" class="btn btn-sm btn-outline-primary">Seç</a>
+              <a href="#" onclick="return nymPost('<?= BASE_URL ?>/companies/select/<?= $cid ?>')" class="btn btn-sm btn-outline-primary">Seç</a>
             <?php else: ?>
               <span class="btn btn-sm btn-outline-secondary disabled" title="Pasif şirket seçilemez.">Seç</span>
             <?php endif; ?>
             <?php if (empty($company['is_default']) && $isActive): ?>
-              <a href="<?= BASE_URL ?>/companies/setDefault/<?= $cid ?>" class="btn btn-sm btn-outline-warning">Varsayılan Yap</a>
+              <a href="#" onclick="return nymPost('<?= BASE_URL ?>/companies/setDefault/<?= $cid ?>')" class="btn btn-sm btn-outline-warning">Varsayılan Yap</a>
             <?php endif; ?>
             <a href="<?= BASE_URL ?>/companies/periods/<?= $cid ?>" class="btn btn-sm btn-outline-secondary">Dönemler</a>
             <?php if ($canManage): ?>

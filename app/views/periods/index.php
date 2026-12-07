@@ -35,7 +35,7 @@
           <td><span class="badge text-bg-<?= $period['status'] === 'open' ? 'success' : ($period['status'] === 'locked' ? 'warning' : 'secondary') ?>"><?= htmlspecialchars($period['status']) ?></span></td>
           <td><?= (int)$period['is_active'] === 1 ? 'Evet' : 'Hayır' ?></td>
           <td class="text-end">
-            <a href="<?= BASE_URL ?>/companies/select_period/<?= (int)$period['id'] ?>" class="btn btn-sm btn-outline-primary">Seç</a>
+            <a href="#" onclick="return nymPost('<?= BASE_URL ?>/companies/select_period/<?= (int)$period['id'] ?>')" class="btn btn-sm btn-outline-primary">Seç</a>
             <a href="<?= BASE_URL ?>/periods/edit/<?= (int)$period['id'] ?>" class="btn btn-sm btn-outline-dark">Düzenle</a>
             <a href="<?= BASE_URL ?>/periods/close_summary/<?= (int)$period['id'] ?>" class="btn btn-sm btn-outline-secondary">Kapama Özeti</a>
             <?php if ($period['status'] === 'open'): ?>

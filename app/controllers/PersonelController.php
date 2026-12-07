@@ -38,10 +38,14 @@ class PersonelController extends Controller
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('personel');
         }
-        if ($this->model('Personel')->sil($id) > 0) {
-            $this->setFlash('success', 'Personel kaydı silindi.');
-        } else {
-            $this->setFlash('error', 'Personel bulunamadı.');
+        try {
+            if ($this->model('Personel')->sil($id) > 0) {
+                $this->setFlash('success', 'Personel kaydı silindi.');
+            } else {
+                $this->setFlash('error', 'Personel bulunamadı.');
+            }
+        } catch (Throwable $e) {
+            $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Personel silinemedi.'));
         }
         $this->redirect('personel');
     }
@@ -66,8 +70,12 @@ class PersonelController extends Controller
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('personel');
         }
-        $this->model('Personel')->hareketSil($id);
-        $this->setFlash('success', 'Personel hareketi silindi.');
+        try {
+            $this->model('Personel')->hareketSil($id);
+            $this->setFlash('success', 'Personel hareketi silindi.');
+        } catch (Throwable $e) {
+            $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Personel hareketi silinemedi.'));
+        }
         $this->redirect('personel');
     }
 }

@@ -42,8 +42,13 @@ class ProjeController extends Controller
             $this->redirect('proje');
         }
         if ($id > 0) {
-            $this->model->projeSil($id);
-            $this->setFlash('success', 'Proje silindi.');
+            // Kapalı dönem / başka döneme ait kayıt → genel 500 sayfası yerine anlamlı mesaj.
+            try {
+                $this->model->projeSil($id);
+                $this->setFlash('success', 'Proje silindi.');
+            } catch (Throwable $e) {
+                $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Proje silinemedi.'));
+            }
         }
         $this->redirect('proje');
     }
