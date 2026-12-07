@@ -75,7 +75,7 @@ $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
 </style>
 
 <div class="invoice-actions no-print">
-    <a href="<?= BASE_URL ?>/satis" class="btn-action btn-back"><i class="fa-solid fa-arrow-left"></i> Geri Dön</a>
+    <a href="<?= BASE_URL ?>/<?= ['irsaliye' => 'irsaliye', 'numune' => 'numune'][$fatura['belge_tipi'] ?? ''] ?? 'satis' ?>" class="btn-action btn-back"><i class="fa-solid fa-arrow-left"></i> Geri Dön</a>
     <?php if (($fatura['durum'] ?? '') !== 'iptal'): ?>
     <a href="<?= BASE_URL ?>/satis/duzenle/<?= (int)$fatura['id'] ?>" class="btn-action btn-print">
         <i class="fa-solid fa-pen"></i> Düzenle

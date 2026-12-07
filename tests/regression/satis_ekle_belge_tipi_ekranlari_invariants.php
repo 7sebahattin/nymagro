@@ -11,8 +11,10 @@
  * açıyordu; o ekranda her belge tipi için ayrı kaydet butonu vardı. Artık her
  * belge tipinin kendi ekranı var:
  *   /satis/ekle                → Yeni Satış Faturası (Proforma + Fatura Kaydet)
- *   /satis/ekle?tip=irsaliye   → Yeni İrsaliye (yalnızca İrsaliye Kaydet; sevk türü)
- *   /satis/ekle?tip=numune     → Yeni Numune Fişi (yalnızca Numune Kaydet)
+ *   /irsaliye/ekle             → Yeni İrsaliye (yalnızca İrsaliye Kaydet; sevk türü)
+ *   /numune/ekle               → Yeni Numune Fişi (yalnızca Numune Kaydet)
+ *   (İrsaliyeler ve Numuneler sonradan Satışlar'dan ayrılıp kendi sidebar
+ *   sayfaları oldu — bkz. irsaliye_numune_ayri_sayfa_invariants.php.)
  * Ayrıca müşteri seçilip forma gelindiğinde "Müşteri" arama kutusunda müşterinin
  * adı yazılı olmalıdır (başlıkta görünüp kutuda boş kalıyordu).
  *
@@ -61,12 +63,12 @@ function dalGovdesi(string $kaynak, string $kosul): string
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// 1) Controller: ekle() belge tipini ?tip= ile alır, doğru seriden numara üretir
+// 1) Controller: ekle() belge tipini sayfanın sabit tipinden alır, doğru seriden numara üretir
 // ─────────────────────────────────────────────────────────────────────────
 preg_match('/public function ekle\(\): void\s*\{(.*?)\n    \}\n/s', $controller, $m);
 $ekleGovde = $m[1] ?? '';
 kontrol('ekle() bulundu', $ekleGovde !== '');
-kontrol('ekle() ?tip= parametresini okuyor', str_contains($ekleGovde, "\$_GET['tip']"));
+kontrol('ekle() belge tipini sayfanın sabit tipinden ($sabitTip) alıyor', str_contains($ekleGovde, "\$belgeTipi = \$this->sabitTip ?? 'satis';"));
 kontrol('ekle() view\'a belgeTipi geçiriyor', (bool)preg_match("/'belgeTipi'\s*=>\s*\\\$belgeTipi/", $ekleGovde));
 kontrol('ekle() fatura numarasını belge tipinin serisinden üretiyor', (bool)preg_match('/faturaNoUret\(\s*\$belgeTipi\s*\)/', $ekleGovde));
 kontrol(
@@ -84,15 +86,15 @@ kontrol('kaydet() bulundu', $kaydetGovde !== '');
 kontrol('kaydet() ekle_tipi alanını okuyor', str_contains($kaydetGovde, "\$_POST['ekle_tipi']"));
 kontrol('Doğrulama hatasında ekran belge tipiyle yeniden çiziliyor', (bool)preg_match("/view\('satislar\/ekle',\s*\[\s*'belgeTipi'\s*=>\s*\\\$ekleTipi/", $kaydetGovde));
 kontrol('Doğrulama hatasında seçili müşteri (cari) view\'a geri veriliyor', (bool)preg_match("/'cari'\s*=>\s*\\\$cariId\s*\?\s*\\\$this->cariModel->getir\(\\\$cariId\)/", $kaydetGovde));
-kontrol('Kayıt istisnasında yönlendirme belge tipinin ekranına dönüyor', (bool)preg_match("/redirect\('satis\/ekle'\s*\.\s*\(\\\$ekleTipi\s*!==\s*'satis'\s*\?\s*'\?tip='\s*\.\s*\\\$ekleTipi/", $kaydetGovde));
+kontrol('Kayıt istisnasında yönlendirme belge tipinin ekranına dönüyor', str_contains($kaydetGovde, "\$this->redirect(self::listeYolu(\$ekleTipi) . '/ekle');"));
 
 // ─────────────────────────────────────────────────────────────────────────
 // 3) Liste ekranı: her sekmenin "ekle" butonu kendi ekranına gider
 // ─────────────────────────────────────────────────────────────────────────
 $irsBlok = dalGovdesi($index, "<?php elseif (\$belgeTipi === 'irsaliye'): ?>");
 $numBlok = dalGovdesi($index, "<?php elseif (\$belgeTipi === 'numune'): ?>");
-kontrol('İrsaliyeler sekmesi "ekle" butonu /satis/ekle?tip=irsaliye\'ye gidiyor', str_contains($irsBlok, '/satis/ekle?tip=irsaliye'));
-kontrol('Numuneler sekmesi "ekle" butonu /satis/ekle?tip=numune\'ye gidiyor', str_contains($numBlok, '/satis/ekle?tip=numune'));
+kontrol('İrsaliyeler sayfası "ekle" butonu /irsaliye/ekle\'ye gidiyor', str_contains($irsBlok, '/irsaliye/ekle"'));
+kontrol('Numuneler sayfası "ekle" butonu /numune/ekle\'ye gidiyor', str_contains($numBlok, '/numune/ekle"'));
 kontrol('İrsaliye/Numune sekmelerinde çıplak /satis/ekle bağlantısı kalmadı', !preg_match('#/satis/ekle"#', $irsBlok . $numBlok));
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -112,7 +114,7 @@ kontrol(
         && !str_contains($fatDal, 'value="irsaliye"') && !str_contains($fatDal, 'value="numune"')
 );
 kontrol('Form ekle_tipi gizli alanını gönderiyor', (bool)preg_match('/<input type="hidden" name="ekle_tipi" value="<\?= \$belgeTipi \?>">/', $ekle));
-kontrol('Geri Dön bağlantısı belge tipinin liste sekmesine gidiyor', str_contains($ekle, "\$tipMeta['liste']") && str_contains($ekle, "'/satis?tip=irsaliye'") && str_contains($ekle, "'/satis?tip=numune'"));
+kontrol('Geri Dön bağlantısı belge tipinin kendi liste sayfasına gidiyor', str_contains($ekle, "\$tipMeta['liste']") && str_contains($ekle, "BASE_URL . '/irsaliye'") && str_contains($ekle, "BASE_URL . '/numune'"));
 kontrol('Sevk Türü alanı yalnızca irsaliye ekranında render ediliyor', (bool)preg_match('/<\?php if \(\$irsaliyeEkrani\): \?>\s*<div class="fg" id="sevkTuruAlani">/', $ekle));
 kontrol('Vade/Ödeme alanları yalnızca fatura ekranında render ediliyor', (bool)preg_match('/<\?php if \(\$faturaEkrani\):[^?]*\?>\s*<div class="fg">\s*<label>Vadesi<\/label>/', $ekle));
 kontrol('Fatura No etiketi belge tipine göre değişiyor', str_contains($ekle, "htmlspecialchars(\$tipMeta['no'])"));

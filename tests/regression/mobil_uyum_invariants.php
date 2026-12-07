@@ -61,12 +61,16 @@ kontrol('panel-ui.css: .tab-scroll kendi içinde yatay kaydırılıyor (overflow
 kontrol('panel-ui.css: .tab-scroll içindeki sekmeler daralmıyor ve satır kırmıyor (flex:0 0 auto + nowrap)',
     (bool)preg_match('/\.tab-scroll\s*>\s*\*\s*\{[^}]*flex:\s*0 0 auto[^}]*white-space:\s*nowrap/s', $css));
 
-// Sekme şeritleri artık kaydırılabilir kapsayıcı kullanmalı.
+// Sekme şeritleri artık kaydırılabilir kapsayıcı kullanmalı. (Satışlar'ın
+// Faturalar/İrsaliyeler/Numuneler sekmeleri kaldırıldı — İrsaliyeler ve
+// Numuneler kendi sidebar sayfaları oldu; orada sekme şeridi hiç yok.)
 foreach (['app/views/satislar/index.php', 'app/views/alislar/index.php'] as $yol) {
     $kaynak = oku($yol);
     $ad = basename(dirname($yol)) . '/' . basename($yol);
-    kontrol("{$ad}: belge tipi sekme şeridi .tab-scroll kullanıyor",
-        (bool)preg_match('/<div class="tab-scroll"[^>]*border-bottom:1px solid var\(--border\)/', $kaynak));
+    if ($yol === 'app/views/alislar/index.php') {
+        kontrol("{$ad}: belge tipi sekme şeridi .tab-scroll kullanıyor",
+            (bool)preg_match('/<div class="tab-scroll"[^>]*border-bottom:1px solid var\(--border\)/', $kaynak));
+    }
     kontrol("{$ad}: eski (kaydırılamayan) satır içi flex sekme şeridi geri gelmemiş",
         !(bool)preg_match('/<div style="display:flex;\s*gap:\d+px;[^"]*border-bottom:1px solid var\(--border\)/', $kaynak));
 }

@@ -41,6 +41,7 @@
   --muted: #b8c5d9;           /* yardımcı etiket / açıklama — 10.0:1 kontrast */
 
   --sidebar-w: 236px;
+  --sidebar-w-dar: 72px;      /* daraltılmış (yalnızca ikon) kenar çubuğu */
   --topbar-h: 60px;
   --bnav-h: 68px;
   --bnav-bg: #0f172a;
@@ -147,6 +148,7 @@ h1, .h1 { font-weight: 800; }
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  transition: margin-left .2s ease;
 }
 
 .page-content { padding: 24px 28px; flex: 1; }
@@ -162,6 +164,7 @@ h1, .h1 { font-weight: 800; }
   display: flex;
   flex-direction: column;
   z-index: 200;
+  transition: width .2s ease, padding .2s ease, box-shadow .2s ease;
 }
 body[data-theme="acik"] .sidebar {
   background: #ffffff;
@@ -184,7 +187,10 @@ body[data-theme="acik"] .sidebar {
   scrollbar-width: thin;
   margin: 0 -6px; padding: 0 6px;
 }
-.sidebar-nav ul { list-style: none; }
+/* Bootstrap reboot'un `ul { padding-left:2rem; margin-bottom:1rem }` kuralı
+   (özgüllüğü * sıfırlamasından yüksek) menüyü 32px sağa itip solda gereksiz
+   bir boşluk bırakıyordu — burada açıkça sıfırlanır. */
+.sidebar-nav ul { list-style: none; padding-left: 0; margin: 0; }
 
 .nav-item {
   position: relative;
@@ -239,6 +245,30 @@ body[data-theme="acik"] .sidebar {
 
 .nav-divider { height: 1px; background: var(--border); margin: 8px 6px; }
 
+/* ── 4.1.1 Daraltılabilir kenar çubuğu (yalnızca ikon) ───────────────────
+   Üst bardaki .js-sidebar-toggle düğmesi <body>'ye .sidebar-dar ekler;
+   tercih çereze (nym_sidebar) yazılır ve PHP sınıfı sunucuda basar, böylece
+   sayfa açılışında titreme olmaz. Daraltılmışken fareyle kenar çubuğunun
+   üzerine gelinince menü içeriği itmeden (üstüne binerek) geçici olarak
+   tam genişlikte açılır — alt menülere de bu sayede ulaşılır. */
+body.sidebar-dar .main-wrap { margin-left: var(--sidebar-w-dar); }
+body.sidebar-dar .sidebar:not(:hover) {
+  width: var(--sidebar-w-dar);
+  padding-left: 10px; padding-right: 10px;
+}
+body.sidebar-dar .sidebar:not(:hover) .nav-txt,
+body.sidebar-dar .sidebar:not(:hover) .nav-caret,
+body.sidebar-dar .sidebar:not(:hover) .nav-group,
+body.sidebar-dar .sidebar:not(:hover) .tenant-info,
+body.sidebar-dar .sidebar:not(:hover) .tenant-mark { display: none; }
+body.sidebar-dar .sidebar:not(:hover) .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+body.sidebar-dar .sidebar:not(:hover) .tenant-box { justify-content: center; padding-left: 0; padding-right: 0; }
+body.sidebar-dar .sidebar:hover { box-shadow: 10px 0 30px rgba(0, 0, 0, .35); }
+
+.sidebar-toggle { flex-shrink: 0; }
+.sidebar-toggle i { transition: transform .2s ease; }
+body.sidebar-dar .sidebar-toggle i { transform: rotate(180deg); }
+
 /* Aktif şirket / dönem kutusu */
 .tenant-box {
   display: flex; align-items: center; gap: 9px;
@@ -290,6 +320,8 @@ body[data-theme="acik"] .top-bar {
   display: flex; align-items: center; gap: 10px; min-width: 0;
 }
 .top-title i { color: var(--accent-text); font-size: 16px; }
+.top-title .sidebar-toggle i { color: var(--text); font-size: 14px; }
+.top-title .sidebar-toggle:hover i { color: var(--accent-text); }
 .top-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 

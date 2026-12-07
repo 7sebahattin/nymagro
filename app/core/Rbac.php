@@ -509,6 +509,9 @@ final class Rbac
         'UrunController'      => 'URUN',
         'DepoController'      => 'DEPO',
         'SatisController'     => 'SATIS',
+        // İrsaliyeler / Numuneler sayfaları satış belgeleridir → aynı SATIS izinleri.
+        'IrsaliyeController'  => 'SATIS',
+        'NumuneController'    => 'SATIS',
         'AlisController'      => 'ALIS',
         'TeklifController'    => 'TEKLIF',
         'HesapController'     => 'HESAP',

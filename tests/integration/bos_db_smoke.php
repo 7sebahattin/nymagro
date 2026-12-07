@@ -506,6 +506,26 @@ $formlar = [
                 ['kalem_birim[]', 'Adet'], ['kalem_giris_tipi[]', 'adet']],
      'artis' => ['faturalar' => 1, 'fatura_kalemleri' => 1, 'stok_hareketleri' => 1],
      'stok' => 7],
+    // İrsaliyeler ve Numuneler Satışlar'dan bağımsız kendi sayfalarıdır: ekle
+    // ekranları formu /satis/kaydet'e gönderir, kayıttan sonra kendi listelerine dönülür.
+    ['ad' => 'İrsaliye (müşteriye sevk)', 'url' => '/satis/kaydet', 'konum' => '/irsaliye',
+     'veri' => [['belge_tipi', 'irsaliye'], ['ekle_tipi', 'irsaliye'], ['sevk_turu', 'musteri'],
+                ['cari_id', '{musteri}'], ['fatura_no', 'DUMAN-IRS-1'], ['fatura_tarihi', date('Y-m-d')],
+                ['depo_id', '{depo}'], ['para_birimi', 'TRY'],
+                ['kalem_urun_adi[]', 'Duman Gübre'], ['kalem_urun_id[]', '{urun}'], ['kalem_miktar[]', '2'],
+                ['kalem_birim_fiyat[]', '100'], ['kalem_kdv_orani[]', '20'], ['kalem_iskonto_orani[]', '0'],
+                ['kalem_birim[]', 'Adet'], ['kalem_giris_tipi[]', 'adet']],
+     'artis' => ['faturalar' => 1, 'fatura_kalemleri' => 1, 'stok_hareketleri' => 1],
+     'stok' => 5],
+    ['ad' => 'Numune fişi', 'url' => '/satis/kaydet', 'konum' => '/numune',
+     'veri' => [['belge_tipi', 'numune'], ['ekle_tipi', 'numune'],
+                ['cari_id', '{musteri}'], ['fatura_no', 'DUMAN-NUM-1'], ['fatura_tarihi', date('Y-m-d')],
+                ['depo_id', '{depo}'], ['para_birimi', 'TRY'],
+                ['kalem_urun_adi[]', 'Duman Gübre'], ['kalem_urun_id[]', '{urun}'], ['kalem_miktar[]', '1'],
+                ['kalem_birim_fiyat[]', '100'], ['kalem_kdv_orani[]', '20'], ['kalem_iskonto_orani[]', '0'],
+                ['kalem_birim[]', 'Adet'], ['kalem_giris_tipi[]', 'adet']],
+     'artis' => ['faturalar' => 1, 'fatura_kalemleri' => 1, 'stok_hareketleri' => 1],
+     'stok' => 4],
     ['ad' => 'Tahsilat (kasa hareketi)', 'url' => '/hesap/hareketKaydet',
      'veri' => [['kasa_id', '{kasa}'], ['cari_id', '{musteri}'], ['islem_tipi', 'giris'], ['hareket_tipi', 'tahsilat'],
                 ['tutar', '100'], ['tarih', date('Y-m-d')], ['aciklama', 'Duman tahsilat'], ['odeme_yontemi', 'Nakit']],
@@ -550,6 +570,9 @@ foreach ($formlar as $f) {
     if (yerelYol($y['konum']) === '/giris') {
         $sorunlar[] = 'oturum düştü';
     }
+    if (isset($f['konum']) && yerelYol($y['konum']) !== $f['konum']) {
+        $sorunlar[] = "kayıttan sonra {$f['konum']} beklenirken '" . yerelYol($y['konum']) . "' adresine yönlendirildi";
+    }
     foreach ($f['artis'] as $t => $beklenen) {
         $fark = (int) $sonra[$t] - (int) $once[$t];
         if ($sonra[$t] === null || $fark < $beklenen) {
@@ -573,6 +596,50 @@ foreach ($formlar as $f) {
     }
     $formSonuclari[] = [$f['ad'], $y['kod'], $once, $sonra, $sorunlar ? 'HATA' : 'OK'];
 }
+
+// ── 5b) İrsaliyeler / Numuneler ayrı sayfalar ─────────────────────────
+// Her liste yalnızca kendi belge tipini gösterir; ekle ekranları kendi
+// tipindedir; eski /satis?tip=… bağlantıları yeni sayfalara yönlenir.
+$ayriSayfalar = [
+    ['/satis',    'DUMAN-SAT-1', ['DUMAN-IRS-1', 'DUMAN-NUM-1']],
+    ['/irsaliye', 'DUMAN-IRS-1', ['DUMAN-SAT-1', 'DUMAN-NUM-1']],
+    ['/numune',   'DUMAN-NUM-1', ['DUMAN-SAT-1', 'DUMAN-IRS-1']],
+];
+foreach ($ayriSayfalar as [$yol, $olmali, $olmamali]) {
+    $s = sayfaAc($yol);
+    if ($s['hata'] !== null || end($s['zincir']) !== $yol) {
+        hataEkle('Ayrı sayfa', $yol, $s['hata'] ?? ('yönlendirildi: ' . implode(' -> ', $s['zincir'])));
+        continue;
+    }
+    if (!str_contains($s['govde'], $olmali)) {
+        hataEkle('Ayrı sayfa', $yol, "{$olmali} listede yok");
+    }
+    foreach ($olmamali as $n) {
+        if (str_contains($s['govde'], $n)) {
+            hataEkle('Ayrı sayfa', $yol, "{$n} bu listede görünmemeli");
+        }
+    }
+}
+foreach (['/irsaliye/ekle' => ['Yeni İrsaliye', 'value="irsaliye"'], '/numune/ekle' => ['Yeni Numune Fişi', 'value="numune"']] as $yol => $isaretler) {
+    $s = sayfaAc($yol);
+    if ($s['hata'] !== null || end($s['zincir']) !== $yol) {
+        hataEkle('Ayrı sayfa', $yol, $s['hata'] ?? ('yönlendirildi: ' . implode(' -> ', $s['zincir'])));
+        continue;
+    }
+    foreach ($isaretler as $isaret) {
+        if (!str_contains($s['govde'], $isaret)) {
+            hataEkle('Ayrı sayfa', $yol, "'{$isaret}' bulunamadı");
+        }
+    }
+}
+foreach (['/satis?tip=irsaliye' => '/irsaliye', '/satis?tip=numune&durum=taslak' => '/numune?durum=taslak',
+          '/satis/ekle?tip=irsaliye' => '/irsaliye/ekle', '/satis/ekle?tip=numune&cari_id=1' => '/numune/ekle?cari_id=1'] as $eski => $yeni) {
+    $y = istek($eski);
+    if ($y['kod'] !== 302 || yerelYol($y['konum']) !== $yeni) {
+        hataEkle('Ayrı sayfa', $eski, "{$yeni} adresine yönlenmesi beklenirken HTTP {$y['kod']} -> '" . yerelYol($y['konum']) . "'");
+    }
+}
+bilgi('İrsaliyeler/Numuneler ayrı sayfa kontrolleri tamamlandı.');
 
 // ── 6) Veriyle ikinci tarama (detay/düzenleme sayfaları da açılır) ────
 $tarama2 = tara('Veriyle tarama');

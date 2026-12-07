@@ -97,10 +97,14 @@ $err = function(string $k) use ($hatalar): string {
   @media (max-width:900px) { .panels-container { flex-direction:column; } .panel-left { max-width:100%; } }
 </style>
 
-<!-- Breadcrumb -->
+<!-- Breadcrumb — irsaliye/numune kendi sayfalarına döner. -->
+<?php $duzenleSayfa = [
+    'irsaliye' => ['/irsaliye', 'fa-truck-ramp-box', 'İrsaliyeler'],
+    'numune'   => ['/numune', 'fa-flask', 'Numuneler'],
+][$fatura['belge_tipi'] ?? ''] ?? ['/satis', 'fa-shopping-cart', 'Satışlar']; ?>
 <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px;font-size:12.5px;color:var(--muted);">
-  <a href="<?= BASE_URL ?>/satis" style="color:var(--muted);text-decoration:none;">
-    <i class="fa-solid fa-shopping-cart"></i> Satışlar
+  <a href="<?= BASE_URL . $duzenleSayfa[0] ?>" style="color:var(--muted);text-decoration:none;">
+    <i class="fa-solid <?= $duzenleSayfa[1] ?>"></i> <?= $duzenleSayfa[2] ?>
   </a>
   <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
   <span>Fatura Düzenle — <?= htmlspecialchars($faturaNo) ?></span>

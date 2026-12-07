@@ -23,6 +23,8 @@ final class Router
         'personel'   => 'PersonelController',
         'urun'       => 'UrunController',
         'satis'      => 'SatisController',
+        'irsaliye'   => 'IrsaliyeController',
+        'numune'     => 'NumuneController',
         'alis'       => 'AlisController',
         'nakit'      => 'NakitController',
         // Açık kayıt ZORUNLU: harita yoksa Router ucfirst('ebelge') = 'Ebelge'
