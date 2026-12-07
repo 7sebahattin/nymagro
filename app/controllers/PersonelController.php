@@ -28,7 +28,7 @@ class PersonelController extends Controller
             $this->setFlash('success', 'Personel kaydı eklendi.');
         } catch (Throwable $e) {
             error_log('Personel ekleme hatası: ' . $e->getMessage());
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $this->redirect('personel');
     }
@@ -56,7 +56,7 @@ class PersonelController extends Controller
             $this->setFlash('success', 'Personel hareketi eklendi.');
         } catch (Throwable $e) {
             error_log('Personel hareket ekleme hatası: ' . $e->getMessage());
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $this->redirect('personel');
     }

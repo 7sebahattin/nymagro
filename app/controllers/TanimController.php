@@ -27,7 +27,7 @@ class TanimController extends Controller
             $this->setFlash('success', 'Tanım kaydedildi.');
         } catch (Throwable $e) {
             error_log('Tanım kaydetme hatası: ' . $e->getMessage());
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
 
         $this->redirect('tanim');
@@ -60,7 +60,7 @@ class TanimController extends Controller
             echo json_encode(['success' => true, 'id' => $id, 'ad' => trim((string)($_POST['ad'] ?? ''))]);
         } catch (Throwable $e) {
             http_response_code(422);
-            echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+            echo json_encode(['success' => false, 'error' => $this->kullaniciHataMesaji($e)]);
         }
         exit;
     }

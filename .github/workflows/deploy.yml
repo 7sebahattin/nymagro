@@ -34,6 +34,23 @@ jobs:
   kontrol:
     name: Söz dizimi kontrolü
     runs-on: ubuntu-latest
+    # Boş veritabanı duman testi (tests/integration/bos_db_smoke.php) için.
+    # Yalnızca bu iş süresince yaşayan, boş bir test veritabanıdır.
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: kok_test_sifresi
+          MARIADB_DATABASE: nym_smoke
+          MARIADB_USER: nym_smoke
+          MARIADB_PASSWORD: nym_smoke
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
     steps:
       - uses: actions/checkout@v4
 
@@ -112,6 +129,19 @@ jobs:
             echo "Regresyon testi başarısız — dağıtım durduruldu."
             exit 1
           fi
+
+      # Boş veritabanında tablolar koddan kuruluyor mu, panel sayfaları
+      # fatal/5xx/döngü vermeden açılıyor mu, çekirdek formlar gerçekten
+      # satır yazıyor mu? Test DB'yi kendisi boşaltır ve php -S başlatır.
+      - name: Boş veritabanı duman testi
+        env:
+          NYM_TEST_DB: nym_smoke
+          NYM_TEST_DB_USER: nym_smoke
+          NYM_TEST_DB_PASS: nym_smoke
+          NYM_TEST_DB_HOST: 127.0.0.1
+          NYM_TEST_PORT: '8765'
+          NYM_ADMIN_INITIAL_PASSWORD: duman-testi-sifresi
+        run: php tests/integration/bos_db_smoke.php
 
   # ── 2. FTP ile sunucuya yükle ─────────────────────────────────────
   yukle:
@@ -201,7 +231,9 @@ jobs:
             **/.DS_Store
             **/Thumbs.db
             app/config/config.php
+            storage/private/**
             public/uploads/**
+            public/public/uploads/**
             public/error_log
             **/*.log
 

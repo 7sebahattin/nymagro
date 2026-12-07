@@ -7,11 +7,22 @@ Nymagro markasına uyarlanmış hâlidir. Aşağıdaki adımları **sırayla** u
 
 ## ⚠️ 0. Önce güvenlik
 
-### a) Yönetici şifresini değiştirin
+### a) İlk yönetici şifresi
 
-`app/core/AuthGuard.php` içinde ilk kurulum için sabit kodlanmış varsayılan
-hesap var: **kullanıcı `admin`, şifre `admin123`**. Bu depo bir dönem herkese
-açıktı; şifre canlı sistemde hâlâ geçerliyse **hemen** panelden değiştirin.
+Sabit/varsayılan bir yönetici şifresi **yoktur** (hiçbir ortamda). Boş
+veritabanında ilk istekte `admin` kullanıcısı şöyle oluşturulur:
+
+- `NYM_ADMIN_INITIAL_PASSWORD` ortam değişkeni tanımlı ve en az 8 karakterse
+  ilk şifre odur (örn. `NYM_ADMIN_INITIAL_PASSWORD='...' php -S ...` veya
+  web sunucusu/PHP-FPM ortamında). Bu durumda zorunlu şifre değişimi yoktur.
+- Değilse rastgele 24 karakterlik bir şifre üretilir ve **yalnızca bir kez**
+  sunucunun `error_log`'una yazılır (`[NYMAGRO KURULUM]` satırı; ekranda
+  görünmez). Bu şifreyle girişte sistem sizi **zorunlu olarak**
+  Profil > Şifre Değiştir sayfasına yönlendirir; şifreyi değiştirmeden panel
+  kullanılamaz. Şifreyi aldıktan sonra o log satırını silin.
+
+Veritabanında zaten kullanıcı varsa hiçbir şeye dokunulmaz. Canlıda eski
+`admin123` şifresiyle kurulmuş bir hesap varsa **hemen** panelden değiştirin.
 
 ### b) `config.php` depoda tutulmaz
 
@@ -23,12 +34,68 @@ cp app/config/config.example.php app/config/config.php
 # sonra DB_HOST / DB_NAME / DB_USER / DB_PASS değerlerini girin
 ```
 
-Canlıya alırken `APP_ENV` değerini `production` yapın — hata mesajları gizlenir.
+`config.example.php` varsayılanı `APP_ENV = 'production'`tır (hata ayrıntıları gizlenir,
+yalnızca hata kimliği gösterilir). Yerel geliştirmede `development` yapabilirsiniz.
 
 ### c) Depo görünürlüğü
 
 Depo şu an **public**. Özel tutmak isterseniz:
 GitHub → Settings → General → en altta *Change repository visibility*.
+
+---
+
+## Boş sunucuya ilk kurulum (sıra önemli)
+
+Veritabanı **boşsa** (yeni sunucu, yeni müşteri) aşağıdaki sırayı izleyin.
+Var olan bir canlı siteyi güncelliyorsanız bu bölümü atlayıp 1. adımdan
+devam edin.
+
+1. **Veritabanını oluşturun** (utf8mb4):
+
+   ```sql
+   CREATE DATABASE nymagro CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;
+   CREATE USER 'nymagro'@'localhost' IDENTIFIED BY '...';
+   GRANT ALL PRIVILEGES ON nymagro.* TO 'nymagro'@'localhost';
+   ```
+
+2. **`config.php` yazın** — bkz. 0b: `config.example.php` dosyasını
+   `app/config/config.php` olarak kopyalayıp DB bilgilerini girin.
+
+3. **Tabloları kurun** — iki yoldan biri yeterlidir:
+   - Uygulamayı tarayıcıda **bir kez açın.** Çekirdek tablolar
+     (`app/core/Schema.php`) ilk istekte otomatik oluşturulur; ardından
+     kullanıcı/rol/şirket/dönem tabloları ve `admin` kullanıcısı gelir.
+     İlk yönetici şifresi için 0a'ya bakın (`NYM_ADMIN_INITIAL_PASSWORD`).
+   - Ya da elle: `mysql -u KULLANICI -p VERITABANI < db/schema.sql`
+     (yalnızca `CREATE TABLE IF NOT EXISTS` içerir; tekrar çalıştırmak
+     zararsızdır, var olan tablolara dokunmaz). Sonra uygulamayı yine bir
+     kez açın — kalan tablolar ve `admin` kullanıcısı o istekte kurulur.
+
+4. **Marka ve ürün betiklerini çalıştırın** (bu sırayla):
+
+   ```bash
+   mysql -u KULLANICI -p VERITABANI < db/nymagro-rebrand.sql
+   mysql -u KULLANICI -p VERITABANI < db/nymagro-urunler.sql
+   ```
+
+   Bu betikler `site_settings` / `site_urunler` tablolarına yazar; bu
+   tablolar 3. adımda `db/schema.sql` (veya ilk açılış) ile oluşmuş olur.
+   Boş veritabanında 3. adım atlanırsa betikler "tablo yok" hatası verir.
+
+5. Ardından aşağıdaki 4–7. adımlar (dosya yükleme, logo/görseller, arama
+   motoru, kontrol listesi) aynen geçerlidir.
+
+Notlar:
+
+- Şema kodla birlikte sürümlenir: `Schema::SURUM` artırıldığında (veya
+  `AuthGuard`/`Rbac`/`TenantContext`/`Schema` dosyaları değiştiğinde) eksik
+  tablo/kolon kontrolleri bir kez yeniden çalışır, sonra istekler hafif
+  yoldan devam eder. Ayrı bir "migration" komutu gerekmez.
+- `db/schema.sql` elle düzenlenmez; `app/core/Schema.php`'den üretilir:
+  `php -r 'require "app/core/Schema.php"; echo Schema::sqlDosyasi();' > db/schema.sql`
+- Boş veritabanı duman testi:
+  `NYM_TEST_DB=bos_test_db NYM_TEST_DB_USER=... NYM_TEST_DB_PASS=... php tests/integration/bos_db_smoke.php`
+  (**verilen veritabanındaki tüm tablolar silinir** — canlı DB'yi vermeyin).
 
 ---
 
@@ -107,6 +174,24 @@ Garanti Edilen İçerik (`Ad|Yüzde` formatında, satır satır), Uygulama Dozu
 Sunucuda **korunması gerekenler** (üzerine yazmayın):
 - `app/config/config.php` — veritabanı bilgileri
 - `public/uploads/` — yüklenmiş görseller
+- `storage/private/` — cari dokümanları, masraf belgeleri ve gelen e-fatura PDF'leri
+  (web kökü dışı; yalnızca yetkili indirme uçlarından sunulur, FTP dağıtımı bu dizini silmez).
+  Sunucuda `storage/` klasörünün web sunucusu kullanıcısı tarafından yazılabilir olması gerekir.
+
+### Dosya göçü (eski sürümden yükseltme)
+
+Eski sürümler bu üç türün dosyalarını `public/uploads/cari-dokumanlar|masraflar|gelen-efaturalar`
+(e-fatura PDF'leri hatalı olarak `public/public/uploads/...`) altında, girişsiz erişilebilir
+şekilde saklıyordu. Yeni sürüm bu eski dosyaları da sunmaya devam eder; ancak herkese açık
+kalmamaları için SSH ile bir kez göç betiğini çalıştırın:
+
+```
+php tools/ozel_dosya_goc.php            # önce dry-run: ne taşınacak, neler taşınamayacak
+php tools/ozel_dosya_goc.php --uygula   # dosyaları storage/private'a taşır, DB yollarını günceller
+```
+
+Betik tekrar çalıştırılabilir. DB'de kaydı bulunamayan (sahipsiz) eski dosyaları taşımaz,
+yalnızca listeler; bunları elle inceleyip silin. Site görsellerine (logo, ürün, favicon) dokunmaz.
 
 ---
 
@@ -218,15 +303,14 @@ Yeni personel için daha kısıtlı roller de hazır gelir: **Veri Giriş**
   modülün view dosyaları tek tek değiştirilmedi — `public/js/panel-ui.js`
   içine eklenen tek bir katman, sayfadaki tüm form/fetch/link'lere otomatik
   güvenlik anahtarı ekler. JS engelliyse sunucu isteği yine de reddeder.
-- **Production'da `admin`/`admin123` artık otomatik seed EDİLMEZ.**
-  `APP_ENV=production` iken ilk kurulumda kriptografik olarak güçlü, rastgele
+- **Hiçbir ortamda sabit varsayılan yönetici şifresi seed EDİLMEZ.**
+  İlk kurulumda `NYM_ADMIN_INITIAL_PASSWORD` yoksa kriptografik olarak güçlü, rastgele
   bir şifre üretilir ve YALNIZCA sunucunun `error_log`'una bir kez yazılır
   (ekranda/veritabanında düz metin olarak asla görünmez). Kurulumdan hemen
   sonra sunucu log dosyanızı kontrol edin, "`[NYMAGRO KURULUM]`" satırını
   bulun, giriş yapıp şifreyi hemen değiştirin, sonra o log satırını silin.
   Zaten mevcut bir Süper Admin hesabınız varsa (ör. bu güncellemeden önce
-  kurulmuş bir site) buna kesinlikle dokunulmaz. `APP_ENV` production
-  değilse (yerel geliştirme) eski `admin123` kolaylığı korunur.
+  kurulmuş bir site) buna kesinlikle dokunulmaz.
 - Başarısız girişlerde 5 denemeden sonra hesap 15 dakika otomatik kilitlenir;
   başarılı girişte sayaç sıfırlanır.
 - Bir kullanıcı pasifleştirildiğinde/kilitlendiğinde veya rolü/izinleri

@@ -227,7 +227,7 @@ final class SatisController extends Controller
                     'giris_tipi'    => $kalemGirisTipi[$i] ?? 'adet',
                 ], $koliMap, $kur);
             } catch (InvalidArgumentException $e) {
-                $hatalar['kalemler'] = $e->getMessage();
+                $hatalar['kalemler'] = $this->kullaniciHataMesaji($e);
                 break;
             }
         }
@@ -299,7 +299,7 @@ final class SatisController extends Controller
             $this->fatura->guncelle($id, $faturaVeri, $kalemler, $depoId);
             $this->setFlash('success', "Fatura #{$faturaNo} güncellendi.");
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $this->redirect('satis/detay/' . $id);
     }
@@ -463,7 +463,7 @@ final class SatisController extends Controller
                     'giris_tipi'    => $kalemGirisTipi[$i] ?? 'adet',
                 ], $koliMap, $kur);
             } catch (InvalidArgumentException $e) {
-                $hatalar['kalemler'] = $e->getMessage();
+                $hatalar['kalemler'] = $this->kullaniciHataMesaji($e);
                 break;
             }
         }
@@ -540,7 +540,7 @@ final class SatisController extends Controller
         try {
             $this->fatura->ekle($faturaVeri, $kalemler, $depoId);
         } catch (\Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
             $this->redirect('satis/ekle');
         }
 
@@ -597,7 +597,7 @@ final class SatisController extends Controller
                 ]);
             }
         } catch (InvalidArgumentException $e) {
-            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+            echo json_encode(['status' => 'error', 'message' => $this->kullaniciHataMesaji($e)]);
             return;
         }
         if (empty($kalemler)) {
@@ -648,7 +648,7 @@ final class SatisController extends Controller
 
             echo json_encode(['status' => 'success', 'message' => 'Satış kaydedildi.', 'fatura_no' => $faturaNo]);
         } catch (\Exception $e) {
-            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+            echo json_encode(['status' => 'error', 'message' => $this->kullaniciHataMesaji($e)]);
         }
         exit;
     }
@@ -703,8 +703,12 @@ final class SatisController extends Controller
         }
         $f = $this->fatura->getir($id);
         if ($f) {
-            $this->fatura->iptalEt($id);
-            $this->setFlash('success', "Fatura #{$f['fatura_no']} iptal edildi.");
+            try {
+                $this->fatura->iptalEt($id);
+                $this->setFlash('success', "Fatura #{$f['fatura_no']} iptal edildi.");
+            } catch (Throwable $e) {
+                $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Fatura iptal edilemedi.'));
+            }
         } else {
             $this->setFlash('error', 'Fatura bulunamadı.');
         }
@@ -720,8 +724,12 @@ final class SatisController extends Controller
         }
         $f = $this->fatura->getir($id);
         if ($f) {
-            $this->fatura->sil($id);
-            $this->setFlash('success', "Fatura #{$f['fatura_no']} silindi.");
+            try {
+                $this->fatura->sil($id);
+                $this->setFlash('success', "Fatura #{$f['fatura_no']} silindi.");
+            } catch (Throwable $e) {
+                $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Fatura silinemedi.'));
+            }
         } else {
             $this->setFlash('error', 'Fatura bulunamadı.');
         }

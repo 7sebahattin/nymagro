@@ -22,8 +22,12 @@ final class AuthGuard
 
     public static function bootstrap(): void
     {
-        self::ensureUsersTable();
-        self::ensureUserProfileColumns();
+        // Şema imzası güncelse (bkz. Schema::guncelMi) tablo/kolon kontrolleri
+        // atlanır; AuthGuard.php değişince imza değişir ve bir kez yeniden çalışır.
+        if (!class_exists('Schema') || !Schema::guncelMi()) {
+            self::ensureUsersTable();
+            self::ensureUserProfileColumns();
+        }
         self::ensureDefaultAdmin();
     }
 
@@ -61,7 +65,7 @@ final class AuthGuard
             return;
         }
         $row = Database::getInstance()->selectOne(
-            "SELECT status, role, full_name, avatar_path FROM users WHERE id = :id",
+            "SELECT status, role, full_name, avatar_path, must_change_password FROM users WHERE id = :id",
             [':id' => self::userId()]
         );
         if (!$row || $row['status'] !== 'active') {
@@ -73,6 +77,22 @@ final class AuthGuard
         $_SESSION['user_role']        = $row['role'];
         $_SESSION['user_full_name']   = $row['full_name'];
         $_SESSION['user_avatar_path'] = $row['avatar_path'] ?? '';
+
+        // Rastgele ilk şifreyle açılan hesap: şifre değiştirilene kadar panel kapalı.
+        // İzinli: şifre değiştirme sayfası + POST'u (yönlendirme döngüsü olmasın).
+        // /cikis ve statik dosyalar requireLogin'de zaten erken döndüğü için buraya gelmez.
+        if ((int)($row['must_change_password'] ?? 0) === 1 && !self::sifreDegistirmeIstegiMi()) {
+            header('Location: ' . BASE_URL . '/profil/sifre-degistir');
+            exit;
+        }
+    }
+
+    /** Geçerli istek /profil/sifre-degistir veya /profil/sifre-guncelle mi? */
+    private static function sifreDegistirmeIstegiMi(): bool
+    {
+        $path = strtolower(strtok(self::currentRelativePath(), '?') ?: '');
+        $path = trim($path, '/');
+        return $path === 'profil/sifre-degistir' || $path === 'profil/sifre-guncelle';
     }
 
     private static function currentRelativePath(): string
@@ -269,12 +289,14 @@ final class AuthGuard
     /**
      * İlk kurulumda hiç kullanıcı yoksa bir Süper Yönetici seed eder.
      *
-     * GÜVENLİK: `production` ortamında ASLA sabit/bilinen bir şifre
-     * (ör. eski "admin123") kullanılmaz — kriptografik olarak güçlü,
-     * rastgele bir şifre üretilir ve YALNIZCA bir kez error_log()'a
-     * yazılır (ekrana/response'a asla basılmaz). Development/test'te
-     * (APP_ENV production değilse) eski kolay şifre korunur — yerel
-     * geliştirme kolaylığı için, spec'in izin verdiği şekilde.
+     * GÜVENLİK: Hiçbir ortamda sabit/bilinen bir şifre (eski varsayılan şifre)
+     * kullanılmaz. İlk şifre şöyle belirlenir:
+     *   1) NYM_ADMIN_INITIAL_PASSWORD ortam değişkeni doluysa ve en az 8
+     *      karakterse o kullanılır (zorunlu şifre değişimi GEREKMEZ);
+     *   2) aksi halde kriptografik olarak güçlü rastgele bir şifre üretilir,
+     *      YALNIZCA bir kez error_log()'a yazılır (ekrana/response'a asla
+     *      basılmaz) ve ilk girişte şifre değişimi zorunlu kılınır
+     *      (users.must_change_password = 1).
      *
      * Zaten bir kullanıcı (ör. mevcut canlı Süper Admin) varsa bu metot
      * HİÇBİR ŞEYE dokunmaz — mevcut hesap/şifre asla değiştirilmez.
@@ -287,26 +309,28 @@ final class AuthGuard
             return;
         }
 
-        $isProduction = defined('APP_ENV') && APP_ENV === 'production';
-        $password = $isProduction ? self::generateStrongPassword() : 'admin123';
+        $envPassword = getenv('NYM_ADMIN_INITIAL_PASSWORD');
+        $envKullan   = is_string($envPassword) && $envPassword !== '' && mb_strlen($envPassword) >= 8;
+        $password    = $envKullan ? $envPassword : self::generateStrongPassword();
 
         $db->insert('users', [
-            'username'      => 'admin',
-            'email'         => 'admin@nymagro.com',
-            'password_hash' => password_hash($password, PASSWORD_DEFAULT),
-            'full_name'     => 'Sistem Yöneticisi',
-            'role'          => 'super_admin',
-            'status'        => 'active',
+            'username'             => 'admin',
+            'email'                => 'admin@nymagro.com',
+            'password_hash'        => password_hash($password, PASSWORD_DEFAULT),
+            'full_name'            => 'Sistem Yöneticisi',
+            'role'                 => 'super_admin',
+            'status'               => 'active',
+            'must_change_password' => $envKullan ? 0 : 1,
         ]);
 
-        if ($isProduction) {
+        if (!$envKullan) {
             error_log(
                 "[NYMAGRO KURULUM] İlk Süper Yönetici hesabı oluşturuldu.\n" .
                 "  Kullanıcı adı : admin\n" .
                 "  Geçici şifre  : {$password}\n" .
-                "  Bu şifre başka HİÇBİR yerde (ekranda, veritabanında düz metin olarak, " .
-                "başka bir logda) görüntülenmez. Şimdi giriş yapıp Profil > Şifre Değiştir " .
-                "üzerinden değiştirin. Bu log satırını okuduktan sonra sunucu log dosyanızdan silin."
+                "  İlk girişte şifreyi değiştirmeniz istenecek. Bu şifre başka HİÇBİR yerde " .
+                "(ekranda, veritabanında düz metin olarak) görüntülenmez. " .
+                "Bu log satırını okuduktan sonra sunucu log dosyanızdan silin."
             );
         }
     }
@@ -331,6 +355,7 @@ final class AuthGuard
             'phone'       => "ALTER TABLE users ADD COLUMN phone VARCHAR(50) NULL AFTER email",
             'title'       => "ALTER TABLE users ADD COLUMN title VARCHAR(120) NULL AFTER full_name",
             'bio'         => "ALTER TABLE users ADD COLUMN bio TEXT NULL AFTER title",
+            'must_change_password' => "ALTER TABLE users ADD COLUMN must_change_password TINYINT(1) NOT NULL DEFAULT 0",
         ];
 
         foreach ($columns as $column => $sql) {

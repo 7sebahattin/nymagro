@@ -173,7 +173,7 @@ final class AlisController extends Controller
                     'giris_tipi'    => $kalemGirisTipi[$i] ?? 'adet',
                 ], $koliMap, $kur);
             } catch (InvalidArgumentException $e) {
-                $hatalar['kalemler'] = $e->getMessage();
+                $hatalar['kalemler'] = $this->kullaniciHataMesaji($e);
                 break;
             }
         }
@@ -233,7 +233,7 @@ final class AlisController extends Controller
         try {
             $this->fatura->ekle($faturaVeri, $kalemler, $depoId);
         } catch (\Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
             $this->redirect('alis/ekle');
         }
 
@@ -328,7 +328,7 @@ final class AlisController extends Controller
                     'giris_tipi'    => $kalemGirisTipi[$i] ?? 'adet',
                 ], $koliMap, $kur);
             } catch (InvalidArgumentException $e) {
-                $hatalar['kalemler'] = $e->getMessage();
+                $hatalar['kalemler'] = $this->kullaniciHataMesaji($e);
                 break;
             }
         }
@@ -394,7 +394,7 @@ final class AlisController extends Controller
             $this->fatura->guncelle($id, $faturaVeri, $kalemler, $depoId);
             $this->setFlash('success', "Alış faturası #{$faturaNo} güncellendi.");
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $this->redirect('alis/detay/' . $id);
     }
@@ -422,8 +422,12 @@ final class AlisController extends Controller
         }
         $f = $this->fatura->getir($id);
         if ($f) {
-            $this->fatura->iptalEt($id);
-            $this->setFlash('success', "Fatura #{$f['fatura_no']} iptal edildi.");
+            try {
+                $this->fatura->iptalEt($id);
+                $this->setFlash('success', "Fatura #{$f['fatura_no']} iptal edildi.");
+            } catch (Throwable $e) {
+                $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Fatura iptal edilemedi.'));
+            }
         } else {
             $this->setFlash('error', 'Fatura bulunamadı.');
         }
@@ -437,8 +441,12 @@ final class AlisController extends Controller
         }
         $f = $this->fatura->getir($id);
         if ($f) {
-            $this->fatura->sil($id);
-            $this->setFlash('success', "Fatura #{$f['fatura_no']} silindi.");
+            try {
+                $this->fatura->sil($id);
+                $this->setFlash('success', "Fatura #{$f['fatura_no']} silindi.");
+            } catch (Throwable $e) {
+                $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Fatura silinemedi.'));
+            }
         } else {
             $this->setFlash('error', 'Fatura bulunamadı.');
         }

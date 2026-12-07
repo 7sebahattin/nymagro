@@ -48,11 +48,30 @@ class GelenEFatura
     public function __construct()
     {
         $this->db = Database::getInstance();
-        $this->ensureTables();
+        // Şema kurulumu/geri-doldurma her istekte değil, bu dosyanın sürümü başına
+        // BİR kez çalışır (Y3). Bayrak anahtarı bu dosyanın özetini taşır: dosya
+        // değişince (yeni kolon/tablo) kontroller yeniden bir kez çalışır.
+        // Schema::bootstrap() çalışmamışsa (CLI/test) bayrak güncel sayılmaz.
+        if (!class_exists('Schema') || !Schema::bayrakGuncelMi($this->semaBayrakAnahtari())) {
+            $this->ensureTables();
+        }
+    }
+
+    /** Şema bayrağı anahtarı: bu model dosyasının içerik özetine bağlı. */
+    private function semaBayrakAnahtari(): string
+    {
+        return 'gelen_efatura_' . substr((string)md5_file(__FILE__), 0, 10);
     }
 
     public function ensureTables(): void
     {
+        // DDL açık transaction'ı örtük commit eder (kısmi yazma riski) → açık
+        // işlem varken hiçbir şey çalıştırma; bayrak da işaretlenmez, bir sonraki
+        // işlem dışı örneklemede kurulum yapılır.
+        if ($this->db->inTransaction()) {
+            return;
+        }
+
         $this->db->query("CREATE TABLE IF NOT EXISTS gelen_efatura_import_batches (
             id INT UNSIGNED NOT NULL AUTO_INCREMENT,
             dosya_adi VARCHAR(255) NOT NULL,
@@ -176,6 +195,11 @@ class GelenEFatura
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci");
 
         $this->ensureTenantColumns();
+        $this->kiraciGeriDoldur();
+
+        if (class_exists('Schema')) {
+            Schema::bayrakIsaretle($this->semaBayrakAnahtari());
+        }
     }
 
     public function listele(array $filters = [], int $limit = 50, int $offset = 0): array
@@ -702,31 +726,114 @@ class GelenEFatura
                 $this->db->query("ALTER TABLE `{$table}` ADD COLUMN period_id INT UNSIGNED NULL AFTER company_id");
             }
         }
+    }
 
-        $companyId = TenantContext::activeCompanyId();
-        $periodId = TenantContext::activePeriodId();
-        $this->db->query("UPDATE gelen_efaturalar SET company_id = :cid WHERE company_id IS NULL", [':cid' => $companyId]);
-        $this->db->query("UPDATE gelen_efaturalar SET period_id = :pid WHERE period_id IS NULL", [':pid' => $periodId]);
-        $this->db->query("UPDATE gelen_efatura_import_batches SET company_id = :cid WHERE company_id IS NULL", [':cid' => $companyId]);
-        $this->db->query("UPDATE gelen_efatura_import_batches SET period_id = :pid WHERE period_id IS NULL", [':pid' => $periodId]);
+    /**
+     * company_id / period_id boş kalmış eski satırları, kayıttan çıkarılabildiği
+     * kadarıyla doldurur. Aktif şirkete/döneme KÖRLEMESİNE atama YAPILMAZ (şirketler
+     * arası veri karışması): sırasıyla
+     *   fatura:  import batch'in şirketi -> kaydı oluşturan kullanıcının tek şirketi
+     *            -> kurulumdaki tek (silinmemiş) şirket;
+     *   dönem:   şirketin, kaydın tarihini (düzenleme tarihi, yoksa oluşturulma)
+     *            kapsayan dönemi.
+     * Çıkarılamayanlar NULL kalır ve sayısı error_log'a yazılır. Yalnızca
+     * ensureTables() içinden (bayrak kapısıyla) bir kez çalışır.
+     */
+    private function kiraciGeriDoldur(): void
+    {
+        $sirketVar = $this->tableExists('companies');
+        $kullaniciSirketVar = $this->tableExists('user_companies');
+        $donemVar = $this->tableExists('accounting_periods');
+
+        // 1) import batch'ler: oluşturan kullanıcının tek şirketi
+        if ($kullaniciSirketVar) {
+            $this->db->query(
+                "UPDATE gelen_efatura_import_batches b
+                 JOIN (SELECT user_id, MIN(company_id) AS cid FROM user_companies
+                       GROUP BY user_id HAVING COUNT(*) = 1) uc ON uc.user_id = b.yukleyen_kullanici
+                 SET b.company_id = uc.cid
+                 WHERE b.company_id IS NULL"
+            );
+        }
+        // 2) faturalar: batch -> kullanıcının tek şirketi
+        $this->db->query(
+            "UPDATE gelen_efaturalar ge
+             JOIN gelen_efatura_import_batches b ON b.id = ge.import_batch_id
+             SET ge.company_id = b.company_id
+             WHERE ge.company_id IS NULL AND b.company_id IS NOT NULL"
+        );
+        if ($kullaniciSirketVar) {
+            $this->db->query(
+                "UPDATE gelen_efaturalar ge
+                 JOIN (SELECT user_id, MIN(company_id) AS cid FROM user_companies
+                       GROUP BY user_id HAVING COUNT(*) = 1) uc ON uc.user_id = ge.created_by
+                 SET ge.company_id = uc.cid
+                 WHERE ge.company_id IS NULL"
+            );
+        }
+        // 3) tek şirketli kurulum: belirsiz tüm kayıtlar o şirkete ait olmak zorundadır
+        if ($sirketVar) {
+            $sirketler = $this->db->select("SELECT id FROM companies WHERE deleted_at IS NULL");
+            if (count($sirketler) === 1) {
+                $tek = (int)$sirketler[0]['id'];
+                foreach (['gelen_efatura_import_batches', 'gelen_efaturalar'] as $tablo) {
+                    $this->db->query("UPDATE `{$tablo}` SET company_id = :cid WHERE company_id IS NULL", [':cid' => $tek]);
+                }
+            }
+        }
+
+        // 4) dönem: şirketin kaydın tarihini kapsayan dönemi
+        if ($donemVar) {
+            $this->db->query(
+                "UPDATE gelen_efaturalar ge
+                 SET ge.period_id = (
+                     SELECT ap.id FROM accounting_periods ap
+                     WHERE ap.company_id = ge.company_id
+                       AND COALESCE(ge.duzenleme_tarihi, DATE(ge.created_at)) BETWEEN ap.start_date AND ap.end_date
+                     ORDER BY ap.fiscal_year DESC LIMIT 1)
+                 WHERE ge.period_id IS NULL AND ge.company_id IS NOT NULL"
+            );
+            $this->db->query(
+                "UPDATE gelen_efatura_import_batches b
+                 SET b.period_id = (
+                     SELECT ap.id FROM accounting_periods ap
+                     WHERE ap.company_id = b.company_id
+                       AND DATE(b.import_tarihi) BETWEEN ap.start_date AND ap.end_date
+                     ORDER BY ap.fiscal_year DESC LIMIT 1)
+                 WHERE b.period_id IS NULL AND b.company_id IS NOT NULL"
+            );
+        }
+
+        // 5) alt tablolar bağlı oldukları faturadan miras alır (üst kayıt NULL ise dokunma)
         $this->db->query(
             "UPDATE gelen_efatura_kalemleri k
              JOIN gelen_efaturalar ge ON ge.id = k.gelen_efatura_id
              SET k.company_id = ge.company_id
-             WHERE k.company_id IS NULL"
+             WHERE k.company_id IS NULL AND ge.company_id IS NOT NULL"
         );
-        $this->db->query(
-            "UPDATE gelen_efatura_odemeleri o
-             JOIN gelen_efaturalar ge ON ge.id = o.gelen_efatura_id
-             SET o.company_id = ge.company_id, o.period_id = ge.period_id
-             WHERE o.company_id IS NULL OR o.period_id IS NULL"
-        );
-        $this->db->query(
-            "UPDATE gelen_efatura_notlari n
-             JOIN gelen_efaturalar ge ON ge.id = n.gelen_efatura_id
-             SET n.company_id = ge.company_id, n.period_id = ge.period_id
-             WHERE n.company_id IS NULL OR n.period_id IS NULL"
-        );
+        foreach (['gelen_efatura_odemeleri' => 'o', 'gelen_efatura_notlari' => 'n'] as $tablo => $a) {
+            $this->db->query(
+                "UPDATE `{$tablo}` {$a}
+                 JOIN gelen_efaturalar ge ON ge.id = {$a}.gelen_efatura_id
+                 SET {$a}.company_id = COALESCE({$a}.company_id, ge.company_id),
+                     {$a}.period_id = COALESCE({$a}.period_id, ge.period_id)
+                 WHERE {$a}.company_id IS NULL OR {$a}.period_id IS NULL"
+            );
+        }
+
+        // Atanamayanları raporla (NULL kalanlar hiçbir şirketin listesinde görünmez).
+        foreach (['gelen_efaturalar', 'gelen_efatura_import_batches'] as $tablo) {
+            $r = $this->db->selectOne(
+                "SELECT COALESCE(SUM(company_id IS NULL), 0) AS sirketsiz,
+                        COALESCE(SUM(company_id IS NOT NULL AND period_id IS NULL), 0) AS donemsiz
+                 FROM `{$tablo}`"
+            );
+            $sirketsiz = (int)($r['sirketsiz'] ?? 0);
+            $donemsiz = (int)($r['donemsiz'] ?? 0);
+            if ($sirketsiz > 0 || $donemsiz > 0) {
+                error_log("GelenEFatura geri-doldurma: {$tablo} tablosunda {$sirketsiz} kayıt şirkete, {$donemsiz} kayıt döneme atanamadı (NULL bırakıldı; elle atanmalı).");
+            }
+        }
     }
 
     private function readSharedStrings(ZipArchive $zip): array

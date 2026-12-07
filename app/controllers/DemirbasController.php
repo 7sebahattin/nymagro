@@ -31,7 +31,7 @@ class DemirbasController extends Controller
             $this->model->demirbasEkle($_POST);
             $this->setFlash('success', 'Demirbaş kaydedildi.');
         } catch (Throwable $e) {
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e));
         }
         $this->redirect('demirbas');
     }

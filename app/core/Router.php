@@ -77,10 +77,20 @@ final class Router
             exit;
         }
 
-        // 1) Auth ve tenant şemasını ayağa kaldır
+        // 1) Şema + auth + tenant bootstrap.
+        //    Schema ÖNCE çalışır: çekirdek tabloları (cariler, faturalar, …) kurar;
+        //    TenantContext bu tablolara company_id/period_id indeks/anahtarları ekler.
+        //    Şema imzası güncelse (tek sorgu) AuthGuard/Rbac/TenantContext ağır
+        //    INFORMATION_SCHEMA/DDL kontrollerini atlar (bkz. Schema::guncelMi()).
+        $semaGuncel = Schema::bootstrap();
         AuthGuard::bootstrap();
         Rbac::bootstrap();
         TenantContext::bootstrap();
+        if (!$semaGuncel) {
+            // Yalnızca tüm bootstrap'ler hatasız bittiyse imzayı yaz; bir hata
+            // olursa sonraki istek kontrolleri yeniden dener.
+            Schema::isaretle();
+        }
 
         // 2) Özel SEO dosyaları
         if (!empty($url[0])) {

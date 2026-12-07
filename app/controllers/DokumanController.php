@@ -1,5 +1,6 @@
 <?php
 
+require_once CORE_PATH . '/OzelDosya.php';
 require_once MODELS_PATH . '/CariDokuman.php';
 
 final class DokumanController extends Controller
@@ -76,26 +77,23 @@ final class DokumanController extends Controller
             $this->redirectToCari($tip, $cariId);
         }
 
+        // Dosya web kökü DIŞINDAKİ özel depoya yazılır (storage/private); rastgele ad.
         $companyId = TenantContext::activeCompanyId();
-        $uploadDir = ROOT_PATH . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads'
-            . DIRECTORY_SEPARATOR . 'cari-dokumanlar' . DIRECTORY_SEPARATOR . $companyId . DIRECTORY_SEPARATOR . $cariId;
-
-        if (!is_dir($uploadDir) && !mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
-            $this->setFlash('error', 'Yükleme klasörü oluşturulamadı.');
+        try {
+            $relativePath = OzelDosya::kaydet(
+                (string)$file['tmp_name'],
+                OzelDosya::TUR_CARI,
+                [$companyId, $cariId],
+                $ext
+            );
+        } catch (Throwable $e) {
+            $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Dosya yüklenemedi.'));
             $this->redirectToCari($tip, $cariId);
         }
-
-        $storedName = 'dokuman_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-        $targetPath = $uploadDir . DIRECTORY_SEPARATOR . $storedName;
-
-        if (!move_uploaded_file((string)$file['tmp_name'], $targetPath)) {
-            $this->setFlash('error', 'Dosya yüklenemedi.');
-            $this->redirectToCari($tip, $cariId);
-        }
-
-        $relativePath = 'uploads/cari-dokumanlar/' . $companyId . '/' . $cariId . '/' . $storedName;
+        $storedName = basename($relativePath);
+        $targetPath = (string)OzelDosya::coz($relativePath, OzelDosya::TUR_CARI, false);
         $mimeType = '';
-        if (function_exists('finfo_open')) {
+        if (function_exists('finfo_open') && $targetPath !== '') {
             $finfo = finfo_open(FILEINFO_MIME_TYPE);
             if ($finfo) {
                 $mimeType = (string)finfo_file($finfo, $targetPath);
@@ -103,7 +101,8 @@ final class DokumanController extends Controller
             }
         }
 
-        $this->dokumanModel->ekle([
+        try {
+            $this->dokumanModel->ekle([
             'cari_id' => $cariId,
             'baslik' => trim($_POST['baslik'] ?? ''),
             'aciklama' => trim($_POST['aciklama'] ?? ''),
@@ -112,37 +111,45 @@ final class DokumanController extends Controller
             'dosya_yolu' => $relativePath,
             'mime_type' => $mimeType,
             'boyut' => (int)$file['size'],
-        ]);
+            ]);
+        } catch (Throwable $e) {
+            OzelDosya::sil($relativePath);
+            $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Döküman kaydedilemedi.'));
+            $this->redirectToCari($tip, $cariId);
+        }
 
         $this->setFlash('success', 'Döküman yüklendi.');
         $this->redirectToCari($tip, $cariId);
     }
 
+    /**
+     * Güvenli indirme: oturum + RBAC (DOKUMAN_VIEW, Router) + aktif şirket eşleşmesi
+     * (CariDokuman::getir company_id süzer) + ilgili cari modülü (MUSTERI/TEDARIKCI) görme izni.
+     * Dosya özel depodan (yoksa eski konumlardan) sunulur; yol DB'den gelir, kullanıcıdan değil.
+     */
     public function indir($id = 0): void
     {
         $doc = $this->dokumanModel->getir((int)$id);
         if (!$doc) {
-            http_response_code(404);
-            exit('Dosya bulunamadı.');
+            OzelDosya::bulunamadi();
         }
 
-        $publicRoot = realpath(ROOT_PATH . DIRECTORY_SEPARATOR . 'public');
-        $filePath = realpath(ROOT_PATH . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . ltrim((string)$doc['dosya_yolu'], '/\\'));
-        if (!$publicRoot || !$filePath || !$this->isInsidePath($filePath, $publicRoot) || !is_file($filePath)) {
-            http_response_code(404);
-            exit('Dosya bulunamadı.');
+        $uid = (int)AuthGuard::userId();
+        $tip = (string)($doc['cari_tip'] ?? '');
+        $izinli = match ($tip) {
+            'musteri'    => Rbac::can($uid, 'MUSTERI_VIEW'),
+            'tedarikci'  => Rbac::can($uid, 'TEDARIKCI_VIEW'),
+            default      => Rbac::can($uid, 'MUSTERI_VIEW') || Rbac::can($uid, 'TEDARIKCI_VIEW'),
+        };
+        if (!$izinli) {
+            OzelDosya::bulunamadi();
         }
 
-        while (ob_get_level() > 0) {
-            ob_end_clean();
+        $filePath = OzelDosya::coz((string)$doc['dosya_yolu'], OzelDosya::TUR_CARI);
+        if ($filePath === null) {
+            OzelDosya::bulunamadi();
         }
-
-        $downloadName = basename((string)$doc['orijinal_ad']);
-        header('Content-Type: ' . ((string)($doc['mime_type'] ?? '') ?: 'application/octet-stream'));
-        header('Content-Disposition: attachment; filename="' . addslashes($downloadName) . '"');
-        header('Content-Length: ' . filesize($filePath));
-        readfile($filePath);
-        exit;
+        OzelDosya::sun($filePath, (string)$doc['orijinal_ad']);
     }
 
     public function sil($id = 0): void
@@ -172,12 +179,5 @@ final class DokumanController extends Controller
     {
         $tip = $this->normalizeTip($tip) ?? 'musteri';
         $this->redirect('dokuman/cari/' . $tip . '/' . $cariId);
-    }
-
-    private function isInsidePath(string $path, string $root): bool
-    {
-        $path = str_replace('\\', '/', $path);
-        $root = rtrim(str_replace('\\', '/', $root), '/');
-        return $path === $root || str_starts_with($path, $root . '/');
     }
 }

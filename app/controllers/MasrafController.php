@@ -5,6 +5,7 @@
  * Nakit Yönetimi → Masraflar modülü.
  * URL: /masraf/...
  */
+require_once CORE_PATH . '/OzelDosya.php';
 require_once MODELS_PATH . '/Masraf.php';
 require_once MODELS_PATH . '/KasaHesap.php';
 require_once MODELS_PATH . '/Personel.php';
@@ -281,30 +282,37 @@ class MasrafController extends Controller
                 throw new Exception('İzin verilmeyen dosya türü: ' . $uzanti);
             }
 
-            $hedefKlasor = ROOT_PATH . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'masraflar' . DIRECTORY_SEPARATOR . $masrafId . DIRECTORY_SEPARATOR;
-            if (!is_dir($hedefKlasor)) {
-                mkdir($hedefKlasor, 0755, true);
+            // Masraf aktif şirkete ait mi? (dosya yazılmadan ÖNCE doğrula)
+            if (!$this->model->getir($masrafId)) {
+                throw new Exception('Masraf bulunamadı veya bu şirkete ait değil.');
             }
 
-            $yeniAd  = uniqid('belge_') . '.' . $uzanti;
-            $hedefYol = $hedefKlasor . $yeniAd;
-
-            if (!move_uploaded_file($geciciYol, $hedefYol)) {
-                throw new Exception('Dosya kaydedilemedi.');
-            }
+            // Web kökü dışındaki özel depoya, rastgele adla yaz (storage/private).
+            $goreli = OzelDosya::kaydet(
+                $geciciYol,
+                OzelDosya::TUR_MASRAF,
+                [TenantContext::activeCompanyId(), $masrafId],
+                $uzanti
+            );
+            $yeniAd = basename($goreli);
 
             // DB'ye kaydet
-            $this->model->belgeEkle([
-                'masraf_id'    => $masrafId,
-                'dosya_adi'    => $yeniAd,
-                'orijinal_adi' => $dosyaAdi,
-                'boyut'        => $boyut,
-                'uzanti'       => $uzanti,
-            ]);
+            try {
+                $this->model->belgeEkle([
+                    'masraf_id'    => $masrafId,
+                    'dosya_adi'    => $yeniAd,
+                    'orijinal_adi' => $dosyaAdi,
+                    'boyut'        => $boyut,
+                    'uzanti'       => $uzanti,
+                ]);
+            } catch (Throwable $e) {
+                OzelDosya::sil($goreli);
+                throw $e;
+            }
 
             echo json_encode(['success' => true, 'message' => 'Belge yüklendi: ' . htmlspecialchars($dosyaAdi)]);
-        } catch (Exception $e) {
-            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e, 'Belge yüklenemedi.')]);
         }
     }
 
@@ -327,32 +335,25 @@ class MasrafController extends Controller
                 die('Belge bulunamadı veya erişim izniniz yok.');
             }
 
-            $yol = ROOT_PATH . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads'
-                 . DIRECTORY_SEPARATOR . 'masraflar' . DIRECTORY_SEPARATOR . (int)$belge['masraf_id']
-                 . DIRECTORY_SEPARATOR . $belge['dosya_adi'];
-
-            // Path traversal koruması
-            $real = realpath($yol);
-            $base = realpath(ROOT_PATH . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'masraflar');
-            if ($real === false || $base === false || !str_starts_with($real, $base)) {
-                http_response_code(404);
-                die('Geçersiz dosya yolu.');
-            }
-            if (!is_file($real)) {
+            // Özel depo: masraflar/{şirket}/{masraf}/{dosya}. Eski kayıtlar için
+            // public/uploads/masraflar/{masraf}/{dosya} (geriye uyum).
+            $dosya = basename((string)$belge['dosya_adi']);
+            $yol = OzelDosya::coz(
+                OzelDosya::TUR_MASRAF . '/' . (int)$belge['company_id'] . '/' . (int)$belge['masraf_id'] . '/' . $dosya,
+                OzelDosya::TUR_MASRAF,
+                false
+            ) ?? OzelDosya::coz(
+                OzelDosya::TUR_MASRAF . '/' . (int)$belge['masraf_id'] . '/' . $dosya,
+                OzelDosya::TUR_MASRAF
+            );
+            if ($yol === null) {
                 http_response_code(404);
                 die('Dosya bulunamadı.');
             }
-
-            $mime = function_exists('mime_content_type') ? mime_content_type($real) : 'application/octet-stream';
-            header('Content-Type: ' . $mime);
-            header('Content-Length: ' . filesize($real));
-            header('Content-Disposition: inline; filename="' . rawurlencode($belge['orijinal_adi']) . '"');
-            header('X-Content-Type-Options: nosniff');
-            readfile($real);
-            exit;
-        } catch (Exception $e) {
+            OzelDosya::sun($yol, (string)$belge['orijinal_adi']);
+        } catch (Throwable $e) {
             http_response_code(500);
-            die('Hata: ' . htmlspecialchars($e->getMessage()));
+            die(htmlspecialchars($this->kullaniciHataMesaji($e, 'Belge sunulamadı.')));
         }
     }
 

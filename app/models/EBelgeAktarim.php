@@ -432,12 +432,15 @@ final class EBelgeAktarim
             // ── ÇEKİRDEĞE TEK DOKUNUŞ ────────────────────────────────
             $faturaId = $faturaModel->ekle($faturaVeri, $kalemler, (int)$depo['id']);
 
-            // SAVUNMA: Urun::stokHareketiEkle() bir hata yakaladığında
-            // rollBack() çağırıp SESSİZCE false döner (istisna fırlatmaz) ve
-            // Fatura::ekle() bu dönüşü kontrol etmez. Böyle bir durumda dıştaki
-            // transaction çoktan geri alınmış olur; devam edersek kullanıcıya
-            // "aktarıldı" der ama ortada fatura olmazdı. Derinlik sayacı sıfıra
-            // düştüyse işlem düşmüş demektir — sessiz başarı yerine açık hata.
+            // EK EMNİYET: Eskiden Urun::stokHareketiEkle() hata yakalayınca
+            // rollBack() çağırıp SESSİZCE false dönüyor, iç rollBack() ise
+            // dıştaki transaction'ı da kapatıyordu; devam etseydik kullanıcıya
+            // "aktarıldı" denirdi ama ortada fatura olmazdı. Artık iç rollBack()
+            // yalnızca kendi savepoint'ini geri alır ve stokHareketiEkle()
+            // istisnayı yeniden fırlatır — hata buraya istisna olarak gelir ve
+            // aşağıdaki catch her şeyi geri alır. Bu kontrol yine de zararsız
+            // bir ikinci emniyet olarak kalır: derinlik sayacı sıfıra düştüyse
+            // işlem düşmüş demektir — sessiz başarı yerine açık hata.
             if (!$this->db->inTransaction()) {
                 throw new RuntimeException(
                     'Aktarım sırasında işlem beklenmedik şekilde sonlandı (büyük olasılıkla bir stok '
