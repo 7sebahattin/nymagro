@@ -74,11 +74,11 @@ $menu = [
     ]],
     ['tip' => 'link', 'key' => 'satislar', 'ad' => 'Satışlar', 'ikon' => 'fa-cart-shopping', 'url' => '/satis', 'bnav' => true, 'bnavAd' => 'Satış'],
     ['tip' => 'link', 'key' => 'alislar', 'ad' => 'Alışlar', 'ikon' => 'fa-truck', 'url' => '/alis', 'bnav' => true, 'bnavAd' => 'Alış'],
-    ['tip' => 'link', 'key' => 'teklifler', 'ad' => 'Teklifler', 'ikon' => 'fa-folder-open', 'url' => '/teklif'],
     /* İrsaliyeler ve Numuneler Satışlar'dan bağımsız kendi sayfalarıdır
        (satış belgeleri oldukları için yetkileri SATIS_VIEW'a bağlıdır). */
     ['tip' => 'link', 'key' => 'irsaliyeler', 'ad' => 'İrsaliyeler', 'ikon' => 'fa-truck-ramp-box', 'url' => '/irsaliye'],
     ['tip' => 'link', 'key' => 'numuneler', 'ad' => 'Numuneler', 'ikon' => 'fa-flask', 'url' => '/numune'],
+    ['tip' => 'link', 'key' => 'teklifler', 'ad' => 'Teklifler', 'ikon' => 'fa-folder-open', 'url' => '/teklif'],
     ['tip' => 'divider'],
     ['tip' => 'group', 'key' => 'nakit_grup', 'ad' => 'Nakit Yönetimi', 'ikon' => 'fa-lira-sign', 'id' => 'grpNakit', 'alt' => [
         ['key' => 'hesaplar', 'ad' => 'Hesaplarım', 'url' => '/hesap', 'ikon' => 'fa-wallet'],
