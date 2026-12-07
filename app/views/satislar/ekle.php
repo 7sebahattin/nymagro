@@ -6,7 +6,19 @@
  *   $bugun     string — bugünün tarihi (dd.mm.yyyy)
  *   $hatalar   array
  *   $eski      array
+ *   $belgeTipi string — 'satis' (varsayılan) | 'irsaliye' | 'numune'
+ *                       Her belge tipinin kendi giriş ekranı vardır; bu view
+ *                       tipe göre başlık/butonlar/alanları uyarlar.
  */
+$belgeTipi = in_array($belgeTipi ?? 'satis', ['irsaliye', 'numune'], true) ? $belgeTipi : 'satis';
+$tipMeta = [
+    'satis'    => ['etiket' => 'Yeni Fatura',  'no' => 'Fatura No',   'bos' => 'PERAKENDE', 'liste' => BASE_URL . '/satis'],
+    'irsaliye' => ['etiket' => 'Yeni İrsaliye', 'no' => 'İrsaliye No', 'bos' => 'İRSALİYE',  'liste' => BASE_URL . '/satis?tip=irsaliye'],
+    'numune'   => ['etiket' => 'Yeni Numune Fişi', 'no' => 'Numune No', 'bos' => 'NUMUNE',   'liste' => BASE_URL . '/satis?tip=numune'],
+][$belgeTipi];
+$irsaliyeEkrani = $belgeTipi === 'irsaliye';
+$numuneEkrani   = $belgeTipi === 'numune';
+$faturaEkrani   = $belgeTipi === 'satis';
 $val = fn(string $k, string $def='') => htmlspecialchars($eski[$k] ?? $def, ENT_QUOTES);
 $err = function(string $k) use ($hatalar): string {
     if (empty($hatalar[$k])) return '';
@@ -97,11 +109,11 @@ $err = function(string $k) use ($hatalar): string {
 
 <!-- Breadcrumb -->
 <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px;font-size:12.5px;color:var(--muted);">
-  <a href="<?= BASE_URL ?>/satis" style="color:var(--muted);text-decoration:none;">
+  <a href="<?= $tipMeta['liste'] ?>" style="color:var(--muted);text-decoration:none;">
     <i class="fa-solid fa-shopping-cart"></i> Satışlar
   </a>
   <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
-  <span>Yeni Fatura</span>
+  <span><?= htmlspecialchars($tipMeta['etiket']) ?></span>
 </div>
 
 <?php if (!empty($flash)): ?>
@@ -133,23 +145,30 @@ $err = function(string $k) use ($hatalar): string {
 <?php endif; ?>
 
 <form id="faturaForm" method="POST" action="<?= BASE_URL ?>/satis/kaydet">
+<!-- Hatalı kayıtta kullanıcıyı kendi belge tipinin ekranına döndürmek için (bkz. SatisController::kaydet) -->
+<input type="hidden" name="ekle_tipi" value="<?= $belgeTipi ?>">
 
-
-<!-- Action Buttons -->
+<!-- Action Buttons — her ekranda yalnızca o belge tipine ait kaydet butonu bulunur.
+     (Enter ile gönderimde tarayıcı ilk submit butonunu kullanır; bu yüzden irsaliye/numune
+     ekranlarında yanlışlıkla fatura kaydedilmesi mümkün değildir.) -->
 <div class="top-action-row">
-  <button type="submit" name="belge_tipi" value="proforma" id="btnProforma" class="top-btn" style="background:#5cb85c; color:#fff;">
-    <i class="fa-solid fa-cloud-arrow-up"></i> Proforma Kaydet
-  </button>
+  <?php if ($irsaliyeEkrani): ?>
   <button type="submit" name="belge_tipi" value="irsaliye" id="btnIrsaliye" class="top-btn" style="background:#5bc0de; color:#fff;">
     <i class="fa-solid fa-truck"></i> İrsaliye Kaydet
   </button>
+  <?php elseif ($numuneEkrani): ?>
   <button type="submit" name="belge_tipi" value="numune" id="btnNumune" class="top-btn" style="background:#8e44ad; color:#fff;">
     <i class="fa-solid fa-flask"></i> Numune Kaydet
+  </button>
+  <?php else: ?>
+  <button type="submit" name="belge_tipi" value="proforma" id="btnProforma" class="top-btn" style="background:#5cb85c; color:#fff;">
+    <i class="fa-solid fa-cloud-arrow-up"></i> Proforma Kaydet
   </button>
   <button type="submit" name="belge_tipi" value="satis" id="btnFatura" class="top-btn btn-kaydet">
     <i class="fa-solid fa-bolt"></i> Fatura Kaydet
   </button>
-  <a href="<?= BASE_URL ?>/satis" class="top-btn btn-geridon">
+  <?php endif; ?>
+  <a href="<?= $tipMeta['liste'] ?>" class="top-btn btn-geridon">
     <i class="fa-solid fa-reply"></i> Geri Dön
   </a>
 </div>
@@ -169,7 +188,9 @@ $err = function(string $k) use ($hatalar): string {
   <span style="font-size:11px;color:var(--muted);">seçilince kalemler ve müşteri otomatik dolar; stok tekrar düşürülmez — yalnızca "Fatura Kaydet" ile kullanın</span>
 </div>
 <?php endif; ?>
+<?php if ($faturaEkrani): ?>
 <input type="hidden" name="kaynak_irsaliye_id" id="kaynakIrsaliyeIdHidden" value="<?= (int)($presetKaynakIrsaliyeId ?? 0) ?: '' ?>">
+<?php endif; ?>
 
 <?php if (!empty($acikTeklifler)): ?>
 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(93,191,104,.12); border:1px solid rgba(93,191,104,.3); border-radius:6px; padding:10px 14px; margin-bottom:16px;">
@@ -186,13 +207,15 @@ $err = function(string $k) use ($hatalar): string {
   <span style="font-size:11px;color:var(--muted);">seçilince kalemler ve müşteri otomatik dolar — yalnızca "Fatura Kaydet" ile kullanın</span>
 </div>
 <?php endif; ?>
+<?php if ($faturaEkrani): ?>
 <input type="hidden" name="kaynak_teklif_id" id="kaynakTeklifIdHidden" value="<?= (int)($presetKaynakTeklifId ?? 0) ?: '' ?>">
+<?php endif; ?>
 
 <div class="panels-container">
 
   <!-- ══ Sol Panel: Müşteri & Belge Bilgisi ══ -->
   <div class="panel panel-left">
-    <div class="p-header p-header-blue" id="phMusteri"><?= isset($cari) && $cari ? htmlspecialchars($cari['unvan']) : 'PERAKENDE' ?></div>
+    <div class="p-header p-header-blue" id="phMusteri"><?= isset($cari) && $cari ? htmlspecialchars($cari['unvan']) : $tipMeta['bos'] ?></div>
     <div class="p-body">
 
       <!-- Müşteri Seçimi -->
@@ -201,7 +224,8 @@ $err = function(string $k) use ($hatalar): string {
         <div class="fg-inp-wrap" style="position:relative; flex:1;">
           <div class="musteri-secim-wrap">
             <input type="text" id="musteriAraInput" class="fi musteri-input"
-                   placeholder="müşteri ara..." autocomplete="off" />
+                   placeholder="müşteri ara..." autocomplete="off"
+                   value="<?= isset($cari) && $cari ? htmlspecialchars($cari['unvan'], ENT_QUOTES) : '' ?>" />
             <div class="ms-dropdown" id="msDrop"></div>
           </div>
           <button type="button" class="musteri-ac-btn" onclick="document.getElementById('musteriAraInput').focus()">
@@ -213,7 +237,7 @@ $err = function(string $k) use ($hatalar): string {
 
       <!-- Fatura No -->
       <div class="fg <?= !empty($hatalar['fatura_no']) ? 'is-err' : '' ?>">
-        <label>Fatura No</label>
+        <label><?= htmlspecialchars($tipMeta['no']) ?></label>
         <div class="fg-inp-wrap">
           <input type="text" name="fatura_no" class="fi"
                  value="<?= $val('fatura_no', $faturaNo) ?>" />
@@ -233,6 +257,7 @@ $err = function(string $k) use ($hatalar): string {
         </div>
       </div>
 
+      <?php if ($faturaEkrani): /* vade/ödeme şekli yalnızca fatura için anlamlıdır */ ?>
       <!-- Vade Tarihi -->
       <div class="fg">
         <label>Vadesi</label>
@@ -255,6 +280,7 @@ $err = function(string $k) use ($hatalar): string {
           </select>
         </div>
       </div>
+      <?php endif; ?>
 
       <!-- Depo Seçimi -->
       <div class="fg">
@@ -268,6 +294,7 @@ $err = function(string $k) use ($hatalar): string {
         </div>
       </div>
 
+      <?php if ($irsaliyeEkrani): ?>
       <!-- Sevk Türü (yalnızca İrsaliye Kaydet için geçerlidir) -->
       <div class="fg" id="sevkTuruAlani">
         <label>Sevk Türü</label>
@@ -278,7 +305,6 @@ $err = function(string $k) use ($hatalar): string {
           </select>
         </div>
       </div>
-      <span style="display:block;font-size:11px;color:var(--muted);margin:-6px 0 0 104px;">yalnızca "İrsaliye Kaydet" için geçerlidir</span>
 
       <!-- Hedef Depo (depolar arası sevk seçilince görünür) -->
       <div class="fg <?= !empty($hatalar['hedef_depo_id']) ? 'is-err' : '' ?>" id="hedefDepoAlani" style="display:none;">
@@ -292,6 +318,7 @@ $err = function(string $k) use ($hatalar): string {
         </div>
       </div>
       <?= $err('hedef_depo_id') ?>
+      <?php endif; ?>
 
       <!-- Para Birimi -->
       <div class="fg">
@@ -454,7 +481,11 @@ $err = function(string $k) use ($hatalar): string {
   const depoSel        = document.getElementById('depoSel');
   const hedefDepoSel   = document.getElementById('hedefDepoSel');
 
+  const VARSAYILAN_BASLIK = <?= json_encode($tipMeta['bos'], JSON_UNESCAPED_UNICODE) ?>;
+
+  // Sevk türü alanı yalnızca irsaliye ekranında bulunur.
   window.sevkTuruDegisti = function () {
+    if (!sevkTuruSel) return;
     const depolarArasi = sevkTuruSel.value === 'depolar_arasi';
     hedefDepoAlani.style.display = depolarArasi ? '' : 'none';
     musteriAlani.style.display   = depolarArasi ? 'none' : '';
@@ -468,22 +499,9 @@ $err = function(string $k) use ($hatalar): string {
         }
       }
     } else if (phBaslik.textContent === 'DEPOLAR ARASI SEVK') {
-      phBaslik.textContent = 'PERAKENDE';
+      phBaslik.textContent = VARSAYILAN_BASLIK;
     }
   };
-
-  const btnProforma = document.getElementById('btnProforma');
-  const btnFatura    = document.getElementById('btnFatura');
-  const btnNumune    = document.getElementById('btnNumune');
-  [btnProforma, btnFatura, btnNumune].forEach(btn => {
-    if (!btn) return;
-    btn.addEventListener('click', function (e) {
-      if (sevkTuruSel.value === 'depolar_arasi') {
-        e.preventDefault();
-        alert('"Depolar Arası Sevk" yalnızca "İrsaliye Kaydet" ile kaydedilebilir. Lütfen sevk türünü "Müşteriye Sevk" olarak değiştirin ya da İrsaliye Kaydet\'e tıklayın.');
-      }
-    });
-  });
 
   msInput.addEventListener('input', function () {
     clearTimeout(msTimer);
@@ -724,7 +742,7 @@ $err = function(string $k) use ($hatalar): string {
         if (data.cari_id) {
           cariHid.value = data.cari_id;
           msInput.value = data.cari_unvan || '';
-          phBaslik.textContent = (data.cari_unvan || 'PERAKENDE').toUpperCase();
+          phBaslik.textContent = (data.cari_unvan || VARSAYILAN_BASLIK).toUpperCase();
         }
         (data.kalemler || []).forEach(k => {
           kalemEkle(k);
@@ -769,7 +787,7 @@ $err = function(string $k) use ($hatalar): string {
         if (data.cari_id) {
           cariHid.value = data.cari_id;
           msInput.value = data.cari_unvan || '';
-          phBaslik.textContent = (data.cari_unvan || 'PERAKENDE').toUpperCase();
+          phBaslik.textContent = (data.cari_unvan || VARSAYILAN_BASLIK).toUpperCase();
         }
         (data.kalemler || []).forEach(k => {
           kalemEkle(k);

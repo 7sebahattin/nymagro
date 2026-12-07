@@ -90,7 +90,11 @@ final class SatisController extends Controller
 
     public function ekle(): void
     {
-        $faturaNo = $this->fatura->faturaNoUret('satis');
+        // Her belge tipinin kendi giriş ekranı vardır: /satis/ekle (fatura),
+        // /satis/ekle?tip=irsaliye, /satis/ekle?tip=numune. (Teklif/proforma için
+        // ayrı bir ekran bilinçli olarak yoktur — Teklifler modülünde yönetilir.)
+        $belgeTipi = $this->ekleBelgeTipi($_GET['tip'] ?? '');
+        $faturaNo = $this->fatura->faturaNoUret($belgeTipi);
         $cariId = isset($_GET['cari_id']) ? (int)$_GET['cari_id'] : null;
         $cari = null;
         if ($cariId) {
@@ -99,26 +103,45 @@ final class SatisController extends Controller
 
         // İrsaliyeler/Teklifler sekmesindeki "Faturalandır"/"Satışa Dönüştür"
         // bağlantısıyla gelindiyse, o belgeyi sayfa yüklenir yüklenmez form JS'i
-        // otomatik dolduracak.
-        $presetKaynakIrsaliyeId = isset($_GET['kaynak_irsaliye_id']) ? (int)$_GET['kaynak_irsaliye_id'] : null;
-        $presetKaynakTeklifId  = isset($_GET['kaynak_teklif_id']) ? (int)$_GET['kaynak_teklif_id'] : null;
+        // otomatik dolduracak (yalnızca fatura ekranında anlamlıdır).
+        $faturaEkrani = $belgeTipi === 'satis';
+        $presetKaynakIrsaliyeId = $faturaEkrani && isset($_GET['kaynak_irsaliye_id']) ? (int)$_GET['kaynak_irsaliye_id'] : null;
+        $presetKaynakTeklifId  = $faturaEkrani && isset($_GET['kaynak_teklif_id']) ? (int)$_GET['kaynak_teklif_id'] : null;
 
         $this->view('satislar/ekle', [
+            'belgeTipi'   => $belgeTipi,
             'faturaNo'    => $faturaNo,
             'bugun'       => date('Y-m-d'),
             'hatalar'     => [],
             'eski'        => [],
             'cari'        => $cari,
             'depolar'     => $this->depoModel->listele(),
-            'acikIrsaliyeler' => $this->fatura->faturalandirilmamisIrsaliyeler($cariId),
+            'acikIrsaliyeler' => $faturaEkrani ? $this->fatura->faturalandirilmamisIrsaliyeler($cariId) : [],
             'presetKaynakIrsaliyeId' => $presetKaynakIrsaliyeId,
-            'acikTeklifler' => $this->fatura->faturalandirilmamisTeklifler($cariId),
+            'acikTeklifler' => $faturaEkrani ? $this->fatura->faturalandirilmamisTeklifler($cariId) : [],
             'presetKaynakTeklifId' => $presetKaynakTeklifId,
             'flash'       => $this->getFlash(),
-            'topbarTitle' => 'Yeni Satış Faturası',
-            'topbarIcon'  => 'fa-file-invoice-dollar',
+            'topbarTitle' => self::EKLE_BASLIK[$belgeTipi],
+            'topbarIcon'  => self::EKLE_IKON[$belgeTipi],
         ]);
     }
+
+    /** Ekleme ekranı için geçerli belge tipi: 'irsaliye' | 'numune' | (varsayılan) 'satis'. */
+    private function ekleBelgeTipi($tip): string
+    {
+        return in_array($tip, ['irsaliye', 'numune'], true) ? $tip : 'satis';
+    }
+
+    private const EKLE_BASLIK = [
+        'satis'    => 'Yeni Satış Faturası',
+        'irsaliye' => 'Yeni İrsaliye',
+        'numune'   => 'Yeni Numune Fişi',
+    ];
+    private const EKLE_IKON = [
+        'satis'    => 'fa-file-invoice-dollar',
+        'irsaliye' => 'fa-truck',
+        'numune'   => 'fa-flask',
+    ];
 
     public function duzenle(int $id): void
     {
@@ -335,6 +358,8 @@ final class SatisController extends Controller
 
         $eski    = $_POST;
         $hatalar = [];
+        // Hatalı kayıtta kullanıcı kendi belge tipinin ekranına geri döner (bkz. ekle()).
+        $ekleTipi = $this->ekleBelgeTipi($_POST['ekle_tipi'] ?? '');
 
         // ── Doğrulama ──────────────────────────────────
         $faturaNo    = trim($_POST['fatura_no']    ?? '');
@@ -473,18 +498,22 @@ final class SatisController extends Controller
         }
 
         if (!empty($hatalar)) {
+            $faturaEkrani = $ekleTipi === 'satis';
             $this->view('satislar/ekle', [
-                'faturaNo'    => $faturaNo ?: $this->fatura->faturaNoUret('satis'),
+                'belgeTipi'   => $ekleTipi,
+                'faturaNo'    => $faturaNo ?: $this->fatura->faturaNoUret($ekleTipi),
                 'bugun'       => date('Y-m-d'),
                 'hatalar'     => $hatalar,
                 'eski'        => $eski,
+                // Seçili müşteri hata sonrası da başlıkta/arama kutusunda görünsün.
+                'cari'        => $cariId ? $this->cariModel->getir($cariId) : null,
                 'depolar'     => $this->depoModel->listele(),
-                'acikIrsaliyeler' => $this->fatura->faturalandirilmamisIrsaliyeler($cariId),
+                'acikIrsaliyeler' => $faturaEkrani ? $this->fatura->faturalandirilmamisIrsaliyeler($cariId) : [],
                 'presetKaynakIrsaliyeId' => $kaynakIrsaliyeId,
-                'acikTeklifler' => $this->fatura->faturalandirilmamisTeklifler($cariId),
+                'acikTeklifler' => $faturaEkrani ? $this->fatura->faturalandirilmamisTeklifler($cariId) : [],
                 'presetKaynakTeklifId' => $kaynakTeklifId,
-                'topbarTitle' => 'Yeni Satış Faturası',
-                'topbarIcon'  => 'fa-file-invoice-dollar',
+                'topbarTitle' => self::EKLE_BASLIK[$ekleTipi],
+                'topbarIcon'  => self::EKLE_IKON[$ekleTipi],
             ]);
             return;
         }
@@ -541,7 +570,7 @@ final class SatisController extends Controller
             $this->fatura->ekle($faturaVeri, $kalemler, $depoId);
         } catch (\Throwable $e) {
             $this->setFlash('error', $this->kullaniciHataMesaji($e));
-            $this->redirect('satis/ekle');
+            $this->redirect('satis/ekle' . ($ekleTipi !== 'satis' ? '?tip=' . $ekleTipi : ''));
         }
 
         $belgeEtiketi = ['irsaliye' => 'İrsaliye', 'proforma' => 'Teklif', 'numune' => 'Numune Fişi'][$belgeTipi] ?? 'Fatura';
