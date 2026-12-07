@@ -121,7 +121,7 @@ kontrol('Düzenle breadcrumb irsaliye/numune için kendi listesine gidiyor',
     str_contains($duzenle, "'irsaliye' => ['/irsaliye',") && str_contains($duzenle, "'numune'   => ['/numune',"));
 
 // ─────────────────────────────────────────────────────────────────────────
-// 4) Sidebar: İrsaliyeler ve Numuneler Teklifler'in hemen altında
+// 4) Sidebar: Alışlar → İrsaliyeler → Numuneler → Teklifler
 // ─────────────────────────────────────────────────────────────────────────
 $posAlis   = strpos($layout, "'key' => 'alislar'");
 $posTeklif = strpos($layout, "'key' => 'teklifler'");
@@ -129,9 +129,9 @@ $posIrs    = strpos($layout, "'key' => 'irsaliyeler'");
 $posNum    = strpos($layout, "'key' => 'numuneler'");
 kontrol('Sidebar: İrsaliyeler menüsü /irsaliye', (bool)preg_match("/'key' => 'irsaliyeler', 'ad' => 'İrsaliyeler', 'ikon' => '[^']+', 'url' => '\/irsaliye'/", $layout));
 kontrol('Sidebar: Numuneler menüsü /numune', (bool)preg_match("/'key' => 'numuneler', 'ad' => 'Numuneler', 'ikon' => '[^']+', 'url' => '\/numune'/", $layout));
-kontrol('Sidebar sırası: Alışlar → Teklifler → İrsaliyeler → Numuneler',
+kontrol('Sidebar sırası: Alışlar → İrsaliyeler → Numuneler → Teklifler',
     $posAlis !== false && $posTeklif !== false && $posIrs !== false && $posNum !== false
-        && $posAlis < $posTeklif && $posTeklif < $posIrs && $posIrs < $posNum);
+        && $posAlis < $posIrs && $posIrs < $posNum && $posNum < $posTeklif);
 kontrol('Sidebar: İrsaliyeler/Numuneler SATIS_VIEW yetkisine bağlı',
     str_contains($layout, "'irsaliyeler' => 'SATIS_VIEW', 'numuneler' => 'SATIS_VIEW'"));
 kontrol('Sidebar: /irsaliye ve /numune yolları kendi menü öğesini aktif yapıyor',
