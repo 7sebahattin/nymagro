@@ -766,6 +766,10 @@ class Fatura
                         $this->assertStokYeterli((int)$kalemVeri['urun_id'], $miktar);
                     }
                     $moveDescBase = $this->stokAciklamaEtiketi($fatura['belge_tipi']) . ' #' . $fatura['fatura_no'];
+                    // Stok hareketi yazılamazsa stokHareketiEkle() kendi iç
+                    // seviyesini geri alıp İSTİSNA fırlatır (eskiden sessiz false
+                    // dönüp tüm işlemi kapatıyordu → fatura kısmi yazılıyordu).
+                    // İstisna aşağıdaki catch'e ulaşır ve faturanın TAMAMI geri alınır.
                     foreach ($stokPlani as $hareket) {
                         $uModel->stokHareketiEkle($kalemVeri['urun_id'], $miktar, $hareket['tip'], $moveDescBase, $hareket['depo_id']);
                     }
@@ -781,7 +785,10 @@ class Fatura
             Audit::log('CREATE', $this->moduleForBelgeTipi($temizFatura), $faturaId, null, $temizFatura, "Fatura oluşturuldu: " . ($temizFatura['fatura_no'] ?? ''));
             return $faturaId;
         } catch (\Throwable $e) {
-            if ($this->db->pdo()->inTransaction()) {
+            // Koşul Database derinlik sayacına bakar (pdo()->inTransaction()'a
+            // değil): sunucu işlemi kendisi bitirmiş olsa bile (deadlock/DDL)
+            // bu seviye kapatılmalı ki sayaç askıda kalmasın.
+            if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
             throw $e;
@@ -881,6 +888,7 @@ class Fatura
                         $this->assertStokYeterli((int)$kalemVeri['urun_id'], $miktar);
                     }
                     $moveDesc = $this->stokAciklamaEtiketi($fatura['belge_tipi']) . ' #' . ($fatura['fatura_no'] ?? $mevcut['fatura_no']) . ' düzenleme';
+                    // Hata → istisna → catch'te tüm düzenleme geri alınır (bkz. ekle()).
                     foreach ($stokPlani as $hareket) {
                         $uModel->stokHareketiEkle($kalemVeri['urun_id'], $miktar, $hareket['tip'], $moveDesc, $hareket['depo_id']);
                     }
@@ -894,7 +902,7 @@ class Fatura
             $this->db->commit();
             return $id;
         } catch (\Throwable $e) {
-            if ($this->db->pdo()->inTransaction()) {
+            if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
             throw $e;
@@ -1115,7 +1123,7 @@ class Fatura
 
             $this->db->commit();
         } catch (\Throwable $e) {
-            if ($this->db->pdo()->inTransaction()) {
+            if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
             throw $e;
@@ -1163,6 +1171,8 @@ class Fatura
                 if (empty($kalem['urun_id'])) {
                     continue;
                 }
+                // Hata → istisna: çağıranın (iptalEt/sil/guncelle) transaction'ı
+                // tamamen geri alınır; yarım stok geri alma kalıcı olmaz.
                 foreach ($stokPlani as $hareket) {
                     $tersTip = $hareket['tip'] === 'giris' ? 'cikis' : 'giris';
                     $uModel->stokHareketiEkle((int)$kalem['urun_id'], (float)$kalem['miktar'], $tersTip, $moveDesc, $hareket['depo_id']);
@@ -1207,7 +1217,7 @@ class Fatura
             $this->db->commit();
             return $sonuc;
         } catch (\Throwable $e) {
-            if ($this->db->pdo()->inTransaction()) {
+            if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
             throw $e;
@@ -1233,7 +1243,7 @@ class Fatura
             $this->db->commit();
             return $sonuc;
         } catch (\Throwable $e) {
-            if ($this->db->pdo()->inTransaction()) {
+            if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
             throw $e;
@@ -1263,7 +1273,7 @@ class Fatura
             $this->db->commit();
             return $sonuc;
         } catch (\Throwable $e) {
-            if ($this->db->pdo()->inTransaction()) {
+            if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
             throw $e;

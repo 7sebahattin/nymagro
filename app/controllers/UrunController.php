@@ -313,9 +313,17 @@ final class UrunController extends Controller
 
         $this->siteVitriniSenkronla($id, $eticaret);
 
-        // Eğer açılış stoğu girilmişse, varsayılan olarak ANA DEPO'ya (ID: 1) giriş yap
+        // Eğer açılış stoğu girilmişse, varsayılan olarak ANA DEPO'ya (ID: 1) giriş yap.
+        // Stok hareketi yazılamazsa istisna gelir (artık sessiz false değil):
+        // ürün kartı açılmıştır ama açılış stoğu YOKTUR — "başarılı" denmez.
+        $stokHatasi = false;
         if ($acilisStogu > 0) {
-            $this->urun->stokHareketiEkle($id, $acilisStogu, 'giris', 'Açılış Stoğu (Sistem Tarafından Atandı)', 1);
+            try {
+                $this->urun->stokHareketiEkle($id, $acilisStogu, 'giris', 'Açılış Stoğu (Sistem Tarafından Atandı)', 1);
+            } catch (Throwable $e) {
+                error_log('[NYMAGRO] Açılış stoğu yazılamadı (ürün #' . $id . '): ' . $e->getMessage());
+                $stokHatasi = true;
+            }
         }
 
         // Varyantları kaydet
@@ -324,6 +332,11 @@ final class UrunController extends Controller
             $vModel->urunVaryantlariniKaydet($id, $_POST['varyant_degerleri']);
         }
 
+        if ($stokHatasi) {
+            $this->setFlash('error', '"' . htmlspecialchars($ad) . '" eklendi ancak açılış stoğu kaydedilemedi. '
+                . 'Stoğu ürün detayındaki "Stok Girişi" ile tekrar girin.');
+            $this->redirect("urun/detay/{$id}");
+        }
         $this->setFlash('success', '"' . htmlspecialchars($ad) . '" başarıyla eklendi.');
         $this->redirect('urun');
     }
@@ -543,16 +556,26 @@ final class UrunController extends Controller
         $mevcutStok = (float)($this->urun->getir($id)['stok_miktari'] ?? 0);
         $yeniStok = (float)($_POST['stok_miktari'] ?? $mevcutStok);
         $fark = $yeniStok - $mevcutStok;
+        $stokHatasi = false;
         if ($fark != 0) {
             $tip = $fark > 0 ? 'giris' : 'cikis';
-            $this->urun->stokHareketiEkle($id, abs($fark), $tip, 'Ürün Düzenleme Farkı', 1);
+            try {
+                $this->urun->stokHareketiEkle($id, abs($fark), $tip, 'Ürün Düzenleme Farkı', 1);
+            } catch (Throwable $e) {
+                error_log('[NYMAGRO] Ürün düzenleme stok farkı yazılamadı (ürün #' . $id . '): ' . $e->getMessage());
+                $stokHatasi = true;
+            }
         }
 
         // Varyantları kaydet
         $vModel = new Varyant();
         $vModel->urunVaryantlariniKaydet($id, $_POST['varyant_degerleri'] ?? []);
 
-        $this->setFlash('success', 'Ürün başarıyla güncellendi.');
+        if ($stokHatasi) {
+            $this->setFlash('error', 'Ürün bilgileri güncellendi ancak stok miktarı değişikliği kaydedilemedi. Lütfen tekrar deneyin.');
+        } else {
+            $this->setFlash('success', 'Ürün başarıyla güncellendi.');
+        }
         $this->redirect("urun/detay/{$id}");
     }
 
@@ -579,8 +602,13 @@ final class UrunController extends Controller
             }
 
             if ($miktarAdet > 0 && $depoId > 0) {
-                $this->urun->stokHareketiEkle($id, $miktarAdet, 'giris', $aciklama, $depoId);
-                $this->setFlash('success', 'Stok girişi başarıyla yapıldı.');
+                try {
+                    $this->urun->stokHareketiEkle($id, $miktarAdet, 'giris', $aciklama, $depoId);
+                    $this->setFlash('success', 'Stok girişi başarıyla yapıldı.');
+                } catch (Throwable $e) {
+                    error_log('[NYMAGRO] Stok girişi yazılamadı (ürün #' . $id . '): ' . $e->getMessage());
+                    $this->setFlash('error', 'Stok girişi kaydedilemedi. Hiçbir stok değişikliği yapılmadı; lütfen tekrar deneyin.');
+                }
             } else {
                 $this->setFlash('error', 'Geçerli bir miktar ve depo seçiniz.');
             }
