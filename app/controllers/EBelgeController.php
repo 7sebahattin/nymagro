@@ -303,6 +303,9 @@ final class EBelgeController extends Controller
                     break;
 
                 case 'cari_yeni':
+                    // Yeni tedarikçi kartı açar: EBELGE_UPDATE tek başına yetmez
+                    // (aktar()'daki ALIS_CREATE çift kontrolüyle aynı desen).
+                    Rbac::authorizeOrDeny('TedarikciController', 'kaydet');   // TEDARIKCI_CREATE
                     $this->eslestirme->yeniCariOlustur($id, $_POST, $kullanici);
                     $this->setFlash('success', 'Yeni cari kartı oluşturuldu ve belgeye bağlandı.');
                     break;
@@ -318,6 +321,7 @@ final class EBelgeController extends Controller
                     break;
 
                 case 'urun_yeni':
+                    Rbac::authorizeOrDeny('UrunController', 'kaydet');        // URUN_CREATE
                     $this->eslestirme->yeniUrunOlustur($id, (int)($_POST['kalem_id'] ?? 0), $_POST, $kullanici);
                     $this->setFlash('success', 'Yeni ürün/hizmet kartı açıldı ve kaleme bağlandı.');
                     break;
@@ -331,8 +335,7 @@ final class EBelgeController extends Controller
                     $this->setFlash('error', 'Geçersiz eşleştirme işlemi.');
             }
         } catch (Throwable $e) {
-            error_log('[NYMAGRO] e-Belge eşleştirme hatası: ' . $e->getMessage());
-            $this->setFlash('error', $e->getMessage());
+            $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Eşleştirme yapılamadı.'));
         }
 
         $this->redirect('ebelge/eslestir/' . $id);

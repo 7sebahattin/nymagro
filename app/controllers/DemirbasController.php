@@ -42,8 +42,13 @@ class DemirbasController extends Controller
             $this->redirect('demirbas');
         }
         if ($id > 0) {
-            $this->model->demirbasSil($id);
-            $this->setFlash('success', 'Demirbaş silindi.');
+            // Kapalı dönem / başka döneme ait kayıt → genel 500 sayfası yerine anlamlı mesaj.
+            try {
+                $this->model->demirbasSil($id);
+                $this->setFlash('success', 'Demirbaş silindi.');
+            } catch (Throwable $e) {
+                $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Demirbaş silinemedi.'));
+            }
         }
         $this->redirect('demirbas');
     }

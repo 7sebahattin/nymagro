@@ -18,6 +18,7 @@ final class DokumanController extends Controller
         if ($tip === null) {
             $this->redirect('dashboard');
         }
+        $this->cariYetkisiniDogrula($tip, 'detay');
 
         $cariId = (int)$id;
         $cari = $this->dokumanModel->cariGetir($cariId, $tip);
@@ -51,6 +52,7 @@ final class DokumanController extends Controller
             $this->redirect('dashboard');
         }
 
+        $this->cariYetkisiniDogrula($tip, 'guncelle');
         $cari = $this->dokumanModel->cariGetir($cariId, $tip);
         if (!$cari) {
             $this->setFlash('error', 'Cari kayıt bulunamadı.');
@@ -162,11 +164,29 @@ final class DokumanController extends Controller
             $this->setFlash('error', 'Döküman bulunamadı.');
             $this->redirect('dashboard');
         }
+        $this->cariYetkisiniDogrula((string)($doc['cari_tip'] ?? ''), 'guncelle');
 
-        $this->dokumanModel->sil((int)$id);
-        $this->setFlash('success', 'Döküman listeden kaldırıldı.');
+        try {
+            $this->dokumanModel->sil((int)$id);
+            $this->setFlash('success', 'Döküman listeden kaldırıldı.');
+        } catch (Throwable $e) {
+            $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Döküman silinemedi.'));
+        }
         $redirectTip = $this->normalizeTip((string)($_GET['tip'] ?? '')) ?? (string)$doc['cari_tip'];
         $this->redirectToCari($redirectTip, (int)$doc['cari_id']);
+    }
+
+    /**
+     * DOKUMAN_* iznine EK OLARAK ilgili cari modülünün iznini arar (indir()
+     * ile aynı mantık): müşteri belgeleri için MUSTERI_*, tedarikçi için
+     * TEDARIKCI_*. Eskiden yalnızca DOKUMAN_* bakılıyordu — müşteri modülüne
+     * erişimi olmayan kullanıcı müşteri belgelerini listeleyip yükleyip
+     * silebiliyordu. İzin yoksa 403 (Rbac::authorizeOrDeny çıkış yapar).
+     */
+    private function cariYetkisiniDogrula(string $tip, string $islem): void
+    {
+        $controller = $this->normalizeTip($tip) === 'tedarikci' ? 'TedarikciController' : 'MusteriController';
+        Rbac::authorizeOrDeny($controller, $islem);
     }
 
     private function normalizeTip(string $tip): ?string

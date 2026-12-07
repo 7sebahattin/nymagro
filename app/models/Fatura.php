@@ -692,7 +692,7 @@ class Fatura
      * @param  array  $kalemler — her eleman: [urun_id, urun_adi, miktar, birim_fiyat, kdv_orani, iskonto_orani, birim]
      * @return int    Eklenen fatura ID'si
      */
-    public function ekle(array $fatura, array $kalemler, int $depoId = 1): int
+    public function ekle(array $fatura, array $kalemler, int $depoId = 0): int
     {
         TenantContext::assertWritablePeriod('faturalar');
         require_once MODELS_PATH . '/Urun.php';
@@ -700,6 +700,7 @@ class Fatura
 
         $this->db->begin();
         try {
+            $depoId = $this->depoCoz($depoId, null, $fatura);
             $temizFatura = array_intersect_key($fatura, array_flip($this->fillable));
             $temizFatura['company_id'] = TenantContext::activeCompanyId();
             $temizFatura['period_id'] = TenantContext::activePeriodId();
@@ -800,7 +801,7 @@ class Fatura
      * geri alır, kalemleri değiştirir, yeni stok/bakiye etkisini uygular.
      * İptal edilmiş faturalar düzenlenemez.
      */
-    public function guncelle(int $id, array $fatura, array $kalemler, int $depoId = 1): int
+    public function guncelle(int $id, array $fatura, array $kalemler, int $depoId = 0): int
     {
         TenantContext::assertWritablePeriod('faturalar');
         require_once MODELS_PATH . '/Urun.php';
@@ -812,9 +813,11 @@ class Fatura
             if (!$mevcut) {
                 throw new RuntimeException('Fatura bulunamadı.');
             }
+            TenantContext::assertKayitAktifDonemde($mevcut, 'Fatura bulunamadı.');
             if ($mevcut['durum'] === 'iptal') {
                 throw new RuntimeException('İptal edilmiş fatura düzenlenemez.');
             }
+            $depoId = $this->depoCoz($depoId, !empty($mevcut['depo_id']) ? (int)$mevcut['depo_id'] : null, $fatura);
 
             // Eski kalemlerin stok/bakiye etkisini geri al
             $this->reverseStockAndBalance($mevcut);
@@ -895,8 +898,19 @@ class Fatura
                 }
             }
 
-            if ((int)($fatura['cari_id'] ?? 0) > 0) {
-                $this->recomputeCariBalance((int)$fatura['cari_id']);
+            $eskiCariId = (int)($mevcut['cari_id'] ?? 0);
+            $yeniCariId = (int)($temizFatura['cari_id'] ?? $eskiCariId);
+            if ($eskiCariId > 0 && $eskiCariId !== $yeniCariId) {
+                // Cari değişti: reverseStockAndBalance() eski cariyi fatura hâlâ
+                // ona bağlıyken hesapladığı için eski cari bu faturayı taşımaya
+                // devam ediyordu. Her iki cariyi de (FIFO ödeme dağılımıyla
+                // birlikte) fatura artık yeni cariye bağlıyken yeniden hesapla.
+                $this->fifoBakiyeleriYenidenHesapla($eskiCariId);
+                if ($yeniCariId > 0) {
+                    $this->fifoBakiyeleriYenidenHesapla($yeniCariId);
+                }
+            } elseif ($yeniCariId > 0) {
+                $this->recomputeCariBalance($yeniCariId);
             }
 
             $this->db->commit();
@@ -1077,6 +1091,9 @@ class Fatura
         if ($cariId <= 0) {
             return;
         }
+        // Ham UPDATE/DELETE'ler Database::update()'in dönem kilidinden geçmez:
+        // aktif dönem kapalıyken bu yeniden hesaplama çalıştırılamaz.
+        TenantContext::assertWritablePeriod('faturalar');
         $companyId = TenantContext::activeCompanyId();
 
         $this->db->begin();
@@ -1156,6 +1173,58 @@ class Fatura
      * (iptal veya silme anında stoğu geri almak için) ve cari bakiyesini
      * yeniden hesaplar.
      */
+    /**
+     * İptal/silinen faturaya FIFO ile uygulanmış tahsilat/ödeme varsa, o
+     * ödemeleri carinin kalan açık faturalarına yeniden dağıtır ve eski
+     * uygulama kayıtlarını (fatura_odeme_uygulamalari) temizler. Fatura
+     * durumu/silindi_mi bu çağrıdan ÖNCE güncellenmiş olmalı.
+     */
+    private function odemeDagiliminiYenile(array $fatura): void
+    {
+        $cariId = (int)($fatura['cari_id'] ?? 0);
+        if ($cariId <= 0) {
+            return;
+        }
+        $uygulamaVar = $this->db->selectOne(
+            "SELECT 1 FROM fatura_odeme_uygulamalari WHERE fatura_id = :fid AND company_id = :cid LIMIT 1",
+            [':fid' => (int)$fatura['id'], ':cid' => TenantContext::activeCompanyId()]
+        );
+        if ($uygulamaVar || (float)($fatura['odenen_tutar'] ?? 0) > 0.004) {
+            $this->fifoBakiyeleriYenidenHesapla($cariId);
+        }
+    }
+
+    /**
+     * Faturanın stok hareketleri için kullanılacak depoyu belirler.
+     *
+     * Eskiden depo seçilmezse sabit 1 kullanılıyordu: boş veritabanında var
+     * olmayan depoya, ikinci şirkette ise BİRİNCİ şirketin deposuna stok
+     * yazılıyordu. Artık:
+     *  - seçilen depo aktif şirkete ait olmalı (değilse hata),
+     *  - seçilmemişse (düzenlemede) faturanın mevcut deposu geçerliyse o,
+     *  - yoksa şirketin varsayılan deposu (hiç depo yoksa "Ana Depo" açılır).
+     * Transfer faturalarındaki hedef_depo_id de aynı şekilde doğrulanır.
+     */
+    private function depoCoz(int $depoId, ?int $mevcutDepoId, array $fatura): int
+    {
+        require_once MODELS_PATH . '/Depo.php';
+        $depo = new Depo();
+
+        if (!empty($fatura['hedef_depo_id']) && !$depo->getir((int)$fatura['hedef_depo_id'])) {
+            throw new InvalidArgumentException('Seçilen hedef depo bulunamadı veya bu şirkete ait değil.');
+        }
+        if ($depoId > 0) {
+            if (!$depo->getir($depoId)) {
+                throw new InvalidArgumentException('Seçilen depo bulunamadı veya bu şirkete ait değil.');
+            }
+            return $depoId;
+        }
+        if ($mevcutDepoId !== null && $mevcutDepoId > 0 && $depo->getir($mevcutDepoId)) {
+            return $mevcutDepoId;
+        }
+        return $depo->varsayilanDepoId();
+    }
+
     private function reverseStockAndBalance(array $fatura): void
     {
         $depoId = !empty($fatura['depo_id']) ? (int)$fatura['depo_id'] : 1;
@@ -1206,6 +1275,7 @@ class Fatura
                 $this->db->rollBack();
                 return 0;
             }
+            TenantContext::assertKayitAktifDonemde($fatura, 'Fatura bulunamadı.');
             if ($fatura['durum'] === 'iptal') {
                 // Zaten iptal — tekrar stok/bakiye geri alma (çift ters kayıt olmasın)
                 $this->db->commit();
@@ -1213,6 +1283,7 @@ class Fatura
             }
             $sonuc = $this->db->update('faturalar', ['durum' => 'iptal'], ['id' => $id]);
             $this->reverseStockAndBalance($fatura);
+            $this->odemeDagiliminiYenile($fatura);
             Audit::log('UPDATE', $this->moduleForBelgeTipi($fatura), $id, ['durum' => $fatura['durum']], ['durum' => 'iptal'], "Fatura iptal edildi: " . ($fatura['fatura_no'] ?? ''));
             $this->db->commit();
             return $sonuc;
@@ -1234,6 +1305,7 @@ class Fatura
                 $this->db->rollBack();
                 return 0;
             }
+            TenantContext::assertKayitAktifDonemde($fatura, 'Fatura bulunamadı.');
             if ($fatura['durum'] !== 'taslak') {
                 $this->db->commit();
                 return 0;
@@ -1265,10 +1337,16 @@ class Fatura
                 $this->db->rollBack();
                 return 0;
             }
+            TenantContext::assertKayitAktifDonemde($fatura, 'Fatura bulunamadı.');
+            // ÖNCE faturayı sil, SONRA stok/bakiye geri al: reverseStockAndBalance()
+            // içindeki recomputeCariBalance() silindi_mi = 0 olan faturaları
+            // topluyor. Sıra tersken silinen fatura carinin bakiyesinde kalıcı
+            // olarak kalıyordu.
+            $sonuc = $this->db->softDelete('faturalar', $id);
             if ($fatura['durum'] !== 'iptal') {
                 $this->reverseStockAndBalance($fatura);
+                $this->odemeDagiliminiYenile($fatura);
             }
-            $sonuc = $this->db->softDelete('faturalar', $id);
             Audit::log('DELETE', $this->moduleForBelgeTipi($fatura), $id, $fatura, null, "Fatura silindi: " . ($fatura['fatura_no'] ?? ''));
             $this->db->commit();
             return $sonuc;

@@ -75,6 +75,7 @@ register_shutdown_function(static function (): void {
 });
 
 // 2) Core sınıfları
+require_once CORE_PATH . '/Tutar.php';
 require_once CORE_PATH . '/Varlik.php';
 require_once CORE_PATH . '/SiteIkon.php';
 require_once CORE_PATH . '/Database.php';

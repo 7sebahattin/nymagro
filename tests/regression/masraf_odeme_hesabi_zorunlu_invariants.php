@@ -101,6 +101,14 @@ class Database
 
     public function select(string $sql, array $params = []): array { return []; }
 
+    // ekle()/guncelle() artık tek transaction içinde çalışıyor (masraf + personel
+    // + kasa hareketi birlikte yazılır/geri alınır); sahte DB bunları taklit eder.
+    public function begin(): void {}
+    public function commit(): void {}
+    public function rollBack(): void {}
+    public function inTransaction(): bool { return false; }
+    public function query(string $sql, array $params = []): void {}
+
     public function insert(string $table, array $data): int
     {
         $this->insertCalls[] = ['table' => $table, 'data' => $data];

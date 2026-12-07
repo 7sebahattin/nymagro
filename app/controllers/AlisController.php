@@ -99,7 +99,7 @@ final class AlisController extends Controller
         $faturaNo = trim($_POST['fatura_no'] ?? '');
         $faturaT  = trim($_POST['fatura_tarihi'] ?? '');
         $cariId   = !empty($_POST['cari_id']) ? (int)$_POST['cari_id'] : null;
-        $depoId   = !empty($_POST['depo_id']) ? (int)$_POST['depo_id'] : 1;
+        $depoId   = !empty($_POST['depo_id']) ? (int)$_POST['depo_id'] : 0; // 0 → Fatura::depoCoz() şirketin varsayılan deposunu seçer
 
         // ── Belge tipi ────────────────────────────────────
         // Önceden bu satır her zaman 'alis' idi — hangi butona (Proforma/Sipariş,
@@ -290,7 +290,7 @@ final class AlisController extends Controller
         $faturaNo = trim($_POST['fatura_no'] ?? '');
         $faturaT  = trim($_POST['fatura_tarihi'] ?? '');
         $cariId   = !empty($_POST['cari_id']) ? (int)$_POST['cari_id'] : null;
-        $depoId   = !empty($_POST['depo_id']) ? (int)$_POST['depo_id'] : (int)($mevcut['depo_id'] ?: 1);
+        $depoId   = !empty($_POST['depo_id']) ? (int)$_POST['depo_id'] : 0; // 0 → mevcut depo (geçerliyse) ya da varsayılan depo
 
         if ($faturaNo === '') $hatalar['fatura_no'] = 'Fatura no zorunludur.';
         if ($faturaT === '')  $hatalar['fatura_tarihi'] = 'Tarih zorunludur.';

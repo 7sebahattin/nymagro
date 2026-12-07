@@ -84,13 +84,17 @@ class DepoController extends Controller
         {
             $ad = trim($_POST['ad'] ?? '');
             if ($ad !== '') {
-                $this->depo->ekle([
-                    'ad'      => $ad,
-                    'adres'   => trim($_POST['adres'] ?? ''),
-                    'yetkili' => trim($_POST['yetkili'] ?? ''),
-                    'telefon' => trim($_POST['telefon'] ?? '')
-                ]);
-                $this->setFlash('success', 'Depo başarıyla oluşturuldu.');
+                try {
+                    $this->depo->ekle([
+                        'ad'      => $ad,
+                        'adres'   => trim($_POST['adres'] ?? ''),
+                        'yetkili' => trim($_POST['yetkili'] ?? ''),
+                        'telefon' => trim($_POST['telefon'] ?? '')
+                    ]);
+                    $this->setFlash('success', 'Depo başarıyla oluşturuldu.');
+                } catch (Throwable $e) {
+                    $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Depo oluşturulamadı.'));
+                }
             } else {
                 $this->setFlash('error', 'Depo adı boş olamaz.');
             }
@@ -103,16 +107,13 @@ class DepoController extends Controller
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('depo');
         }
-        // Ana Depo (ID: 1) silinemesin
-        if ($id === 1) {
-            $this->setFlash('error', 'Ana Depo silinemez.');
-        } else {
-            try {
-                $this->depo->sil($id);
-                $this->setFlash('success', 'Depo silindi.');
-            } catch (RuntimeException $e) {
-                $this->setFlash('error', $this->kullaniciHataMesaji($e));
-            }
+        // Ana (varsayılan) depo kontrolü Depo::sil() içinde, aktif şirkete göre
+        // yapılır — eskiden sabit "id 1" bakılıyordu (yalnızca ilk şirket için doğru).
+        try {
+            $this->depo->sil($id);
+            $this->setFlash('success', 'Depo silindi.');
+        } catch (Throwable $e) {
+            $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Depo silinemedi.'));
         }
         $this->redirect('depo');
     }
@@ -145,13 +146,20 @@ class DepoController extends Controller
             $this->redirect('depo/detay/' . $id);
         }
         {
-            $this->depo->guncelle($id, [
-                'ad'      => trim($_POST['ad']),
-                'adres'   => trim($_POST['adres']),
-                'yetkili' => trim($_POST['yetkili']),
-                'telefon' => trim($_POST['telefon'])
-            ]);
-            $this->setFlash('success', 'Depo bilgileri güncellendi.');
+            try {
+                if (!$this->depo->getir($id)) {
+                    throw new InvalidArgumentException('Depo bulunamadı.');
+                }
+                $this->depo->guncelle($id, [
+                    'ad'      => trim($_POST['ad'] ?? ''),
+                    'adres'   => trim($_POST['adres'] ?? ''),
+                    'yetkili' => trim($_POST['yetkili'] ?? ''),
+                    'telefon' => trim($_POST['telefon'] ?? '')
+                ]);
+                $this->setFlash('success', 'Depo bilgileri güncellendi.');
+            } catch (Throwable $e) {
+                $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Depo güncellenemedi.'));
+            }
         }
         $this->redirect('depo/detay/' . $id);
     }

@@ -81,9 +81,23 @@ class NakitModul
 
     public function krediSil(int $id): void
     {
+        // krediGetir() aktif dönemle filtreler: başka (kapalı) döneme ait
+        // kredi id'siyle gelen istek burada durur.
         $before = $this->krediGetir($id);
-        $this->db->update('krediler', ['silindi_mi' => 1], ['id' => $id]);
-        $this->db->update('kredi_odeme_plani', ['silindi_mi' => 1], ['kredi_id' => $id]);
+        if (!$before) {
+            throw new InvalidArgumentException('Kredi bulunamadı veya seçili döneme ait değil.');
+        }
+        $this->db->begin();
+        try {
+            $this->db->update('krediler', ['silindi_mi' => 1], ['id' => $id]);
+            $this->db->update('kredi_odeme_plani', ['silindi_mi' => 1], ['kredi_id' => $id]);
+            $this->db->commit();
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
         Audit::log('DELETE', 'KREDI', $id, $before, null, 'Kredi silindi: ' . ($before['ad'] ?? ''));
     }
 
@@ -292,6 +306,9 @@ class NakitModul
             throw new InvalidArgumentException('Geçersiz durum.');
         }
         $before = $this->getir('cek_senet_portfoyu', $id);
+        if (!$before) {
+            throw new InvalidArgumentException('Kayıt bulunamadı veya seçili döneme ait değil.');
+        }
         $this->db->update('cek_senet_portfoyu', ['durum' => $durum], ['id' => $id]);
         Audit::log('UPDATE', 'PORTFOY', $id, ['durum' => $before['durum'] ?? null], ['durum' => $durum], 'Çek/Senet durumu güncellendi.');
     }
@@ -315,8 +332,16 @@ class NakitModul
         );
     }
 
+    /**
+     * Yalnızca aktif şirket + aktif döneme ait kaydı siler. Eskiden kayıt
+     * aranmadan id ile güncelleniyordu: açık dönemdeyken kapalı döneme ait
+     * demirbaş/proje/çek kaydı silinebiliyordu.
+     */
     private function softDelete(string $table, int $id): void
     {
+        if (!$this->getir($table, $id)) {
+            throw new InvalidArgumentException('Kayıt bulunamadı veya seçili döneme ait değil.');
+        }
         $this->db->update($table, ['silindi_mi' => 1], ['id' => $id]);
     }
 

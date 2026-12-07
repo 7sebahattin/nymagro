@@ -37,6 +37,12 @@ final class CompanyController extends Controller
 
     public function select(int $companyId): void
     {
+        // Aktif şirket/dönem ve varsayılan şirket oturum/kullanıcı durumunu
+        // değiştirir: yalnızca CSRF korumalı POST ile (eskiden GET linkiydi —
+        // başka bir siteden <img src> ile tetiklenebiliyordu).
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            $this->redirect('companies/switch');
+        }
         if (!TenantContext::userCanAccessCompany($companyId)) {
             http_response_code(403);
             die('Bu şirkete erişim yetkiniz yok.');
@@ -67,6 +73,12 @@ final class CompanyController extends Controller
 
     public function setDefault(int $companyId): void
     {
+        // Aktif şirket/dönem ve varsayılan şirket oturum/kullanıcı durumunu
+        // değiştirir: yalnızca CSRF korumalı POST ile (eskiden GET linkiydi —
+        // başka bir siteden <img src> ile tetiklenebiliyordu).
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            $this->redirect('companies/switch');
+        }
         if (!TenantContext::userCanAccessCompany($companyId)) {
             http_response_code(403);
             die('Bu şirkete erişim yetkiniz yok.');
@@ -85,6 +97,12 @@ final class CompanyController extends Controller
 
     public function select_period(int $periodId): void
     {
+        // Aktif şirket/dönem ve varsayılan şirket oturum/kullanıcı durumunu
+        // değiştirir: yalnızca CSRF korumalı POST ile (eskiden GET linkiydi —
+        // başka bir siteden <img src> ile tetiklenebiliyordu).
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            $this->redirect('companies/switch');
+        }
         $period = $this->company->findPeriod($periodId);
         if (!$period || !TenantContext::userCanAccessCompany((int)$period['company_id'])) {
             http_response_code(403);

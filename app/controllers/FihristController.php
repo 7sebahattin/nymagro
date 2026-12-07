@@ -46,8 +46,12 @@ class FihristController extends Controller
             $this->redirect('fihrist');
         }
         if ($id > 0) {
-            $this->fihrist->sil($id);
-            $this->setFlash('success', 'Kart silindi.');
+            try {
+                $this->fihrist->sil($id);
+                $this->setFlash('success', 'Kart silindi.');
+            } catch (Throwable $e) {
+                $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Kart silinemedi.'));
+            }
         }
         $this->redirect('fihrist');
     }

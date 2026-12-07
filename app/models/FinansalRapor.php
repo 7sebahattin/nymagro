@@ -351,17 +351,17 @@ class FinansalRapor
             $params[':account_id'] = (int)$filters['account_id'];
         }
         if (($filters['min_amount'] ?? '') !== '') {
-            $where[] = '(m.tutar + m.kdv_tutari) >= :min_amount';
+            $where[] = 'm.tutar >= :min_amount';
             $params[':min_amount'] = (float)$filters['min_amount'];
         }
         if (($filters['max_amount'] ?? '') !== '') {
-            $where[] = '(m.tutar + m.kdv_tutari) <= :max_amount';
+            $where[] = 'm.tutar <= :max_amount';
             $params[':max_amount'] = (float)$filters['max_amount'];
         }
 
         $queries = [
             "SELECT m.islem_tarihi AS tarih, COALESCE(mk.ad, '-') AS masraf_kategorisi, m.aciklama,
-                    m.tutar, m.kdv_tutari AS kdv, (m.tutar + m.kdv_tutari) AS toplam,
+                    (m.tutar - m.kdv_tutari) AS tutar, m.kdv_tutari AS kdv, m.tutar AS toplam, -- masraflar.tutar KDV dahil (brüt)
                     m.odeme_durumu AS odeme_yontemi, COALESCE(kb.hesap_adi, '-') AS kasa_banka,
                     m.belge_no, '-' AS kullanici
              FROM masraflar m
@@ -532,7 +532,7 @@ class FinansalRapor
                 WHERE silindi_mi = 0 AND durum <> 'iptal' AND belge_tipi IN ('satis','perakende','alis')
                   AND company_id = :tenant_company_id AND period_id = :tenant_period_id
                 UNION ALL
-                SELECT islem_tarihi AS tarih, 0, 0, 0, tutar + kdv_tutari
+                SELECT islem_tarihi AS tarih, 0, 0, 0, tutar -- masraflar.tutar KDV dahil (brüt)
                 FROM masraflar
                 WHERE silindi_mi = 0
                   AND company_id = :tenant_company_id AND period_id = :tenant_period_id
@@ -849,7 +849,7 @@ class FinansalRapor
     private function topExpenseCategory(array $where, array $params): string
     {
         $row = $this->db->selectOne(
-            "SELECT COALESCE(mk.ad, '-') AS ad, SUM(m.tutar + m.kdv_tutari) AS toplam
+            "SELECT COALESCE(mk.ad, '-') AS ad, SUM(m.tutar) AS toplam
              FROM masraflar m
              LEFT JOIN masraf_kategoriler mk ON mk.id = m.kategori_id AND mk.company_id = m.company_id
              WHERE " . implode(' AND ', $where) . "

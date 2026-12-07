@@ -68,6 +68,13 @@ class Nakit
         $kasaId = (int)($data['kasa_id'] ?? $data['kasa_banka_id'] ?? 0);
         $islemTipi = $data['islem_tipi'] ?? 'giris';
         $hareketTipi = $data['hareket_tipi'] ?? ($islemTipi === 'giris' ? 'tahsilat' : 'odeme');
+        if (!in_array($islemTipi, ['giris', 'cikis'], true)) {
+            throw new InvalidArgumentException('Geçersiz işlem tipi.');
+        }
+        TenantContext::assertSirketKaydi('kasa_banka', $kasaId, 'Kasa/banka hesabı bulunamadı veya bu şirkete ait değil.');
+        if (!empty($data['cari_id'])) {
+            TenantContext::assertSirketKaydi('cariler', (int)$data['cari_id'], 'Cari bulunamadı veya bu şirkete ait değil.');
+        }
         $this->db->begin();
         try {
             // 1. Hareketi ekle

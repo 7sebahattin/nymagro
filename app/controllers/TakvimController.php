@@ -65,15 +65,21 @@ final class TakvimController extends Controller
             $this->redirect('takvim?ay=' . $month);
         }
 
-        $this->db->insert('takvim_notlari', [
-            'company_id' => TenantContext::activeCompanyId(),
-            'period_id' => TenantContext::activePeriodId(),
-            'user_id' => AuthGuard::userId(),
-            'tarih' => $date,
-            'baslik' => substr($title, 0, 180),
-            'aciklama' => $desc,
-            'renk' => 'note',
-        ]);
+        try {
+            $this->db->insert('takvim_notlari', [
+                'company_id' => TenantContext::activeCompanyId(),
+                'period_id' => TenantContext::activePeriodId(),
+                'user_id' => AuthGuard::userId(),
+                'tarih' => $date,
+                'baslik' => mb_substr($title, 0, 180),
+                'aciklama' => $desc,
+                'renk' => 'note',
+            ]);
+        } catch (Throwable $e) {
+            // Kapalı/kilitli dönem vb. → genel 500 yerine anlamlı mesaj.
+            $this->setFlash('danger', $this->kullaniciHataMesaji($e, 'Takvim notu kaydedilemedi.'));
+            $this->redirect('takvim?ay=' . $month);
+        }
 
         $this->setFlash('success', 'Takvim notu kaydedildi.');
         $this->redirect('takvim?ay=' . $month);
@@ -96,6 +102,14 @@ final class TakvimController extends Controller
             [':id' => $id, ':uid' => $uid, ':cid' => $cid, ':pid' => $pid]
         );
         if ($note) {
+            // Ham DELETE, Database::update()/insert() içindeki dönem kilidi
+            // kontrolünden geçmez — kapalı dönemde açıkça engellenir.
+            try {
+                TenantContext::assertWritablePeriod('takvim_notlari');
+            } catch (Throwable $e) {
+                $this->setFlash('danger', $this->kullaniciHataMesaji($e, 'Takvim notu silinemedi.'));
+                $this->redirect('takvim?ay=' . substr((string)$note['tarih'], 0, 7));
+            }
             // Savunma-derinliği: SELECT ile zaten şirket/dönem/kullanıcı eşleşmesi
             // doğrulandı, ama silme sorgusu da AYNI filtreleri taşır (ham query()
             // TenantContext'in otomatik company_id enjeksiyonundan geçmez).

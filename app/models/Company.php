@@ -252,13 +252,24 @@ class Company
             throw new RuntimeException('Dönem bulunamadı.');
         }
 
+        // Durum değişikliği setPeriodStatus() ile aynı kurallara tabi: geçerli
+        // bir değer olmalı ve arşivlenmiş dönem bu formdan yeniden açılamaz
+        // (eskiden $_POST['status'] doğrudan yazılıyordu).
+        $status = (string)($data['status'] ?? $period['status']);
+        if (!in_array($status, ['open', 'locked', 'closed', 'archived'], true)) {
+            throw new InvalidArgumentException('Geçersiz dönem durumu.');
+        }
+        if ($period['status'] === 'archived' && $status !== 'archived') {
+            throw new RuntimeException('Arşivlenmiş bir dönem tekrar açılamaz.');
+        }
+
         $year = (int)($data['fiscal_year'] ?? $period['fiscal_year']);
         $this->db->update('accounting_periods', [
             'period_name' => trim((string)($data['period_name'] ?? $period['period_name'])),
             'fiscal_year' => $year,
             'start_date' => $data['start_date'] ?? $period['start_date'],
             'end_date' => $data['end_date'] ?? $period['end_date'],
-            'status' => $data['status'] ?? $period['status'],
+            'status' => $status,
             'is_active' => !empty($data['is_active']) ? 1 : 0,
             'notes' => $data['notes'] ?? null,
         ], ['id' => $id]);

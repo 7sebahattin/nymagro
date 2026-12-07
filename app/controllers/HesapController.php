@@ -85,7 +85,7 @@ class HesapController extends Controller
                 'aciklama'        => trim($_POST['aciklama']         ?? ''),
             ]);
             echo json_encode(['success' => true, 'id' => $id, 'message' => 'Hesap başarıyla oluşturuldu.']);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }
@@ -115,7 +115,7 @@ class HesapController extends Controller
                 'aciklama'    => trim($_POST['aciklama']    ?? ''),
             ]);
             echo json_encode(['success' => true, 'message' => 'Hesap güncellendi.']);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }
@@ -177,7 +177,7 @@ class HesapController extends Controller
                 'message'      => 'İşlem kaydedildi.',
                 'yeni_bakiye'  => (float)($hesap['guncel_bakiye'] ?? 0),
             ]);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }
@@ -212,7 +212,7 @@ class HesapController extends Controller
             ]);
 
             echo json_encode(['success' => true, 'message' => 'Hareket güncellendi.']);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }
@@ -237,7 +237,7 @@ class HesapController extends Controller
 
             $this->model->transfer($fromId, $toId, $tutar, $aciklama, $tarih);
             echo json_encode(['success' => true, 'message' => 'Transfer gerçekleştirildi.']);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }
@@ -259,7 +259,7 @@ class HesapController extends Controller
                 'success' => $result,
                 'message' => $result ? 'Hareket silindi.' : 'Hareket bulunamadı.',
             ]);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             echo json_encode(['success' => false, 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }

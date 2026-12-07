@@ -38,6 +38,14 @@ final class TenantContext
         'stok_hareketleri', 'cek_senet_portfoyu', 'personel_hareketleri',
         'krediler', 'kredi_odeme_plani', 'demirbaslar', 'projeler',
         'fatura_odeme_uygulamalari',
+        // Kullanıcı işlemiyle yazılan diğer kayıtlar — kapalı dönemde bunlar da
+        // değiştirilemez. tanimlar ve e_belge_* bilinçli olarak DIŞARIDA:
+        // tanimlar okuma sırasında otomatik tohumlanıyor (Tanim::grouped), e-belge
+        // tabloları yalnızca ara/aktarım alanı (asıl kayıt faturalar'a yazılır ve
+        // o tablo zaten kilitli).
+        'personeller', 'masraf_kategoriler', 'masraf_belgeler',
+        'varyantlar', 'varyant_degerleri', 'urun_varyant_degerleri',
+        'fihrist_kartlari', 'takvim_notlari',
     ];
 
     private const PUBLIC_ROUTES = [
@@ -222,6 +230,55 @@ final class TenantContext
 
         if (!self::isActivePeriodWritable()) {
             throw new RuntimeException('Seçili dönem kapalı/kilitli olduğu için kayıt ekleme, düzenleme veya silme yapılamaz.');
+        }
+    }
+
+    /**
+     * Güncellenecek/silinecek kaydın AKTİF döneme ait olduğunu doğrular.
+     *
+     * assertWritablePeriod() yalnızca oturumdaki aktif dönemin açık olduğuna
+     * bakar. Kullanıcı açık 2026 dönemindeyken kapalı 2025 dönemine ait bir
+     * kaydın id'siyle istek gönderirse o kontrol geçer; bu metot kaydın kendi
+     * period_id'sini karşılaştırarak bunu engeller. period_id'si boş (eski)
+     * kayıtlarda kontrol atlanır.
+     *
+     * @param array<string,mixed>|null $kayit period_id içeren satır; null → bulunamadı
+     */
+    public static function assertKayitAktifDonemde(?array $kayit, string $bulunamadiMesaji = 'Kayıt bulunamadı.'): void
+    {
+        if ($kayit === null || $kayit === []) {
+            throw new InvalidArgumentException($bulunamadiMesaji);
+        }
+        $kayitDonemi = $kayit['period_id'] ?? null;
+        if ($kayitDonemi === null || $kayitDonemi === '') {
+            return;
+        }
+        if ((int)$kayitDonemi !== (int)self::activePeriodId()) {
+            throw new RuntimeException('Bu kayıt başka bir döneme ait. Düzenlemek veya silmek için önce o döneme geçin (kapalı dönem kayıtları değiştirilemez).');
+        }
+    }
+
+    /**
+     * Başka tabloya yazılacak bir yabancı anahtarın (kasa_id, cari_id ...)
+     * aktif şirkete ait, silinmemiş bir kayda işaret ettiğini doğrular.
+     * Eskiden kasa_hareketleri'ne yabancı şirketin kasa_id'siyle satır
+     * eklenebiliyordu: bakiye güncellemesi company_id filtresiyle sessizce
+     * hiçbir satırı etkilemiyor, karşılıksız/yetim hareket kalıyordu.
+     */
+    public static function assertSirketKaydi(string $tablo, ?int $id, string $mesaj): void
+    {
+        if (!in_array($tablo, ['kasa_banka', 'cariler', 'depolar', 'urunler_hizmetler'], true)) {
+            throw new InvalidArgumentException('Geçersiz tablo.');
+        }
+        if ($id === null || $id <= 0) {
+            throw new InvalidArgumentException($mesaj);
+        }
+        $row = Database::getInstance()->selectOne(
+            "SELECT id FROM {$tablo} WHERE id = :id AND company_id = :cid AND silindi_mi = 0 LIMIT 1",
+            [':id' => $id, ':cid' => self::activeCompanyId()]
+        );
+        if (!$row) {
+            throw new InvalidArgumentException($mesaj);
         }
     }
 

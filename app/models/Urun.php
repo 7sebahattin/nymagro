@@ -299,6 +299,8 @@ class Urun
             return ['onarilan' => 0, 'detay' => []];
         }
 
+        // Aşağıdaki ham UPDATE'ler Database::update()'in dönem kilidinden geçmez.
+        TenantContext::assertWritablePeriod('stok_hareketleri');
         $cid = TenantContext::activeCompanyId();
         $detay = [];
 

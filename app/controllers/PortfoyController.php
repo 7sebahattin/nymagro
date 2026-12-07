@@ -49,8 +49,13 @@ class PortfoyController extends Controller
             $this->redirect($tip);
         }
         if ($id > 0) {
-            $this->model->portfoySil($id);
-            $this->setFlash('success', 'Kayıt silindi.');
+            // Kapalı dönem / başka döneme ait kayıt → genel 500 sayfası yerine anlamlı mesaj.
+            try {
+                $this->model->portfoySil($id);
+                $this->setFlash('success', 'Kayıt silindi.');
+            } catch (Throwable $e) {
+                $this->setFlash('error', $this->kullaniciHataMesaji($e, 'Kayıt silinemedi.'));
+            }
         }
         $this->redirect($tip);
     }

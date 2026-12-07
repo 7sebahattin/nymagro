@@ -142,15 +142,47 @@ class Personel
         }
     }
 
+    /**
+     * Personel hareketini siler. Bağlı masraf varsa Masraf::sil() üzerinden
+     * silinir: o metot ödenmiş hareketin kasa_hareketleri satırını ve kasa
+     * bakiyesini de geri alır. Eskiden yalnızca iki tablo soft-delete
+     * ediliyor, ödenmiş maaş/avans silinince kasa bakiyesi düşük kalıyordu.
+     */
     public function hareketSil(int $id): int
     {
-        $row = $this->db->selectOne("SELECT * FROM personel_hareketleri WHERE id = :id AND company_id = :cid", [':id' => $id, ':cid' => TenantContext::activeCompanyId()]);
-        $count = $this->db->update('personel_hareketleri', ['silindi_mi' => 1], ['id' => $id]);
+        $row = $this->db->selectOne(
+            "SELECT * FROM personel_hareketleri WHERE id = :id AND silindi_mi = 0 AND company_id = :cid",
+            [':id' => $id, ':cid' => TenantContext::activeCompanyId()]
+        );
+        TenantContext::assertKayitAktifDonemde($row, 'Personel hareketi bulunamadı.');
+
+        // Model transaction'dan ÖNCE kurulur: kurucusu gerekirse şema (DDL)
+        // kontrolü yapar ve DDL MariaDB'de açık transaction'ı örtük commit eder.
+        $masrafModel = null;
         if (!empty($row['masraf_id'])) {
-            $this->db->update('masraflar', ['silindi_mi' => 1], ['id' => (int)$row['masraf_id']]);
+            require_once __DIR__ . '/Masraf.php';
+            $masrafModel = new Masraf();
         }
-        Audit::log('DELETE', 'PERSONEL', $id, $row, null, 'Personel hareketi silindi.');
-        return $count;
+
+        $this->db->begin();
+        try {
+            $count = $this->db->update('personel_hareketleri', ['silindi_mi' => 1], ['id' => $id]);
+            if ($masrafModel !== null) {
+                if ($masrafModel->getir((int)$row['masraf_id'])) {
+                    $masrafModel->sil((int)$row['masraf_id']);
+                } else {
+                    $this->db->update('masraflar', ['silindi_mi' => 1], ['id' => (int)$row['masraf_id']]);
+                }
+            }
+            Audit::log('DELETE', 'PERSONEL', $id, $row, null, 'Personel hareketi silindi.');
+            $this->db->commit();
+            return $count;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
     }
 
     public function hesaplar(): array

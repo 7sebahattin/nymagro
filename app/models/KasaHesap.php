@@ -223,6 +223,13 @@ class KasaHesap
         if ($tutar <= 0) {
             throw new InvalidArgumentException('Tutar sıfırdan büyük olmalıdır.');
         }
+        if (!in_array($islem, ['giris', 'cikis'], true)) {
+            throw new InvalidArgumentException('Geçersiz işlem tipi.');
+        }
+        TenantContext::assertSirketKaydi('kasa_banka', $kasaId, 'Kasa/banka hesabı bulunamadı veya bu şirkete ait değil.');
+        if ($cariId !== null) {
+            TenantContext::assertSirketKaydi('cariler', $cariId, 'Cari bulunamadı veya bu şirkete ait değil.');
+        }
 
         $this->db->begin();
         try {
@@ -269,8 +276,10 @@ class KasaHesap
 
             $this->db->commit();
             return $id;
-        } catch (\Exception $e) {
-            $this->db->rollBack();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
             throw $e;
         }
     }
@@ -292,9 +301,7 @@ class KasaHesap
             "SELECT * FROM kasa_hareketleri WHERE id = :id AND silindi_mi = 0 AND company_id = :company_id",
             [':id' => $id, ':company_id' => TenantContext::activeCompanyId()]
         );
-        if (!$eski) {
-            throw new InvalidArgumentException('Hareket bulunamadı.');
-        }
+        TenantContext::assertKayitAktifDonemde($eski, 'Hareket bulunamadı.');
 
         $yeniTutar = (float)($veri['tutar'] ?? 0);
         if ($yeniTutar <= 0) {
@@ -313,6 +320,23 @@ class KasaHesap
                     "UPDATE kasa_banka SET guncel_bakiye = guncel_bakiye {$sign} :fark WHERE id = :id AND company_id = :company_id",
                     [':fark' => $fark, ':id' => $eski['kasa_id'], ':company_id' => TenantContext::activeCompanyId()]
                 );
+            }
+
+            // Virmansa karşı taraf da aynı tutar/tarihe çekilir (iki taraf
+            // her zaman eşit kalmalı; aksi halde toplam nakit bozulur).
+            $karsi = $this->virmanKarsiHareketi($eski);
+            if ($karsi) {
+                if (abs($fark) > 0.004) {
+                    $karsiIsaret = ($karsi['islem_tipi'] === 'giris') ? '+' : '-';
+                    $this->db->query(
+                        "UPDATE kasa_banka SET guncel_bakiye = guncel_bakiye {$karsiIsaret} :fark WHERE id = :id AND company_id = :company_id",
+                        [':fark' => $fark, ':id' => $karsi['kasa_id'], ':company_id' => TenantContext::activeCompanyId()]
+                    );
+                }
+                $this->db->update('kasa_hareketleri', [
+                    'tutar' => $yeniTutar,
+                    'tarih' => $veri['tarih'] ?? $karsi['tarih'],
+                ], ['id' => (int)$karsi['id']]);
             }
 
             $this->db->update('kasa_hareketleri', [
@@ -334,8 +358,10 @@ class KasaHesap
 
             $this->db->commit();
             return true;
-        } catch (\Exception $e) {
-            $this->db->rollBack();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
             throw $e;
         }
     }
@@ -355,6 +381,8 @@ class KasaHesap
 
         $tarih    = $tarih ?: date('Y-m-d H:i:s');
         $aciklama = $aciklama ?: 'Hesaplar arası transfer';
+        TenantContext::assertSirketKaydi('kasa_banka', $fromId, 'Kaynak hesap bulunamadı veya bu şirkete ait değil.');
+        TenantContext::assertSirketKaydi('kasa_banka', $toId, 'Hedef hesap bulunamadı veya bu şirkete ait değil.');
 
         $this->db->begin();
         try {
@@ -399,10 +427,47 @@ class KasaHesap
             Audit::log('UPDATE', 'HESAP', $fromId, null, ['transfer_to' => $toId, 'tutar' => $tutar], "Hesaplar arası transfer: {$fromId} → {$toId}, {$tutar}");
 
             $this->db->commit();
-        } catch (\Exception $e) {
-            $this->db->rollBack();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
             throw $e;
         }
+    }
+
+    /**
+     * Bir virman hareketinin karşı tarafını bulur (transfer() iki satırı aynı
+     * tutar/tarih/açıklama ile, karsi_kasa_id'leri çapraz olarak yazar).
+     * Birden çok aday varsa id'si en yakın olan seçilir (aynı transfer()
+     * çağrısında ardışık eklenirler). Virman değilse null.
+     */
+    private function virmanKarsiHareketi(array $h): ?array
+    {
+        $tip = (string)($h['hareket_tipi'] ?? '');
+        if (!in_array($tip, ['virman_cikis', 'virman_giris'], true) || empty($h['karsi_kasa_id'])) {
+            return null;
+        }
+        $karsiTip = $tip === 'virman_cikis' ? 'virman_giris' : 'virman_cikis';
+        return $this->db->selectOne(
+            "SELECT * FROM kasa_hareketleri
+             WHERE company_id = :company_id AND silindi_mi = 0
+               AND hareket_tipi = :karsi_tip
+               AND kasa_id = :karsi_kasa AND karsi_kasa_id = :kasa
+               AND tutar = :tutar AND tarih = :tarih
+               AND id <> :id
+             ORDER BY ABS(CAST(id AS SIGNED) - :id2) ASC
+             LIMIT 1",
+            [
+                ':company_id' => TenantContext::activeCompanyId(),
+                ':karsi_tip'  => $karsiTip,
+                ':karsi_kasa' => (int)$h['karsi_kasa_id'],
+                ':kasa'       => (int)$h['kasa_id'],
+                ':tutar'      => $h['tutar'],
+                ':tarih'      => $h['tarih'],
+                ':id'         => (int)$h['id'],
+                ':id2'        => (int)$h['id'],
+            ]
+        ) ?: null;
     }
 
     // ──────────────────────────────────────────────────────
@@ -418,6 +483,7 @@ class KasaHesap
         if (!$h) {
             return false;
         }
+        TenantContext::assertKayitAktifDonemde($h, 'Hareket bulunamadı.');
 
         $this->db->begin();
         try {
@@ -429,6 +495,19 @@ class KasaHesap
                 "UPDATE kasa_banka SET guncel_bakiye = guncel_bakiye {$sign} :tutar WHERE id = :id AND company_id = :company_id",
                 [':tutar' => $h['tutar'], ':id' => $h['kasa_id'], ':company_id' => TenantContext::activeCompanyId()]
             );
+
+            // Virman (hesaplar arası transfer) iki hareketten oluşur; biri
+            // silinince karşı hesabın hareketi ve bakiyesi de geri alınmalı —
+            // eskiden yalnızca tek taraf geri alınıyor, toplam nakit bozuluyordu.
+            $karsi = $this->virmanKarsiHareketi($h);
+            if ($karsi) {
+                $this->db->update('kasa_hareketleri', ['silindi_mi' => 1], ['id' => (int)$karsi['id']]);
+                $karsiIsaret = ($karsi['islem_tipi'] === 'giris') ? '-' : '+';
+                $this->db->query(
+                    "UPDATE kasa_banka SET guncel_bakiye = guncel_bakiye {$karsiIsaret} :tutar WHERE id = :id AND company_id = :company_id",
+                    [':tutar' => $karsi['tutar'], ':id' => $karsi['kasa_id'], ':company_id' => TenantContext::activeCompanyId()]
+                );
+            }
 
             // Bu hareket bir cariye bağlıysa (tahsilat/ödeme), silinen tutarın
             // faturalara FIFO ile uyguladığı etkiyi de geri almak gerekir.
@@ -445,8 +524,10 @@ class KasaHesap
 
             $this->db->commit();
             return true;
-        } catch (\Exception $e) {
-            $this->db->rollBack();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
             throw $e;
         }
     }

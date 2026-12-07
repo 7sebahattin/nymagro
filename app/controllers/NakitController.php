@@ -49,7 +49,7 @@ final class NakitController extends Controller
                 'cari_id'       => !empty($_POST['cari_id']) ? (int)$_POST['cari_id'] : null,
                 'islem_tipi'    => $_POST['islem_tipi'], // 'giris' (tahsilat) | 'cikis' (ödeme)
                 'odeme_yontemi' => $odemeYontemi,
-                'tutar'         => (float)str_replace(',', '.', $_POST['tutar']),
+                'tutar'         => Tutar::coz($_POST['tutar'] ?? 0),
                 'aciklama'      => $_POST['aciklama'] ?? '',
                 'tarih'         => date('Y-m-d H:i:s', $tarihTs !== false ? $tarihTs : time()),
             ];
@@ -60,8 +60,8 @@ final class NakitController extends Controller
 
             $id = $this->model->hareketEkle($data);
             echo json_encode(['status' => 'success', 'message' => 'İşlem başarıyla kaydedildi.', 'id' => $id]);
-        } catch (Exception $e) {
-            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            echo json_encode(['status' => 'error', 'message' => $this->kullaniciHataMesaji($e)]);
         }
     }
 
@@ -341,7 +341,7 @@ final class NakitController extends Controller
 
             foreach ($ids as $id) {
                 if ($id <= 0) continue;
-                $amount = (float)str_replace([',', ' '], ['.', ''], (string)($amounts[$id] ?? 0));
+                $amount = Tutar::coz($amounts[$id] ?? 0);
                 if ($amount <= 0) continue;
 
                 try {
@@ -354,7 +354,7 @@ final class NakitController extends Controller
                     ], $this->currentUserId());
                     $saved++;
                 } catch (Throwable $e) {
-                    $hatalar[] = "Fatura #{$id}: " . $e->getMessage();
+                    $hatalar[] = "Fatura #{$id}: " . $this->kullaniciHataMesaji($e, 'Ödeme işlenemedi.');
                 }
             }
 
