@@ -1,4 +1,6 @@
-<?php /** @var string|null $error */ /** @var string $username */ /** @var string $next */ ?>
+<?php /** @var string|null $error */ /** @var string $username */ /** @var string $next */
+$tema = (($_COOKIE['nym_theme'] ?? '') === 'acik') ? 'acik' : 'koyu';
+?>
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -10,12 +12,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0d0d1a">
+  <meta name="theme-color" content="<?= $tema === 'acik' ? '#f1f5f9' : '#0b1120' ?>">
   <?= SiteIkon::etiketler('panel') ?>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="<?= varlik('/css/panel-ui.css') ?>">
 
@@ -25,7 +27,7 @@
       min-height: 100dvh; padding: 20px;
       position: relative; overflow: hidden;
       background:
-        radial-gradient(ellipse at 20% 20%, rgba(233,69,96,.14) 0%, transparent 55%),
+        radial-gradient(ellipse at 20% 20%, rgba(233,69,96,.12) 0%, transparent 55%),
         radial-gradient(ellipse at 80% 80%, rgba(15,155,142,.09) 0%, transparent 55%),
         var(--surface);
     }
@@ -36,26 +38,24 @@
       animation: pulse 4s ease-in-out infinite alternate;
       pointer-events: none; z-index: 0;
     }
-    .auth-orb-0 { width: 320px; height: 320px; background: rgba(233,69,96,.30); top: -80px; left: -60px;  animation-delay: 0s; }
-    .auth-orb-1 { width: 260px; height: 260px; background: rgba(15,155,142,.26); bottom: -70px; right: -50px; animation-delay: .8s; }
-    .auth-orb-2 { width: 190px; height: 190px; background: rgba(245,166,35,.18); top: 22%; right: 12%;    animation-delay: 1.6s; }
-    .auth-orb-3 { width: 150px; height: 150px; background: rgba(233,69,96,.20); bottom: 18%; left: 10%;   animation-delay: 2.4s; }
+    .auth-orb-0 { width: 320px; height: 320px; background: rgba(233,69,96,.24); top: -80px; left: -60px;  animation-delay: 0s; }
+    .auth-orb-1 { width: 260px; height: 260px; background: rgba(15,155,142,.20); bottom: -70px; right: -50px; animation-delay: .8s; }
+    .auth-orb-2 { width: 190px; height: 190px; background: rgba(245,166,35,.15); top: 22%; right: 12%;    animation-delay: 1.6s; }
+    .auth-orb-3 { width: 150px; height: 150px; background: rgba(233,69,96,.16); bottom: 18%; left: 10%;   animation-delay: 2.4s; }
 
     .auth-card {
       position: relative; z-index: 1;
       width: 100%; max-width: 400px;
-      background: rgba(255,255,255,.055);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(255,255,255,.11);
-      border-radius: 22px; padding: 36px 28px;
-      box-shadow: 0 32px 64px rgba(0,0,0,.45);
+      background: var(--card-bg);
+      border: 1px solid var(--border2);
+      border-radius: 20px; padding: 36px 28px;
+      box-shadow: 0 28px 60px rgba(0,0,0,.45);
       animation: fadeUp .45s cubic-bezier(.22,1,.36,1) both;
     }
     body[data-theme="acik"] .auth-card {
-      background: rgba(255,255,255,.86);
-      border-color: rgba(0,0,0,.08);
-      box-shadow: 0 32px 64px rgba(0,0,0,.14);
+      background: #ffffff;
+      border-color: var(--border);
+      box-shadow: 0 24px 54px rgba(15,23,42,.12);
     }
 
     .auth-logo {
@@ -68,20 +68,19 @@
     .auth-logo img { width: 100%; height: 100%; object-fit: contain; }
 
     .auth-title {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 28px; font-weight: 900; text-align: center; line-height: 1.2;
-      background: linear-gradient(135deg, var(--text), var(--accent));
-      -webkit-background-clip: text; background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-family: var(--font-sans);
+      font-size: 26px; font-weight: 800; text-align: center; line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text);
       margin-bottom: 6px;
     }
-    .auth-sub { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 26px; }
+    .auth-sub { text-align: center; font-size: 13.5px; color: var(--muted); margin-bottom: 26px; }
 
     .auth-row { margin-bottom: 15px; }
     .auth-row label {
       display: block; margin-bottom: 6px;
-      font-size: 11px; font-weight: 700; color: var(--muted);
-      text-transform: uppercase; letter-spacing: .5px;
+      font-size: 12px; font-weight: 700; color: var(--text2);
+      letter-spacing: .2px;
     }
     .auth-input-wrap { position: relative; }
     .auth-input-wrap > i.lead {
@@ -90,12 +89,12 @@
     }
     .auth-input {
       width: 100%; padding: 13px 14px 13px 40px;
-      background: var(--input-bg); border: 1px solid var(--border);
+      background: var(--input-bg); border: 1px solid var(--border2);
       border-radius: var(--rsm); color: var(--text);
-      font-family: inherit; font-size: 16px; outline: none;
-      transition: border-color .18s, background .18s;
+      font-family: inherit; font-size: 15px; outline: none;
+      transition: border-color .18s, box-shadow .18s;
     }
-    .auth-input:focus { border-color: var(--accent); background: var(--accent-soft); }
+    .auth-input:focus { border-color: var(--accent); background: var(--input-bg); box-shadow: 0 0 0 3px var(--accent-soft); }
     .auth-input::placeholder { color: var(--muted); }
 
     .toggle-pass {
@@ -113,10 +112,10 @@
     }
     .auth-remember {
       display: inline-flex; align-items: center; gap: 7px;
-      font-size: 12.5px; color: var(--text2); cursor: pointer;
+      font-size: 13px; color: var(--text2); cursor: pointer;
     }
     .auth-remember input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
-    .auth-forgot { font-size: 12.5px; color: var(--accent); font-weight: 600; }
+    .auth-forgot { font-size: 13px; color: var(--accent-text); font-weight: 600; }
     .auth-forgot:hover { text-decoration: underline; }
 
     .auth-submit { width: 100%; }
@@ -124,21 +123,21 @@
     .auth-foot {
       margin-top: 22px; padding-top: 18px;
       border-top: 1px solid var(--border);
-      font-size: 11.5px; color: var(--muted); text-align: center;
+      font-size: 12px; color: var(--muted); text-align: center;
     }
     .auth-back {
       display: inline-flex; align-items: center; gap: 6px;
-      font-size: 12px; color: var(--muted); margin-bottom: 18px;
+      font-size: 12.5px; font-weight: 600; color: var(--text2); margin-bottom: 18px;
     }
     .auth-back:hover { color: var(--text); }
 
     @media (max-width: 389.98px) {
       .auth-card { padding: 28px 20px; }
-      .auth-title { font-size: 24px; }
+      .auth-title { font-size: 22px; }
     }
   </style>
 </head>
-<body class="auth-body" data-theme="koyu">
+<body class="auth-body" data-theme="<?= $tema === 'acik' ? 'acik' : 'koyu' ?>">
 
 <div class="auth-orb auth-orb-0"></div>
 <div class="auth-orb auth-orb-1"></div>

@@ -70,7 +70,7 @@ $fmt = fn(float $n, string $pb = 'TRY') =>
   .h-item-title { font-size: 11px; color: var(--muted); text-align: center; margin-bottom: 5px; text-transform: uppercase; font-weight: 600; }
   .h-item-val { font-size: 13px; font-weight: 700; color: var(--text); }
   .h-item-val.negatif { color: var(--danger); }
-  .h-item-val.pozitif { color: #16a34a; }
+  .h-item-val.pozitif { color: var(--success); }
 
   .h-empty { font-size: 12px; color: var(--muted); font-style: italic; padding: 4px; }
 

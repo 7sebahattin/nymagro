@@ -47,7 +47,7 @@ $val = fn(string $k, string $def='') => htmlspecialchars($eski[$k] ?? $def, ENT_
 
     .totals-box { margin-top: 16px; border-top: 2px solid var(--border); padding-top: 12px; }
     .totals-row { display: flex; justify-content: flex-end; gap: 10px; font-size: 13px; margin-bottom: 6px; }
-    .totals-row.genel { font-size: 16px; font-weight: 800; color: #16a34a; border-top: 1px solid var(--border); padding-top: 8px; }
+    .totals-row.genel { font-size: 16px; font-weight: 800; color: var(--success); border-top: 1px solid var(--border); padding-top: 8px; }
 
     @media (max-width: 900px) { .panels-container { flex-direction: column; } .panel-left { max-width: 100%; } }
 </style>

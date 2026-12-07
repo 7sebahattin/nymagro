@@ -22,7 +22,7 @@ $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
     .company-info h2 { color: var(--text); margin: 0 0 5px; font-size: 24px; }
     .company-info p { margin: 2px 0; color: var(--text2); font-size: 13px; }
     .invoice-meta { text-align: right; }
-    .invoice-meta h3 { color: #16a34a; margin: 0 0 8px; font-size: 22px; }
+    .invoice-meta h3 { color: var(--success); margin: 0 0 8px; font-size: 22px; }
     .invoice-meta p { color: var(--text2); font-size: 13px; margin: 4px 0; }
     .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 22px; }
     .info-box { border: 1px solid var(--border); border-radius: 7px; padding: 13px 14px; }

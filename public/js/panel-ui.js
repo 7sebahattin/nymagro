@@ -189,7 +189,7 @@
     document.body.setAttribute('data-theme', tema);
 
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', tema === 'acik' ? '#f0f2f5' : '#0d0d1a');
+    if (meta) meta.setAttribute('content', tema === 'acik' ? '#f1f5f9' : '#0b1120');
 
     document.querySelectorAll('.js-tema i').forEach(function (i) {
       i.className = 'fa-solid ' + (tema === 'acik' ? 'fa-moon' : 'fa-sun');

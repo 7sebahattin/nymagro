@@ -54,7 +54,7 @@ foreach ($defaultCerts as $i => $cert) {
 .timeline::before{content:'';position:absolute;left:25px;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#0d623a,#d97a0c)}
 .tl-step{position:relative;padding-left:75px;padding-bottom:2.5rem}
 .tl-step:last-child{padding-bottom:0}
-.tl-num{position:absolute;left:0;top:0;width:54px;height:54px;border-radius:50%;background:var(--grad);color:#fff;font-family:'Manrope';font-weight:800;font-size:1.2rem;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px -10px rgba(13,98,58,.5);z-index:2}
+.tl-num{position:absolute;left:0;top:0;width:54px;height:54px;border-radius:50%;background:var(--grad);color:#fff;font-family:inherit;font-weight:800;font-size:1.2rem;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px -10px rgba(13,98,58,.5);z-index:2}
 .tl-content{background:#fff;border:1px solid rgba(13,98,58,.1);border-radius:18px;padding:1.6rem 1.8rem;box-shadow:0 10px 30px -16px rgba(6,40,26,.15)}
 .tl-content h3{margin:0 0 .5rem}
 .tl-content p{margin:0;color:var(--ink2)}

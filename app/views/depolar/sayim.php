@@ -4,7 +4,7 @@
  */
 ?>
 <style>
-  .page-container { padding: 20px; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--surface-2); min-height: 100vh; }
+  .page-container { padding: 20px; min-height: 100vh; }
   .sayim-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
   .sayim-header { background: #3a4a5a; color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
   .sayim-title { font-size: 15px; font-weight: 700; }

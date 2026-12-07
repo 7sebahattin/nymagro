@@ -25,38 +25,38 @@ $durumBadge = function(string $d): string {
 ?>
 <style>
   /* ── Panel başlıkları ── */
-  .phead { color:#fff; font-size:12px; font-weight:700; padding:10px 15px; border-radius:6px 6px 0 0; }
-  .phead-dark   { background:#4a5a6a; }
-  .phead-cyan   { background:#37a5d1; }
-  .phead-green  { background:#22c55e; }
-  .phead-orange { background:#f59e0b; }
+  .phead { color:#fff; font-size:12.5px; font-weight:700; padding:11px 15px; border-radius:10px 10px 0 0; letter-spacing:.02em; }
+  .phead-dark   { background:#1e293b; }
+  .phead-cyan   { background:#0369a1; }
+  .phead-green  { background:#15803d; }
+  .phead-orange { background:#b45309; }
 
   /* ── Tablolar ── */
-  .mini-table { width:100%; border-collapse:collapse; font-size:12px; }
-  .mini-table th { padding:8px 12px; background:var(--surface-2); color:var(--muted); font-weight:600; text-align:left; border-bottom:1px solid var(--border); }
-  .mini-table td { padding:9px 12px; border-bottom:1px solid var(--border); color:var(--text2); vertical-align:middle; }
+  .mini-table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+  .mini-table th { padding:9px 12px; background:var(--surface-2); color:var(--text); font-size:12px; font-weight:700; text-align:left; border-bottom:2px solid var(--border2); }
+  .mini-table td { padding:10px 12px; border-bottom:1px solid var(--border); color:var(--text); vertical-align:middle; }
   .mini-table tr:last-child td { border-bottom:none; }
   .mini-table tr:hover td { background:var(--surface-2); }
-  .no-data { padding:28px; text-align:center; color:var(--muted); font-size:13px; }
+  .no-data { padding:28px; text-align:center; color:var(--muted); font-size:13.5px; }
 
   /* ── Varlık / Borç kartları ── */
-  .card-title-muted { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; }
-  .card-title-val   { font-size:13px; font-weight:700; color:var(--text2); }
-  .progress-custom  { height:12px; border-radius:4px; background:var(--surface-2); margin-bottom:0; overflow:hidden; }
-  .progress-custom .bar { height:100%; border-radius:4px; transition:width .4s ease; }
+  .card-title-muted { font-size:12px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:.03em; }
+  .card-title-val   { font-size:14px; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums; }
+  .progress-custom  { height:12px; border-radius:6px; background:var(--surface-2); margin-bottom:0; overflow:hidden; }
+  .progress-custom .bar { height:100%; border-radius:6px; transition:width .4s ease; }
 
   /* ── Ürün stok listesi ── */
   .dash-section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; gap:10px; flex-wrap:wrap; }
-  .dash-section-head h3 { font-size:15px; font-weight:800; color:var(--text); margin:0; display:flex; align-items:center; gap:8px; }
-  .dash-section-head h3 i { color:var(--accent); }
-  .dash-section-head .dash-count { font-size:11.5px; color:var(--muted); font-weight:600; }
-  .dash-section-head .dash-count a { color:var(--accent); text-decoration:none; font-weight:700; margin-left:6px; }
+  .dash-section-head h3 { font-size:15.5px; font-weight:700; color:var(--text); margin:0; display:flex; align-items:center; gap:8px; }
+  .dash-section-head h3 i { color:var(--accent-text); }
+  .dash-section-head .dash-count { font-size:12.5px; color:var(--muted); font-weight:600; }
+  .dash-section-head .dash-count a { color:var(--accent-text); text-decoration:none; font-weight:700; margin-left:6px; }
 
   .dash-action-wrap { position:relative; }
   .dash-action-btn {
     display:flex; align-items:center; gap:8px; padding:10px 16px;
     border-radius:var(--rsm); background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff;
-    font-size:12.5px; font-weight:700; border:none; cursor:pointer;
+    font-size:13px; font-weight:700; border:none; cursor:pointer;
   }
   .dash-action-btn i.chev { font-size:10px; transition:transform .2s; }
   .dash-action-wrap:hover .dash-action-btn i.chev,
@@ -72,31 +72,32 @@ $durumBadge = function(string $d): string {
   .dash-action-wrap:focus-within .dash-action-menu { opacity:1; visibility:visible; transform:translateY(0); }
   .dash-action-menu a {
     display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px;
-    font-size:12.5px; font-weight:600; color:var(--text2); text-decoration:none;
+    font-size:13px; font-weight:600; color:var(--text2); text-decoration:none;
   }
-  .dash-action-menu a i { width:18px; text-align:center; color:var(--accent); }
-  .dash-action-menu a:hover { background:var(--card-bg); color:var(--text); }
+  .dash-action-menu a i { width:18px; text-align:center; color:var(--accent-text); }
+  .dash-action-menu a:hover { background:var(--surface-2); color:var(--text); }
 
-  .dash-urun-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:12px; margin-bottom:26px; }
+  .dash-urun-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(156px,1fr)); gap:12px; margin-bottom:26px; }
   .dash-urun-card {
     display:flex; flex-direction:column; gap:9px; padding:14px;
     background:var(--card-bg); border:1px solid var(--border); border-radius:var(--rsm);
+    box-shadow:var(--shadow-card);
     text-decoration:none; transition:all .18s ease; position:relative;
   }
   .dash-urun-card:hover {
     border-color:var(--accent); background:var(--accent-soft);
-    box-shadow:0 10px 26px var(--glow); transform:translateY(-2px);
+    box-shadow:0 8px 22px var(--glow); transform:translateY(-2px);
   }
-  .dash-urun-ico { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:14px; background:var(--surface-2); color:var(--accent); }
-  .dash-urun-ico.warn { color:var(--warning); background:rgba(243,156,18,.14); }
-  .dash-urun-ico.danger { color:var(--danger); background:rgba(231,76,60,.14); }
-  .dash-urun-name { font-size:12.5px; font-weight:700; color:var(--text); line-height:1.3; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; min-height:32px; }
-  .dash-urun-meta { display:flex; justify-content:space-between; align-items:baseline; font-size:11px; color:var(--muted); gap:6px; }
+  .dash-urun-ico { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:14px; background:var(--surface-2); color:var(--accent-text); }
+  .dash-urun-ico.warn { color:var(--warning); background:rgba(245,158,11,.16); }
+  .dash-urun-ico.danger { color:var(--danger); background:rgba(239,68,68,.16); }
+  .dash-urun-name { font-size:13px; font-weight:700; color:var(--text); line-height:1.35; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; min-height:34px; }
+  .dash-urun-meta { display:flex; justify-content:space-between; align-items:baseline; font-size:12px; color:var(--text2); gap:6px; font-variant-numeric:tabular-nums; }
   .dash-urun-stok { font-weight:700; color:var(--text2); }
   .dash-urun-stok.warn { color:var(--warning); }
   .dash-urun-stok.danger { color:var(--danger); }
-  .dash-urun-fiyat { font-size:12.5px; font-weight:800; color:var(--text2); white-space:nowrap; }
-  .dash-urun-empty { grid-column:1/-1; padding:30px; text-align:center; color:var(--muted); font-size:13px; background:var(--card-bg); border:1px dashed var(--border); border-radius:var(--rsm); }
+  .dash-urun-fiyat { font-size:13px; font-weight:700; color:var(--text); white-space:nowrap; }
+  .dash-urun-empty { grid-column:1/-1; padding:30px; text-align:center; color:var(--muted); font-size:13.5px; background:var(--card-bg); border:1px dashed var(--border2); border-radius:var(--rsm); }
 
   /* ── 6'lı özet kart ızgarası ── */
   .dash-grid6 { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; align-items:start; }

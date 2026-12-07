@@ -24,69 +24,71 @@ $dateTr = static function($value): string {
 ?>
 
 <style>
-.ext-page{background:var(--card-bg);min-height:calc(100vh - 104px);padding-bottom:24px}
-.ext-back{display:inline-flex;align-items:center;gap:8px;background:#52b9d7;color:#fff;text-decoration:none;border-radius:4px;padding:10px 14px;font-weight:800;font-size:13px;box-shadow:0 5px 12px rgba(15,23,42,.16);margin-bottom:20px}
-.ext-back:hover{color:#fff;filter:brightness(1.04)}
-.ext-panel{border-radius:2px;overflow:hidden;border:1px solid var(--border);background:var(--card-bg)}
-.ext-head{background:#357db7;color:#fff;padding:16px;font-size:14px;font-weight:900;text-transform:uppercase}
-.ext-filter{display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 16px;flex-wrap:wrap}
-.ext-filter label{font-size:13px;color:var(--muted);margin-right:12px}
-.ext-filter input{height:34px;border:1px solid var(--border2);border-radius:4px;padding:6px 12px;min-width:170px;color:var(--text2)}
-.ext-filter span{height:34px;display:inline-flex;align-items:center;border:1px solid var(--border2);border-radius:3px;padding:0 12px;color:var(--muted);background:var(--surface-2)}
-.ext-filter button{height:34px;border:0;border-radius:4px;background:#d84a43;color:#fff;font-weight:800;padding:0 14px;font-size:13px}
-.ext-summary{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:30px;padding:0 16px 20px}
-.ext-card{height:60px;border-radius:4px;color:#fff;display:grid;grid-template-columns:76px 1fr;align-items:center;overflow:hidden}
-.ext-card i{font-size:32px;text-align:center;color:rgba(255,255,255,.9)}
-.ext-card-body{text-align:center;padding-right:18px}
-.ext-card-title{font-size:12px;font-weight:800;margin-bottom:6px}
-.ext-card-value{font-size:18px;font-weight:500}
-.ext-red{background:#ff7f73}.ext-blue{background:#58b7dd}.ext-green{background:#61cda1}
-.ext-tools{display:flex;gap:14px;padding:0 16px 20px;flex-wrap:wrap}
-.ext-tool{border:0;border-radius:4px;color:#fff;font-weight:800;font-size:13px;padding:9px 13px;box-shadow:0 5px 12px rgba(15,23,42,.2);text-decoration:none}
-.ext-tool:hover{color:#fff;filter:brightness(1.04)}.ext-tool.green{background:#41ad46}.ext-tool.orange{background:#f0a33a}.ext-tool.dark{background:#334155}
-.ext-table-wrap{padding:0 16px 22px;overflow:auto}
-.ext-table{width:100%;border-collapse:collapse;min-width:980px;font-size:11px}
-.ext-table th{background:rgba(59,130,246,.15);color:var(--info);border:1px solid var(--border);font-weight:900;text-align:left;padding:11px 10px}
-.ext-table td{border:1px solid #d6dde4;color:var(--text2);padding:10px;vertical-align:top}
-.ext-table .num{text-align:right;white-space:nowrap}
-.ext-empty{text-align:center;color:var(--muted);padding:22px}
+.ext-page{min-height:calc(100vh - 104px);padding-bottom:24px}
+.ext-back{display:inline-flex;align-items:center;gap:8px;background:#0369a1;color:#fff;text-decoration:none;border-radius:8px;padding:9px 15px;font-weight:700;font-size:13.5px;box-shadow:0 2px 8px rgba(3,105,161,.22);margin-bottom:18px;transition:filter .15s}
+.ext-back:hover{color:#fff;filter:brightness(1.08)}
+.ext-panel{border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);background:var(--card-bg);box-shadow:var(--shadow-card)}
+.ext-head{background:#1e3a5f;color:#fff;padding:15px 20px;font-size:14.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.ext-filter{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 20px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.ext-filter label{font-size:13.5px;font-weight:600;color:var(--text2);margin-right:6px}
+.ext-filter input{height:38px;border:1px solid var(--border2);border-radius:7px;padding:6px 12px;min-width:170px;color:var(--text);font-size:13.5px}
+.ext-filter span{height:38px;display:inline-flex;align-items:center;border:1px solid var(--border2);border-radius:7px;padding:0 12px;color:var(--text2);font-weight:600;background:var(--surface-2)}
+.ext-filter button{height:38px;border:0;border-radius:7px;background:#c81e1e;color:#fff;font-weight:700;padding:0 16px;font-size:13.5px;cursor:pointer;transition:filter .15s}
+.ext-filter button:hover{filter:brightness(1.08)}
+.ext-summary{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:18px;padding:18px 20px}
+.ext-card{min-height:74px;border-radius:10px;color:#fff;display:grid;grid-template-columns:68px 1fr;align-items:center;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.14)}
+.ext-card i{font-size:28px;text-align:center;color:rgba(255,255,255,.95)}
+.ext-card-body{text-align:center;padding:10px 18px 10px 0}
+.ext-card-title{font-size:12.5px;font-weight:700;letter-spacing:.02em;opacity:.96;margin-bottom:4px}
+.ext-card-value{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.ext-red{background:#c81e1e}.ext-blue{background:#0369a1}.ext-green{background:#047857}
+.ext-tools{display:flex;gap:10px;padding:0 20px 18px;flex-wrap:wrap}
+.ext-tool{border:0;border-radius:7px;color:#fff;font-weight:700;font-size:13px;padding:9px 14px;box-shadow:0 2px 8px rgba(15,23,42,.15);text-decoration:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:filter .15s}
+.ext-tool:hover{color:#fff;filter:brightness(1.08)}.ext-tool.green{background:#15803d}.ext-tool.orange{background:#b45309}.ext-tool.dark{background:#334155}
+.ext-table-wrap{padding:0 20px 22px;overflow:auto}
+.ext-table{width:100%;border-collapse:collapse;min-width:980px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.ext-table th{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-bottom:2px solid var(--border2);font-weight:700;font-size:12.5px;text-align:left;padding:11px 12px;white-space:nowrap}
+.ext-table td{border:1px solid var(--border);color:var(--text);padding:11px 12px;vertical-align:middle;line-height:1.45}
+.ext-table tbody tr:hover td{background:var(--surface-2)}
+.ext-table .num{text-align:right;white-space:nowrap;font-weight:600}
+.ext-empty{text-align:center;color:var(--muted);padding:26px;font-size:14px}
 .ext-print-head{display:none}
-.ext-tool.wa{background:#25d366}
+.ext-tool.wa{background:#15803d}
 .ext-tool:disabled{opacity:.7;cursor:wait}
 /* WhatsApp görseli: ekran dışında, açık temalı ekstre kartı (html2canvas ile resme çevrilir) */
-.ext-share{position:fixed;left:-20000px;top:0;width:960px;background:#fff;color:#1e293b;padding:28px 28px 22px;font-family:inherit;box-sizing:border-box}
-.ext-share-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:3px solid #357db7;padding-bottom:14px;margin-bottom:16px}
-.ext-share-firma{font-size:13px;font-weight:800;color:#357db7;text-transform:uppercase;letter-spacing:.3px}
-.ext-share-title{font-size:20px;font-weight:900;color:#0f172a;margin-top:4px}
-.ext-share-cari{font-size:15px;font-weight:700;color:#334155;margin-top:2px}
-.ext-share-meta{text-align:right;font-size:12px;color:#475569;line-height:1.6;white-space:nowrap}
+.ext-share{position:fixed;left:-20000px;top:0;width:960px;background:#fff;color:#0f172a;padding:28px 28px 22px;font-family:inherit;box-sizing:border-box}
+.ext-share-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:3px solid #1e3a5f;padding-bottom:14px;margin-bottom:16px}
+.ext-share-firma{font-size:13px;font-weight:800;color:#1e3a5f;text-transform:uppercase;letter-spacing:.3px}
+.ext-share-title{font-size:20px;font-weight:800;color:#0f172a;margin-top:4px}
+.ext-share-cari{font-size:15px;font-weight:700;color:#1e293b;margin-top:2px}
+.ext-share-meta{text-align:right;font-size:12.5px;color:#334155;line-height:1.6;white-space:nowrap}
 .ext-share-meta b{color:#0f172a}
 .ext-share-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
-.ext-share-sum div{border-radius:6px;color:#fff;padding:10px 12px;text-align:center}
-.ext-share-sum small{display:block;font-size:11px;font-weight:800;opacity:.95}
+.ext-share-sum div{border-radius:8px;color:#fff;padding:11px 12px;text-align:center}
+.ext-share-sum small{display:block;font-size:11.5px;font-weight:700;opacity:.96}
 .ext-share-sum strong{display:block;font-size:18px;font-weight:700;margin-top:2px}
-.ext-share .ext-table{min-width:0;width:100%;font-size:12px}
-.ext-share .ext-table th{background:#e8f0f8;color:#1e3a5f;border:1px solid #c5d3e0;padding:8px}
-.ext-share .ext-table td{background:#fff;color:#1e293b;border:1px solid #d6dde4;padding:7px 8px}
+.ext-share .ext-table{min-width:0;width:100%;font-size:12.5px}
+.ext-share .ext-table th{background:#e8f0f8;color:#0f172a;border:1px solid #cbd5e1;padding:8px 10px}
+.ext-share .ext-table td{background:#fff;color:#0f172a;border:1px solid #cbd5e1;padding:8px 10px}
 .ext-share .ext-table tbody tr:nth-child(even) td{background:#f8fafc}
 .ext-share .ext-table tbody tr:last-child td{font-weight:700}
-.ext-share-foot{display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-top:12px}
+.ext-share-foot{display:flex;justify-content:space-between;font-size:11.5px;color:#475569;margin-top:12px}
 /* Önizleme penceresi */
-.ext-wa-modal{position:fixed;inset:0;background:rgba(2,6,23,.7);z-index:2000;display:none;align-items:center;justify-content:center;padding:16px}
+.ext-wa-modal{position:fixed;inset:0;background:rgba(2,6,23,.72);z-index:2000;display:none;align-items:center;justify-content:center;padding:16px}
 .ext-wa-modal.open{display:flex}
-.ext-wa-box{background:var(--card-bg);color:var(--text2);border:1px solid var(--border);border-radius:8px;width:min(760px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
-.ext-wa-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);font-weight:800}
-.ext-wa-head i{color:#25d366}
-.ext-wa-close{background:none;border:0;color:var(--muted);font-size:20px;line-height:1}
+.ext-wa-box{background:var(--ink);color:var(--text);border:1px solid var(--border2);border-radius:12px;width:min(760px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
+.ext-wa-head{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border);font-weight:700;color:var(--text)}
+.ext-wa-head i{color:var(--success)}
+.ext-wa-close{background:none;border:0;color:var(--text2);font-size:22px;line-height:1;cursor:pointer}
 .ext-wa-body{padding:14px 16px;overflow:auto}
-.ext-wa-body img{width:100%;border:1px solid var(--border);border-radius:4px;background:#fff}
-.ext-wa-phone{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;flex-wrap:wrap}
-.ext-wa-phone input{height:34px;border:1px solid var(--border2);border-radius:4px;padding:6px 10px;color:var(--text2);background:transparent;min-width:200px;flex:1}
-.ext-wa-note{font-size:12px;color:var(--muted);margin-top:10px}
+.ext-wa-body img{width:100%;border:1px solid var(--border);border-radius:6px;background:#fff}
+.ext-wa-phone{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13.5px;font-weight:600;color:var(--text2);flex-wrap:wrap}
+.ext-wa-phone input{height:38px;border:1px solid var(--border2);border-radius:7px;padding:6px 10px;color:var(--text);background:var(--input-bg);min-width:200px;flex:1}
+.ext-wa-note{font-size:12.5px;color:var(--muted);margin-top:10px}
 .ext-wa-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--border)}
 @media(max-width:760px){
   .ext-filter{justify-content:flex-start}.ext-filter input{min-width:0;width:calc(50% - 24px)}
-  .ext-summary{grid-template-columns:1fr;gap:12px}.ext-tools{gap:8px}.ext-tool{flex:1;text-align:center}
+  .ext-summary{grid-template-columns:1fr;gap:12px}.ext-tools{gap:8px}.ext-tool{flex:1;text-align:center;justify-content:center}
 }
 @media print{
   @page{size:landscape;margin:8mm}
@@ -214,9 +216,9 @@ $dateTr = static function($value): string {
     </div>
   </div>
   <div class="ext-share-sum">
-    <div style="background:#ff7f73"><small>Toplam Borç</small><strong><?= $money($toplamBorc) ?> TL</strong></div>
-    <div style="background:#58b7dd"><small>Toplam Alacak</small><strong><?= $money($toplamAlacak) ?> TL</strong></div>
-    <div style="background:#41b883"><small>Bakiye</small><strong><?= $money($bakiye) ?> TL</strong></div>
+    <div style="background:#c81e1e"><small>Toplam Borç</small><strong><?= $money($toplamBorc) ?> TL</strong></div>
+    <div style="background:#0369a1"><small>Toplam Alacak</small><strong><?= $money($toplamAlacak) ?> TL</strong></div>
+    <div style="background:#047857"><small>Bakiye</small><strong><?= $money($bakiye) ?> TL</strong></div>
   </div>
   <div id="extShareTable"></div>
   <div class="ext-share-foot">

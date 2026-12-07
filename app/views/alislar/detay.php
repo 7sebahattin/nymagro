@@ -53,7 +53,7 @@ $companyLogoUrl = $companyLogoPath !== '' && !empty($company['id']) ? BASE_URL .
     .totals-area { padding: 20px 24px; text-align: right; font-size: 12px; color: var(--muted); line-height: 2; }
     .totals-area .val { color: var(--text2); display: inline-block; width: 120px; text-align: right; }
     .grand-total { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
-    .grand-total .val { color: #16a34a; font-size: 18px; }
+    .grand-total .val { color: var(--success); font-size: 18px; }
 
     .purchase-print-area { display: block; }
     .purchase-print-title { display: none; }

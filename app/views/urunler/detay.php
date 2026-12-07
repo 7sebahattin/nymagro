@@ -12,7 +12,7 @@ $fmt = fn($n) => number_format((float)$n, 2, ',', '.');
 <style>
   /* Base & Layout */
   *, *::before, *::after { box-sizing: border-box; }
-  .page-container { font-family: 'Segoe UI', system-ui, sans-serif; }
+  .page-container { font-family: inherit; }
   
   /* Flash Messages */
   .alert { padding: 12px 18px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
