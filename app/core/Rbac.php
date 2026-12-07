@@ -554,6 +554,10 @@ final class Rbac
         'NakitController::gelen_e_faturalar_create' => 'CREATE',
         'NakitController::gelen_e_faturalar_delete' => 'DELETE',
         'NakitController::kaydet'       => 'CREATE',
+        // Özel depodaki dosyaların indirme uçları: yalnızca görüntüleme izni (aksiyon adı
+        // sınıflandırıcıya bırakılmaz; ayrıca controller içinde şirket/cari izni doğrulanır).
+        'DokumanController::indir'      => 'VIEW',
+        'MasrafController::belgeIndir'  => 'VIEW',
         'UserController::durum'         => 'DISABLE',
         'UserController::sifre_sifirla' => 'PASSWORD_RESET',
     ];

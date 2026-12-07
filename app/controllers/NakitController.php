@@ -2,6 +2,7 @@
 /**
  * Controller: NakitController
  */
+require_once CORE_PATH . '/OzelDosya.php';
 require_once MODELS_PATH . '/Nakit.php';
 require_once MODELS_PATH . '/GelenEFatura.php';
 require_once MODELS_PATH . '/KasaHesap.php';
@@ -107,6 +108,7 @@ final class NakitController extends Controller
                 'onizleme' => $this->gelenEFaturaOnizleme(),
                 'kaydet' => $this->gelenEFaturaImportKaydet(),
                 'detay' => $this->gelenEFaturaDetay((int)$id),
+                'pdf' => $this->gelenEFaturaPdfIndir((int)$id),
                 'pdf-yukle' => $this->gelenEFaturaPdfYukle((int)$id),
                 'odeme-ekle' => $this->gelenEFaturaOdemeEkle((int)$id),
                 'not-ekle' => $this->gelenEFaturaNotEkle((int)$id),
@@ -141,7 +143,7 @@ final class NakitController extends Controller
 
     /** gelen_e_faturalar() içinde ayrı bir dal olarak işlenen alt aksiyonlar (liste/export hariç). */
     private const GELEN_EFATURA_ALT_AKSIYONLAR = [
-        'yeni', 'toplu-yukle', 'onizleme', 'kaydet', 'detay', 'pdf-yukle',
+        'yeni', 'toplu-yukle', 'onizleme', 'kaydet', 'detay', 'pdf', 'pdf-yukle',
         'odeme-ekle', 'not-ekle', 'toplu-odeme', 'toplu-not', 'iptal',
     ];
 
@@ -478,16 +480,36 @@ final class NakitController extends Controller
             throw new RuntimeException('Sadece PDF dosyası yüklenebilir.');
         }
 
-        $dir = 'public/uploads/gelen-efaturalar';
-        if (!is_dir($dir)) {
-            mkdir($dir, 0775, true);
+        // Web kökü dışındaki özel depoya, rastgele adla yazılır (storage/private).
+        $goreli = OzelDosya::kaydet(
+            (string)$file['tmp_name'],
+            OzelDosya::TUR_EFATURA,
+            [TenantContext::activeCompanyId()],
+            'pdf'
+        );
+        try {
+            $this->gelenEFatura->pdfGuncelle($invoiceId, $goreli);
+        } catch (Throwable $e) {
+            OzelDosya::sil($goreli);
+            throw $e;
         }
-        $fileName = 'gef-' . $invoiceId . '-' . date('YmdHis') . '-' . bin2hex(random_bytes(4)) . '.pdf';
-        $target = $dir . '/' . $fileName;
-        if (!move_uploaded_file($file['tmp_name'], $target)) {
-            throw new RuntimeException('PDF güvenli klasöre taşınamadı.');
+    }
+
+    /**
+     * Gelen e-fatura PDF'ini yetki (NAKIT_VIEW, Rbac) + aktif şirket/dönem kontrolüyle sunar.
+     * Eski kayıtlar ('public/uploads/...', 'public/public/uploads/...') geriye uyumlu bulunur.
+     */
+    private function gelenEFaturaPdfIndir(int $id): void
+    {
+        $fatura = $id > 0 ? $this->gelenEFatura->detay($id) : null;
+        $yol = $fatura && !empty($fatura['pdf_path'])
+            ? OzelDosya::coz((string)$fatura['pdf_path'], OzelDosya::TUR_EFATURA)
+            : null;
+        if ($yol === null) {
+            OzelDosya::bulunamadi();
         }
-        $this->gelenEFatura->pdfGuncelle($invoiceId, $target);
+        $ad = preg_replace('/[^A-Za-z0-9._-]+/', '_', (string)($fatura['fis_fatura_no'] ?? '')) ?: ('gelen-efatura-' . $id);
+        OzelDosya::sun($yol, $ad . '.pdf');
     }
 
     private function currentUserId(): ?int

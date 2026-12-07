@@ -174,6 +174,24 @@ Garanti Edilen İçerik (`Ad|Yüzde` formatında, satır satır), Uygulama Dozu
 Sunucuda **korunması gerekenler** (üzerine yazmayın):
 - `app/config/config.php` — veritabanı bilgileri
 - `public/uploads/` — yüklenmiş görseller
+- `storage/private/` — cari dokümanları, masraf belgeleri ve gelen e-fatura PDF'leri
+  (web kökü dışı; yalnızca yetkili indirme uçlarından sunulur, FTP dağıtımı bu dizini silmez).
+  Sunucuda `storage/` klasörünün web sunucusu kullanıcısı tarafından yazılabilir olması gerekir.
+
+### Dosya göçü (eski sürümden yükseltme)
+
+Eski sürümler bu üç türün dosyalarını `public/uploads/cari-dokumanlar|masraflar|gelen-efaturalar`
+(e-fatura PDF'leri hatalı olarak `public/public/uploads/...`) altında, girişsiz erişilebilir
+şekilde saklıyordu. Yeni sürüm bu eski dosyaları da sunmaya devam eder; ancak herkese açık
+kalmamaları için SSH ile bir kez göç betiğini çalıştırın:
+
+```
+php tools/ozel_dosya_goc.php            # önce dry-run: ne taşınacak, neler taşınamayacak
+php tools/ozel_dosya_goc.php --uygula   # dosyaları storage/private'a taşır, DB yollarını günceller
+```
+
+Betik tekrar çalıştırılabilir. DB'de kaydı bulunamayan (sahipsiz) eski dosyaları taşımaz,
+yalnızca listeler; bunları elle inceleyip silin. Site görsellerine (logo, ürün, favicon) dokunmaz.
 
 ---
 
