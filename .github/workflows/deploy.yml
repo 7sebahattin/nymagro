@@ -218,6 +218,20 @@ jobs:
             echo "::warning::GERÇEK YÜKLEME — '$HEDEF' dizininde depoda olmayan dosyalar SİLİNECEK."
           fi
 
+      # Sunucudaki PHP OPcache, üzerine yazılan .php dosyalarının ESKİ
+      # derlenmiş hâllerini bir süre çalıştırmaya devam ediyor; yeni eklenen
+      # dosyalar ise hemen taze derleniyor → yeni ve eski kod karışıp fatal
+      # hata veriyor (ör. "cannot extend final class SatisController").
+      # Her yüklemede rastgele bir anahtar üretilir, app/deploy-anahtar.txt
+      # olarak gönderilir (app/ web'e kapalı) ve yüklemeden sonra
+      # public/opcache-sifirla.php'ye POST edilerek OPcache temizlenir.
+      - name: OPcache sıfırlama anahtarı üret
+        run: |
+          anahtar="$(openssl rand -hex 32)"
+          echo "::add-mask::$anahtar"
+          printf '%s' "$anahtar" > app/deploy-anahtar.txt
+          echo "OPCACHE_ANAHTAR=$anahtar" >> "$GITHUB_ENV"
+
       - name: Dosyaları gönder
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -248,6 +262,25 @@ jobs:
             public/public/uploads/**
             public/error_log
             **/*.log
+
+      - name: OPcache'i sıfırla
+        if: ${{ !inputs.dry_run }}
+        env:
+          SITE: ${{ vars.SITE_URL || 'https://nymagro.com' }}
+        run: |
+          for deneme in 1 2 3 4; do
+            kod=$(curl -sS -o /tmp/opcache.json -w '%{http_code}' --max-time 30 \
+              -A 'nymagro-deploy' -X POST --data-urlencode "anahtar=$OPCACHE_ANAHTAR" \
+              "${SITE%/}/opcache-sifirla.php" || echo 000)
+            echo "Deneme $deneme: HTTP $kod — $(cat /tmp/opcache.json 2>/dev/null)"
+            if [ "$kod" = "200" ]; then
+              echo "OPcache sıfırlandı." 
+              exit 0
+            fi
+            sleep $((deneme * 5))
+          done
+          echo "::error::OPcache sıfırlanamadı — sunucu bir süre ESKİ PHP kodunu çalıştırabilir. ${SITE%/}/opcache-sifirla.php yanıtını kontrol edin."
+          exit 1
 
       - name: Özet
         run: |

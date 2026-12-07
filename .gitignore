@@ -42,3 +42,6 @@ desktop.ini
 
 # Sunucuya ozel yapilandirma (config.example.php kopyalanarak olusturulur)
 app/config/config.php
+
+# Dağıtım sırasında üretilen OPcache sıfırlama anahtarı (bkz. .github/workflows/deploy.yml)
+app/deploy-anahtar.txt
