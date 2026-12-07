@@ -12,7 +12,28 @@
 
 require_once __DIR__ . '/SatisController.php';
 
-final class IrsaliyeController extends SatisController
-{
-    protected ?string $sabitTip = 'irsaliye';
+// OPcache koruması: sunucu SatisController'ın eski (final, $sabitTip'siz)
+// derlenmiş hâlini çalıştırıyorsa bu sınıf tanımlanamaz (fatal). Önce
+// ilgili dosyaları önbellekten düşürüp isteği yeniler (bkz. EskiKodKorumasi).
+if (!property_exists('SatisController', 'sabitTip')) {
+    require_once CORE_PATH . '/EskiKodKorumasi.php';
+    EskiKodKorumasi::tazele([
+        CONTROLLERS_PATH . '/SatisController.php',
+        CORE_PATH . '/Router.php',
+        CORE_PATH . '/Rbac.php',
+        VIEWS_PATH . '/layout/main.php',
+        VIEWS_PATH . '/satislar/index.php',
+        VIEWS_PATH . '/satislar/ekle.php',
+        VIEWS_PATH . '/satislar/detay.php',
+        VIEWS_PATH . '/satislar/duzenle.php',
+    ]);
+}
+
+// Koşullu tanım: sınıf bağlama (extends) yukarıdaki kontrolden SONRA,
+// çalışma anında yapılsın diye.
+if (!class_exists('IrsaliyeController', false)) {
+    final class IrsaliyeController extends SatisController
+    {
+        protected ?string $sabitTip = 'irsaliye';
+    }
 }
