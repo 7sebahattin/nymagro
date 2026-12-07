@@ -132,6 +132,7 @@ final class UrunController extends Controller
 
         $offset     = ($sayfa - 1) * $limit;
         $toplam     = $this->urun->say($arama, $tipFlt, $katFlt, $markaFlt);
+        $ozet       = $this->urun->listeOzeti($arama, $tipFlt, $katFlt, $markaFlt);
         $sayfaSayisi = (int)ceil($toplam / $limit);
         $urunler    = $this->urun->listele($arama, $tipFlt, $katFlt, $markaFlt, $limit, $offset);
         $kategoriler = $this->urun->kategoriler();
@@ -140,6 +141,7 @@ final class UrunController extends Controller
         $this->view('urunler/index', [
             'urunler'     => $urunler,
             'toplam'      => $toplam,
+            'ozet'        => $ozet,
             'arama'       => $arama,
             'tipFlt'      => $tipFlt,
             'katFlt'      => $katFlt,
@@ -174,6 +176,11 @@ final class UrunController extends Controller
                 $eski['barkod'] = '';
                 // Mevcut stok miktarını kopyalamıyoruz, yeni ürün 0 stokla başlar
                 $eski['stok_miktari'] = 0;
+            }
+        } else {
+            $gelenTip = trim((string)($_GET['tip'] ?? ''));
+            if (in_array($gelenTip, Urun::TIPLER, true)) {
+                $eski['tip'] = $gelenTip;
             }
         }
 
