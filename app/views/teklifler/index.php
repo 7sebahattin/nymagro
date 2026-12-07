@@ -134,11 +134,12 @@ $durumRenk = [
       overflow: hidden;
     }
     .sales-table { width: 100%; border-collapse: collapse; }
-    .sales-table thead tr { background: #1e293b; }
+    .sales-table thead tr { background: var(--surface-2); }
     .sales-table thead th {
-      padding: 11px 14px; font-size: 12.5px; font-weight: 600;
-      color: var(--muted); white-space: nowrap;
-      border-right: 1px solid rgba(255,255,255,.06);
+      padding: 11px 14px; font-size: 12.5px; font-weight: 700;
+      color: var(--text); white-space: nowrap;
+      border-bottom: 2px solid var(--border2);
+      border-right: 1px solid var(--border);
     }
     .sales-table thead th:last-child { border-right: none; }
     .th-sort { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; user-select: none; }

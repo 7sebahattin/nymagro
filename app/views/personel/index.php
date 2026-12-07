@@ -8,7 +8,7 @@ $money = fn($v) => number_format((float)$v, 2, ',', '.') . ' TL';
 .personel-actions { display:flex; gap:8px; flex-wrap:wrap; }
 .p-btn { display:inline-flex; align-items:center; gap:6px; border:0; border-radius:6px; padding:8px 12px; background:#1e293b; color:#fff; text-decoration:none; font-size:13px; font-weight:700; }
 .p-btn.red { background:#dc2626; }
-.p-btn.green { background:var(--success); }
+.p-btn.green { background:#15803d; }
 .p-note { background:rgba(59,130,246,.15); border:1px solid #bfdbfe; color:var(--info); padding:12px; border-radius:8px; font-size:13px; }
 .p-alert { border-radius:8px; padding:10px 12px; font-size:13px; font-weight:700; }
 .p-alert.success { background:rgba(46,204,113,.15); border:1px solid #86efac; color:var(--success); }
