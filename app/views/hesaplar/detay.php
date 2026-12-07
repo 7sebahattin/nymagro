@@ -90,24 +90,24 @@ $tipLabel = [
   .hrk-table { width: 100%; border-collapse: collapse; }
   .hrk-table thead tr { background: var(--surface-2); }
   .hrk-table thead th {
-    padding: 9px 12px; font-size: 12px; font-weight: 700; color: var(--text2);
-    border-bottom: 2px solid var(--border); white-space: nowrap; text-align: left;
+    padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--text);
+    border-bottom: 2px solid var(--border2); white-space: nowrap; text-align: left;
   }
   .hrk-table tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
   .hrk-table tbody tr:hover { background: var(--surface-2); }
-  .hrk-table tbody td { padding: 9px 12px; font-size: 13px; color: var(--text2); vertical-align: middle; }
+  .hrk-table tbody td { padding: 10px 12px; font-size: 13.5px; color: var(--text); vertical-align: middle; }
   .txt-right { text-align: right !important; }
-  .txt-green { color: #16a34a; font-weight: 600; }
+  .txt-green { color: var(--success); font-weight: 600; }
   .txt-red   { color: var(--danger); font-weight: 600; }
   .txt-gray  { color: var(--muted); }
 
   .badge-tip {
-    display: inline-block; padding: 2px 8px; border-radius: 4px;
-    font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    display: inline-block; padding: 3px 9px; border-radius: 5px;
+    font-size: 11.5px; font-weight: 700; white-space: nowrap;
   }
-  .badge-giris   { background: rgba(46,204,113,.15); color: #16a34a; }
-  .badge-cikis   { background: rgba(231,76,60,.15); color: var(--danger); }
-  .badge-transfer { background: rgba(243,156,18,.15); color: var(--warning); }
+  .badge-giris   { background: rgba(34,197,94,.16); color: var(--success); }
+  .badge-cikis   { background: rgba(239,68,68,.16); color: var(--danger); }
+  .badge-transfer { background: rgba(245,158,11,.16); color: var(--warning); }
 
   .btn-islem {
     font-size: 12px; padding: 4px 10px; background: var(--surface-2);

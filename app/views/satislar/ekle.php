@@ -19,9 +19,9 @@ $err = function(string $k) use ($hatalar): string {
   .top-action-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
   .top-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border:none; border-radius:5px; font-size:13px; font-weight:600; color:#fff; cursor:pointer; text-decoration:none; transition:filter .15s,transform .1s; box-shadow:0 2px 4px rgba(0,0,0,.15); }
   .top-btn:hover { filter:brightness(1.1); transform:translateY(-1px); color:#fff; }
-  .btn-kaydet   { background:#da4c4c; }
-  .btn-taslak   { background:#57b764; }
-  .btn-geridon  { background:#efa341; }
+  .btn-kaydet   { background:#c81e1e; color:#fff; }
+  .btn-taslak   { background:#15803d; color:#fff; }
+  .btn-geridon  { background:#b45309; color:#fff; }
 
   /* ── Panels ── */
   .panels-container { display:flex; gap:20px; align-items:flex-start; }
@@ -84,7 +84,7 @@ $err = function(string $k) use ($hatalar): string {
   .totals-row { display:flex; justify-content:flex-end; gap:10px; font-size:13px; color:var(--text2); margin-bottom:6px; }
   .totals-row span:first-child { font-weight:600; }
   .totals-row span:last-child  { min-width:110px; text-align:right; font-weight:700; color:var(--text); }
-  .totals-row.genel span:last-child { font-size:16px; color:#16a34a; }
+  .totals-row.genel span:last-child { font-size:16px; color:var(--success); }
 
   /* Ödeme sekli */
   .odeme-sekli-sel { padding:7px 10px; border:1px solid var(--border2); border-radius:3px; font-size:13px; color:var(--text); outline:none; }

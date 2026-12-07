@@ -5,24 +5,24 @@
 $fmt = fn($n) => number_format((float)$n, 2, ',', '.');
 ?>
 <style>
-  .page-container { padding: 20px; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--surface-2); min-height: 100vh; }
+  .page-container { padding: 20px; min-height: 100vh; }
   
   /* Header */
-  .depo-name-header { background: #337ab7; color: #fff; padding: 10px 15px; border-radius: 4px; font-size: 14px; font-weight: 600; margin-bottom: 20px; text-transform: uppercase; }
+  .depo-name-header { background: #1e3a5f; color: #fff; padding: 11px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; margin-bottom: 20px; text-transform: uppercase; }
   
   /* Value Card */
-  .value-card { background: #f07f75; color: #fff; width: 300px; border-radius: 8px; padding: 15px; display: flex; align-items: center; gap: 15px; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-  .value-icon { font-size: 32px; background: rgba(255,255,255,0.2); width: 60px; height: 60px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .value-card { background: #c81e1e; color: #fff; width: 300px; border-radius: 10px; padding: 15px; display: flex; align-items: center; gap: 15px; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.14); }
+  .value-icon { font-size: 30px; background: rgba(255,255,255,0.2); width: 58px; height: 58px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
   .value-body { flex: 1; }
-  .value-title { font-size: 13px; font-weight: 600; opacity: 0.9; margin-bottom: 4px; }
-  .value-amount { font-size: 18px; font-weight: 700; }
+  .value-title { font-size: 13px; font-weight: 600; opacity: 0.95; margin-bottom: 4px; }
+  .value-amount { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
   /* Buttons */
   .btn-row { display: flex; gap: 10px; margin-bottom: 25px; }
-  .btn-d { border: none; padding: 8px 16px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: #fff; }
-  .btn-cyan { background: #5bc0de; }
-  .btn-green { background: #5cb85c; }
-  .btn-cyan:hover, .btn-green:hover { filter: brightness(0.9); }
+  .btn-d { border: none; padding: 8px 16px; border-radius: 7px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: #fff; }
+  .btn-cyan { background: #0369a1; }
+  .btn-green { background: #15803d; }
+  .btn-cyan:hover, .btn-green:hover { filter: brightness(1.08); }
 
   /* Table Section */
   .stok-section { background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }

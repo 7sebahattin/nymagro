@@ -217,13 +217,13 @@ $tema = (($_COOKIE['nym_theme'] ?? '') === 'acik') ? 'acik' : 'koyu';
 /* Şirket rengi (Şirket Ayarları → "Şirket rengi") sistemin vurgu rengini
    ezer. Seçim yapılmamışsa tasarım sisteminin varsayılanı kullanılır. */
 $sirketRenkleri = [
-    'emerald' => ['#22c55e', '#16a34a', '34,197,94'],
-    'blue'    => ['#3b82f6', '#2563eb', '59,130,246'],
-    'violet'  => ['#8b5cf6', '#7c3aed', '139,92,246'],
-    'amber'   => ['#f59e0b', '#d97706', '245,158,11'],
-    'rose'    => ['#f43f5e', '#e11d48', '244,63,94'],
-    'cyan'    => ['#06b6d4', '#0891b2', '6,182,212'],
-    'slate'   => ['#94a3b8', '#64748b', '148,163,184'],
+    'emerald' => ['#22c55e', '#16a34a', '34,197,94',  '#15803d'],
+    'blue'    => ['#3b82f6', '#2563eb', '59,130,246', '#1d4ed8'],
+    'violet'  => ['#8b5cf6', '#7c3aed', '139,92,246', '#6d28d9'],
+    'amber'   => ['#f59e0b', '#d97706', '245,158,11', '#b45309'],
+    'rose'    => ['#f43f5e', '#e11d48', '244,63,94',  '#be123c'],
+    'cyan'    => ['#06b6d4', '#0891b2', '6,182,212',  '#0e7490'],
+    'slate'   => ['#94a3b8', '#64748b', '148,163,184','#334155'],
 ];
 $sirketAyarlari = class_exists('TenantContext') ? TenantContext::activeCompanySettings() : [];
 $sirketRengi = $sirketRenkleri[$sirketAyarlari['theme_color'] ?? ''] ?? null;
@@ -247,12 +247,12 @@ $sayfaIkonu   = $topbarIcon ?? '';
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="<?= htmlspecialchars(APP_NAME) ?>">
-  <meta name="theme-color" content="<?= $tema === 'acik' ? '#f0f2f5' : '#0d0d1a' ?>">
+  <meta name="theme-color" content="<?= $tema === 'acik' ? '#f1f5f9' : '#0b1120' ?>">
   <?= SiteIkon::etiketler('panel') ?>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link rel="stylesheet" href="<?= varlik('/css/panel-ui.css') ?>" />
@@ -261,8 +261,13 @@ $sayfaIkonu   = $topbarIcon ?? '';
     :root {
       --accent: <?= $sirketRengi[0] ?>;
       --accent2: <?= $sirketRengi[1] ?>;
-      --glow: rgba(<?= $sirketRengi[2] ?>, .40);
-      --accent-soft: rgba(<?= $sirketRengi[2] ?>, .14);
+      --accent-text: <?= $sirketRengi[0] ?>;
+      --glow: rgba(<?= $sirketRengi[2] ?>, .36);
+      --accent-soft: rgba(<?= $sirketRengi[2] ?>, .15);
+    }
+    body[data-theme="acik"] {
+      --accent-text: <?= $sirketRengi[3] ?>;
+      --accent-soft: rgba(<?= $sirketRengi[2] ?>, .12);
     }
   </style>
   <?php endif; ?>

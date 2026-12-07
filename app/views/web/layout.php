@@ -81,7 +81,7 @@ $languageFlags = [
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 
 <style>
 :root{
@@ -94,9 +94,9 @@ $languageFlags = [
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
-body{font-family:'Inter','Manrope',system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.65;overflow-x:hidden;padding-bottom:78px}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:#fff;line-height:1.65;overflow-x:hidden;padding-bottom:78px;-webkit-font-smoothing:antialiased}
 @media(min-width:992px){body{padding-bottom:0}}
-h1,h2,h3,h4{font-family:'Manrope','Inter',sans-serif;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+h1,h2,h3,h4,h5,h6{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
 h1{font-size:clamp(2rem,4vw,3.4rem)}
 h2{font-size:clamp(1.6rem,3vw,2.4rem)}
 h3{font-size:clamp(1.2rem,2vw,1.5rem)}

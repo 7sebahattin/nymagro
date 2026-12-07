@@ -4,7 +4,7 @@
  */
 ?>
 <style>
-  .page-container { padding: 20px; font-family: 'Segoe UI', sans-serif; }
+  .page-container { padding: 20px; }
   
   /* Top Bar */
   .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }

@@ -79,50 +79,48 @@ $periodLabel = ['1ay' => 'Son 1 Ay', '3ay' => 'Son 3 Ay', '6ay' => 'Son 6 Ay', '
   .ms-search:focus { border-color:var(--text); }
 
   /* ── TABLO ── */
-  .ms-table-wrap { background:var(--card-bg); border:1px solid var(--border); border-radius:6px; overflow:hidden; }
-  .ms-table { width:100%; border-collapse:collapse; }
-  .ms-table thead tr { background:#2c3e6b; }
-  .ms-table thead th { padding:10px 12px; font-size:12px; font-weight:600; color:var(--muted); white-space:nowrap; text-align:left; }
+  .ms-table-wrap { background:var(--card-bg); border:1px solid var(--border); border-radius:8px; overflow:hidden; box-shadow:var(--shadow-card); }
+  .ms-table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  .ms-table thead tr { background:#1e293b; }
+  .ms-table thead th { padding:11px 12px; font-size:12.5px; font-weight:700; color:#ffffff; white-space:nowrap; text-align:left; }
 
   /* ── CUSTOM FIXED DROPDOWN ── */
   .ctx-menu {
     position:fixed; z-index:9999;
-    background:var(--ink); border:1px solid var(--border2); border-radius:6px;
-    box-shadow:0 6px 20px rgba(0,0,0,.13); min-width:160px;
+    background:var(--ink); border:1px solid var(--border2); border-radius:8px;
+    box-shadow:0 8px 24px rgba(0,0,0,.22); min-width:165px;
     display:none; flex-direction:column; overflow:hidden;
   }
   .ctx-menu.open { display:flex; }
   .ctx-menu a {
     display:flex; align-items:center; gap:8px;
-    padding:9px 14px; font-size:13px; color:var(--text2);
+    padding:9px 14px; font-size:13.5px; font-weight:500; color:var(--text);
     text-decoration:none; transition:background .1s;
   }
   .ctx-menu a:hover { background:var(--surface-2); }
   .ctx-menu a.danger  { color:var(--danger); }
-  .ctx-menu a.danger:hover  { background:rgba(231,76,60,.15); }
+  .ctx-menu a.danger:hover  { background:rgba(239,68,68,.15); }
   .ctx-menu a.success { color:var(--success); }
-  .ctx-menu a.success:hover { background:rgba(46,204,113,.15); }
+  .ctx-menu a.success:hover { background:rgba(34,197,94,.15); }
   .ctx-menu a.belge   { color:var(--info); }
   .ctx-menu a.belge:hover   { background:rgba(59,130,246,.15); }
-  .ctx-menu hr { margin:2px 0; border-color:var(--text); }
-  .ms-table thead tr { background:#2c3e6b; }
-  .ms-table thead th { padding:10px 12px; font-size:12px; font-weight:600; color:var(--muted); white-space:nowrap; text-align:left; }
+  .ctx-menu hr { margin:2px 0; border-color:var(--border); }
   .ms-table tbody tr { border-bottom:1px solid var(--border); transition:background .1s; }
   .ms-table tbody tr:hover { background:var(--surface-2); }
   .ms-table tbody tr:last-child { border-bottom:none; }
-  .ms-table tbody td { padding:9px 12px; font-size:13px; color:var(--text2); vertical-align:middle; }
+  .ms-table tbody td { padding:10px 12px; font-size:13.5px; color:var(--text); vertical-align:middle; }
   .txt-right { text-align:right; }
 
-  .kat-badge { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:3px; font-size:11.5px; font-weight:600; color:#fff; white-space:nowrap; }
-  .durum-badge { display:inline-block; padding:3px 9px; border-radius:4px; font-size:12px; font-weight:600; white-space:nowrap; }
-  .d-bekliyor { background:rgba(243,156,18,.15); color:var(--warning); }
-  .d-odendi   { background:rgba(46,204,113,.15); color:#15803d; }
-  .d-gecikti  { background:rgba(231,76,60,.15); color:var(--danger); }
+  .kat-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:4px; font-size:11.5px; font-weight:700; color:#fff; white-space:nowrap; }
+  .durum-badge { display:inline-block; padding:3px 9px; border-radius:5px; font-size:12px; font-weight:700; white-space:nowrap; }
+  .d-bekliyor { background:rgba(245,158,11,.16); color:var(--warning); }
+  .d-odendi   { background:rgba(34,197,94,.16); color:var(--success); }
+  .d-gecikti  { background:rgba(239,68,68,.16); color:var(--danger); }
 
   /* color OLMADAN <button> tarayıcı varsayılanı olan SİYAH metni alır; koyu
      temada koyu zemin üzerinde siyah yazı görünmez olur. */
-  .btn-islem { font-size:11.5px; padding:3px 9px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:4px; cursor:pointer; white-space:nowrap; }
-  .btn-islem:hover { background:var(--surface-2); }
+  .btn-islem { font-size:12px; font-weight:600; padding:4px 10px; background:var(--surface-2); color:var(--text); border:1px solid var(--border2); border-radius:5px; cursor:pointer; white-space:nowrap; }
+  .btn-islem:hover { border-color:var(--accent); }
 
   /* ── EMPTY STATE ── */
   .empty-state { text-align:center; padding:48px 16px; color:var(--muted); font-size:14px; }

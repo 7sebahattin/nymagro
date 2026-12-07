@@ -71,7 +71,7 @@ if ($paraBirimiEski === 'TRY') {
     .kimlik-fields { flex: 1; }
 
     /* ── Resim Upload ── */
-    .img-upload-area { width: 130px; height: 130px; border: 2px dashed var(--border2); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: border-color .2s, background .2s; color: #b45309; background: rgba(243,156,18,.15); }
+    .img-upload-area { width: 130px; height: 130px; border: 2px dashed var(--border2); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: border-color .2s, background .2s; color: var(--warning); background: rgba(245,158,11,.15); }
     .img-upload-area:hover { border-color: #f59e0b; background: rgba(245,158,11,.06); }
     .img-upload-area i { font-size: 28px; }
     .img-upload-area span { font-size: 12px; font-weight: 600; }

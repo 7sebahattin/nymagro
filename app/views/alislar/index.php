@@ -56,46 +56,46 @@ $belgeTipi = $belgeTipi ?? 'alis';
     .search-txt { padding: 6px 12px; border: 1px solid var(--border2); border-radius: 6px; font-size: 13px; color: var(--text2); background: var(--card-bg); outline: none; width: 260px; }
 
     /* ── TABLE ── */
-    .table-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 0 0 8px 8px; overflow: hidden; }
-    .sales-table { width: 100%; border-collapse: collapse; }
+    .table-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 0 0 10px 10px; overflow: hidden; box-shadow: var(--shadow-card); }
+    .sales-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
     .sales-table thead tr { background: var(--surface-2); }
-    .sales-table thead th { padding: 11px 14px; font-size: 12.5px; font-weight: 600; color: var(--muted); text-align: left; }
+    .sales-table thead th { padding: 11px 14px; font-size: 12.5px; font-weight: 700; color: var(--text); text-align: left; border-bottom: 2px solid var(--border2); }
     .sales-table tbody tr.data-row { border-bottom: 1px solid var(--border); cursor: pointer; }
     .sales-table tbody tr.data-row:hover { background: var(--surface-2); }
-    .sales-table tbody td { padding: 9px 14px; font-size: 13px; color: var(--text2); }
+    .sales-table tbody td { padding: 10px 14px; font-size: 13.5px; color: var(--text); }
 
     .td-toggle { width: 40px; text-align: center; }
     .row-toggle {
-      width: 20px; height: 20px; border-radius: 50%; border: 2px solid;
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid;
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: 700; cursor: pointer;
+      font-size: 14px; font-weight: 700; cursor: pointer; background: transparent;
     }
-    .row-toggle.plus  { border-color: #22c55e; color: #22c55e; }
-    .row-toggle.minus { border-color: #ef4444; color: #ef4444; }
+    .row-toggle.plus  { border-color: var(--success); color: var(--success); }
+    .row-toggle.minus { border-color: var(--danger); color: var(--danger); }
 
-    .status-badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; }
-    .status-onaylandi { background: #22c55e; color: #fff; }
-    .status-taslak    { background: #f59e0b; color: #fff; }
+    .status-badge { display: inline-block; padding: 3px 10px; border-radius: 5px; font-size: 12px; font-weight: 700; }
+    .status-onaylandi { background: #15803d; color: #fff; }
+    .status-taslak    { background: #b45309; color: #fff; }
 
     /* Detail row */
     .detail-row { display: none; background: var(--surface-2); }
     .detail-row.open { display: table-row; }
     .detail-inner { padding: 10px 14px 14px 54px; }
     .odeme-liste { margin-top:12px; }
-    .odeme-liste-baslik { font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.03em; }
-    .odeme-satir { display:flex; align-items:center; gap:10px; padding:6px 10px; border:1px solid var(--border); border-radius:6px; margin-bottom:5px; font-size:12.5px; background:var(--surface); }
-    .odeme-satir .oe-tutar { font-weight:700; color:#dc2626; margin-left:auto; }
+    .odeme-liste-baslik { font-size:12px; font-weight:700; color:var(--text2); margin-bottom:6px; text-transform:uppercase; letter-spacing:.03em; }
+    .odeme-satir { display:flex; align-items:center; gap:10px; padding:6px 10px; border:1px solid var(--border); border-radius:6px; margin-bottom:5px; font-size:13px; background:var(--card-bg); color:var(--text); }
+    .odeme-satir .oe-tutar { font-weight:700; color:var(--danger); margin-left:auto; }
     .odeme-satir .oe-aksiyon { display:flex; gap:6px; }
-    .odeme-satir .oe-aksiyon a, .odeme-satir .oe-aksiyon button { font-size:11.5px; padding:3px 8px; border-radius:4px; border:none; cursor:pointer; text-decoration:none; }
-    .odeme-satir .oe-duzenle { background:#3b82f6; color:#fff; }
-    .odeme-satir .oe-sil { background:#ef4444; color:#fff; }
+    .odeme-satir .oe-aksiyon a, .odeme-satir .oe-aksiyon button { font-size:12px; padding:4px 9px; border-radius:4px; border:none; cursor:pointer; text-decoration:none; }
+    .odeme-satir .oe-duzenle { background:#1d4ed8; color:#fff; }
+    .odeme-satir .oe-sil { background:#c81e1e; color:#fff; }
     .btn-det { padding: 5px 13px; border: none; border-radius: 5px; font-size: 12.5px; font-weight: 600; cursor: pointer; color: #fff; margin-right: 5px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
 
     /* Modal */
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 1000; display: none; align-items: center; justify-content: center; }
     .modal-overlay.open { display: flex; }
-    .modal-box { background: var(--ink); border: 1px solid var(--border2); border-radius: 6px; width: 450px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-    .modal-head { background: #6ad0a5; color: #fff; padding: 14px 18px; font-size: 15px; font-weight: 700; display: flex; justify-content: space-between; }
+    .modal-box { background: var(--ink); border: 1px solid var(--border2); border-radius: 10px; width: 450px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.22); }
+    .modal-head { background: #047857; color: #fff; padding: 14px 18px; font-size: 15px; font-weight: 700; display: flex; justify-content: space-between; }
     .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
     .modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
 </style>

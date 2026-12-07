@@ -48,7 +48,7 @@ for ($i = 1; $i <= $slideCount; $i++) {
 .hero-cta{display:flex;flex-wrap:wrap;gap:.7rem}
 .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:3rem;max-width:560px}
 .hero-stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:1rem 1.1rem;backdrop-filter:blur(8px)}
-.hero-stat strong{font-family:'Manrope';font-size:1.6rem;display:block;color:#fff}
+.hero-stat strong{font-family:inherit;font-size:1.6rem;display:block;color:#fff}
 .hero-stat span{color:#a8cfb8;font-size:.78rem;text-transform:uppercase;letter-spacing:.12em}
 .hero-controls{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:.5rem}
 .hero-dot{width:30px;height:5px;border-radius:99px;background:rgba(255,255,255,.3);border:0;transition:.2s;cursor:pointer}
@@ -84,7 +84,7 @@ for ($i = 1; $i <= $slideCount; $i++) {
 /* PROCESS */
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.4rem}
 .step{position:relative;padding:1.6rem;background:#fff;border-radius:18px;border:1px solid rgba(13,98,58,.08);text-align:center}
-.step-num{width:54px;height:54px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Manrope';font-weight:800;font-size:1.2rem;margin:0 auto 1rem;box-shadow:0 14px 30px -10px rgba(13,98,58,.5)}
+.step-num{width:54px;height:54px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:800;font-size:1.2rem;margin:0 auto 1rem;box-shadow:0 14px 30px -10px rgba(13,98,58,.5)}
 .step h4{margin-bottom:.4rem}
 
 /* CTA BAND */

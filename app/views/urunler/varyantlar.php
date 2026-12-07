@@ -9,7 +9,7 @@
 <style>
   /* Base & Layout */
   *, *::before, *::after { box-sizing: border-box; }
-  .page-container { font-family: 'Segoe UI', system-ui, sans-serif; padding: 20px; }
+  .page-container { padding: 20px; }
   
   /* Flash Messages */
   .alert { padding: 12px 18px; border-radius: 4px; margin-bottom: 20px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
