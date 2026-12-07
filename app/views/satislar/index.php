@@ -36,7 +36,11 @@ $durumRenk = [
 
 $belgeTipi = $belgeTipi ?? 'satis';
 $depoAdlari = array_column($depolar ?? [], 'ad', 'id');
-$belgeTipTabi = in_array($belgeTipi, ['irsaliye', 'perakende', 'numune'], true);
+// İrsaliyeler (/irsaliye) ve Numuneler (/numune) Satışlar'dan bağımsız kendi
+// sayfalarıdır; bu view üçünü de çizer, filtre/sayfalama bağlantıları sayfanın
+// kendi yolunda kalır. ?tip yalnızca geçmiş perakende fişleri filtresi içindir.
+$listeYolu = ['irsaliye' => 'irsaliye', 'numune' => 'numune'][$belgeTipi] ?? 'satis';
+$belgeTipTabi = $belgeTipi === 'perakende';
 $qStr = fn(array $extra=[]) => http_build_query(array_filter(array_merge(
     ['ara'=>$arama,'durum'=>$durum,'donem'=>$donem,'sayfa'=>$sayfa,'iptalleri'=>$iptalleri?'1':'','tip'=>$belgeTipTabi?$belgeTipi:''],
     $extra
@@ -172,26 +176,10 @@ $qStr = fn(array $extra=[]) => http_build_query(array_filter(array_merge(
   </div>
 <?php endif; ?>
 
-<!-- Belge Tipi Sekmeleri: "Yeni Fatura" ekranındaki Fatura/İrsaliye Kaydet
-     butonlarıyla kaydedilen belgeler burada ayrı sekmelerde gözlemlenebilir. -->
-<div class="tab-scroll" style="margin-bottom:14px; border-bottom:1px solid var(--border);">
-  <a href="<?= BASE_URL ?>/satis" style="padding:9px 16px; font-size:13px; font-weight:600; text-decoration:none; border-bottom:2px solid <?= $belgeTipi === 'satis' ? '#27ae60' : 'transparent' ?>; color:<?= $belgeTipi === 'satis' ? 'var(--text)' : 'var(--muted)' ?>;">
-    <i class="fa-solid fa-file-invoice-dollar"></i> Faturalar
-  </a>
-  <a href="<?= BASE_URL ?>/satis?tip=irsaliye" style="padding:9px 16px; font-size:13px; font-weight:600; text-decoration:none; border-bottom:2px solid <?= $belgeTipi === 'irsaliye' ? '#27ae60' : 'transparent' ?>; color:<?= $belgeTipi === 'irsaliye' ? 'var(--text)' : 'var(--muted)' ?>;">
-    <i class="fa-solid fa-truck"></i> İrsaliyeler
-  </a>
-  <a href="<?= BASE_URL ?>/satis?tip=numune" style="padding:9px 16px; font-size:13px; font-weight:600; text-decoration:none; border-bottom:2px solid <?= $belgeTipi === 'numune' ? '#27ae60' : 'transparent' ?>; color:<?= $belgeTipi === 'numune' ? 'var(--text)' : 'var(--muted)' ?>;">
-    <i class="fa-solid fa-flask"></i> Numuneler
-  </a>
-</div>
-
-<!-- Action Buttons — sekme değiştikçe o belge tipine uygun "ekle" aksiyonu gösterilir.
-     Öncesinde bu blok yalnızca belgeTipi==='satis' için render ediliyordu; İrsaliyeler/
-     Numuneler sekmelerinde hiçbir "ekle" butonu yoktu — kullanıcı o sekmeye yalnızca
-     Faturalar sekmesindeki "Yeni Fatura" ekranından, doğru butona basarak ulaşabiliyordu.
-     Her belge tipinin kendi giriş ekranı vardır: /satis/ekle (fatura),
-     /satis/ekle?tip=irsaliye ve /satis/ekle?tip=numune.
+<!-- Action Buttons — her sayfa kendi belge tipinin "ekle" aksiyonunu gösterir.
+     Satışlar, İrsaliyeler ve Numuneler sidebar'da ayrı sayfalardır (sekme yok);
+     her birinin kendi giriş ekranı vardır: /satis/ekle (fatura),
+     /irsaliye/ekle ve /numune/ekle.
 
      Perakende sekmesi ve "Perakende Satış Gir" / "Serbest Meslek Makbuzları"
      butonları kullanıcı isteğiyle kaldırıldı. Perakende'nin kendi ekranı
@@ -208,11 +196,11 @@ $qStr = fn(array $extra=[]) => http_build_query(array_filter(array_merge(
       <i class="fa-solid fa-plus"></i> Kayıtlı Müşteriye Satış Gir
     </button>
   <?php elseif ($belgeTipi === 'irsaliye'): ?>
-    <a href="<?= BASE_URL ?>/satis/ekle?tip=irsaliye" class="btn-action" style="background:#5bc0de; color:#fff;">
+    <a href="<?= BASE_URL ?>/irsaliye/ekle" class="btn-action" style="background:#5bc0de; color:#fff;">
       <i class="fa-solid fa-plus"></i> Yeni İrsaliye Ekle
     </a>
   <?php elseif ($belgeTipi === 'numune'): ?>
-    <a href="<?= BASE_URL ?>/satis/ekle?tip=numune" class="btn-action" style="background:#8e44ad; color:#fff;">
+    <a href="<?= BASE_URL ?>/numune/ekle" class="btn-action" style="background:#8e44ad; color:#fff;">
       <i class="fa-solid fa-plus"></i> Yeni Numune Fişi Kaydet
     </a>
   <?php endif; ?>
@@ -250,7 +238,7 @@ $qStr = fn(array $extra=[]) => http_build_query(array_filter(array_merge(
 </div>
 
 <!-- Filter Panel -->
-<form method="GET" action="<?= BASE_URL ?>/satis" id="filterForm">
+<form method="GET" action="<?= BASE_URL ?>/<?= $listeYolu ?>" id="filterForm">
   <div class="filter-panel">
 
     <!-- Satır 1: dönem + durum + iptalleri -->
@@ -263,7 +251,7 @@ $qStr = fn(array $extra=[]) => http_build_query(array_filter(array_merge(
         </button>
         <div class="donem-dropdown" id="donemDrop">
           <?php foreach ($donemEtiketler as $k => $etiket): ?>
-            <a href="<?= BASE_URL ?>/satis?<?= $qStr(['donem'=>$k,'sayfa'=>1]) ?>"
+            <a href="<?= BASE_URL ?>/<?= $listeYolu ?>?<?= $qStr(['donem'=>$k,'sayfa'=>1]) ?>"
                class="donem-item <?= $donem === $k ? 'active' : '' ?>">
               <?= $etiket ?>
             </a>
@@ -475,7 +463,7 @@ $qStr = fn(array $extra=[]) => http_build_query(array_filter(array_merge(
     <?php if ($sayfaSayisi > 1): ?>
       <div class="pag-btns">
         <?php for ($i = 1; $i <= $sayfaSayisi; $i++): ?>
-          <a href="<?= BASE_URL ?>/satis?<?= $qStr(['sayfa'=>$i]) ?>"
+          <a href="<?= BASE_URL ?>/<?= $listeYolu ?>?<?= $qStr(['sayfa'=>$i]) ?>"
              class="pag-btn <?= $i === $sayfa ? 'active' : '' ?>"><?= $i ?></a>
         <?php endfor; ?>
       </div>

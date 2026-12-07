@@ -2,6 +2,10 @@
 /**
  * Controller: SatisController
  * --------------------------------------------------------
+ * Satışlar (faturalar) sayfası. İrsaliyeler (/irsaliye) ve Numuneler (/numune)
+ * kendi sidebar sayfalarıdır: IrsaliyeController / NumuneController bu sınıftan
+ * türer ve $sabitTip ile liste + ekleme ekranının belge tipini sabitler.
+ *
  * URL eşleşmeleri (Router: 'satis' => 'SatisController'):
  *   GET  /satis                → index()
  *   GET  /satis/ekle           → ekle()
@@ -13,6 +17,8 @@
  *   GET  /satis/urunBul        → urunBul()     [JSON AJAX]
  *   GET  /satis/irsaliye-getir/{id} → irsaliye_getir($id) [JSON AJAX]
  *   GET  /satis/odemeleri/{id} → odemeleri($id) [JSON AJAX — faturaya uygulanan ödemeler]
+ *   GET  /irsaliye, /irsaliye/ekle → İrsaliyeler sayfası (IrsaliyeController)
+ *   GET  /numune,   /numune/ekle   → Numuneler sayfası (NumuneController)
  */
 
 require_once MODELS_PATH . '/Fatura.php';
@@ -20,8 +26,14 @@ require_once MODELS_PATH . '/Depo.php';
 require_once MODELS_PATH . '/KasaHesap.php';
 require_once MODELS_PATH . '/Nakit.php';
 
-final class SatisController extends Controller
+class SatisController extends Controller
 {
+    /**
+     * Bu sayfanın sabit belge tipi. null = Satışlar (faturalar);
+     * IrsaliyeController 'irsaliye', NumuneController 'numune' verir.
+     */
+    protected ?string $sabitTip = null;
+
     private Fatura $fatura;
 
     private $cariModel;
@@ -38,6 +50,36 @@ final class SatisController extends Controller
         $this->nakitModel = new Nakit();
     }
 
+    /**
+     * Belge tipinin kendi liste sayfasının yolu: irsaliye → 'irsaliye',
+     * numune → 'numune', diğer tüm satış belgeleri → 'satis'.
+     */
+    public static function listeYolu(?string $belgeTipi): string
+    {
+        return in_array($belgeTipi, ['irsaliye', 'numune'], true) ? $belgeTipi : 'satis';
+    }
+
+    /** Sidebar'da işaretlenecek menü anahtarı (irsaliye/numune kendi sayfalarında). */
+    private static function menuAnahtari(?string $belgeTipi): ?string
+    {
+        return ['irsaliye' => 'irsaliyeler', 'numune' => 'numuneler'][$belgeTipi] ?? null;
+    }
+
+    /**
+     * Eski /satis?tip=irsaliye|numune (ve /satis/ekle?tip=…) bağlantıları artık
+     * kendi sayfalarına taşındı; yer imleri kırılmasın diye oraya yönlendirilir.
+     */
+    private function eskiTipBaglantisiniYonlendir(string $altYol = ''): void
+    {
+        $tip = $_GET['tip'] ?? '';
+        if ($this->sabitTip !== null || !in_array($tip, ['irsaliye', 'numune'], true)) {
+            return;
+        }
+        $q = $_GET;
+        unset($q['tip'], $q['url']);
+        $this->redirect($tip . $altYol . ($q ? '?' . http_build_query($q) : ''));
+    }
+
     // ─── index ──────────────────────────────────────────────────────────
 
     public function index(): void
@@ -48,13 +90,12 @@ final class SatisController extends Controller
         $durum     = trim($_GET['durum']            ?? '');
         $donem     = trim($_GET['donem']            ?? 'tumu');
         $iptalleri = !empty($_GET['iptalleri']);
-        // "İrsaliye Kaydet"/"Perakende Satış Gir"/"Numune Kaydet" ile oluşturulan
-        // belgeler (belge_tipi='irsaliye'/'perakende'/'numune') satış faturalarıyla
-        // aynı ekrandan girildiği için, gözlemlenebilmeleri adına aynı listede bir
-        // sekme/filtre olarak sunulur (proforma'nın Teklifler sayfasında ayrı
-        // listelenmesine benzer şekilde, ama bunlar için ayrı bir modül yok).
+        // İrsaliyeler ve Numuneler Satışlar'ın sekmesi değil, kendi sayfalarıdır
+        // (/irsaliye, /numune — $sabitTip). Satışlar yalnızca faturaları listeler;
+        // geçmiş perakende fişleri için ?tip=perakende filtresi korunur.
+        $this->eskiTipBaglantisiniYonlendir();
         $tipParam = $_GET['tip'] ?? '';
-        $belgeTipi = in_array($tipParam, ['irsaliye', 'perakende', 'numune'], true) ? $tipParam : 'satis';
+        $belgeTipi = $this->sabitTip ?? ($tipParam === 'perakende' ? 'perakende' : 'satis');
 
         if (mb_strlen($arama) > 0 && mb_strlen($arama) < 3) {
             $arama = '';
@@ -82,7 +123,8 @@ final class SatisController extends Controller
             'limit'       => $limit,
             'flash'       => $this->getFlash(),
             'topbarTitle' => ['irsaliye' => 'İrsaliyeler', 'perakende' => 'Perakende Satışlar', 'numune' => 'Numuneler'][$belgeTipi] ?? 'Satışlar',
-            'topbarIcon'  => ['irsaliye' => 'fa-truck', 'perakende' => 'fa-cash-register', 'numune' => 'fa-flask'][$belgeTipi] ?? 'fa-shopping-cart',
+            'topbarIcon'  => ['irsaliye' => 'fa-truck-ramp-box', 'perakende' => 'fa-cash-register', 'numune' => 'fa-flask'][$belgeTipi] ?? 'fa-shopping-cart',
+            'pageTitle'   => ['irsaliye' => 'İrsaliyeler', 'numune' => 'Numuneler'][$belgeTipi] ?? 'Satışlar',
         ]);
     }
 
@@ -91,9 +133,10 @@ final class SatisController extends Controller
     public function ekle(): void
     {
         // Her belge tipinin kendi giriş ekranı vardır: /satis/ekle (fatura),
-        // /satis/ekle?tip=irsaliye, /satis/ekle?tip=numune. (Teklif/proforma için
-        // ayrı bir ekran bilinçli olarak yoktur — Teklifler modülünde yönetilir.)
-        $belgeTipi = $this->ekleBelgeTipi($_GET['tip'] ?? '');
+        // /irsaliye/ekle, /numune/ekle. (Teklif/proforma için ayrı bir ekran
+        // bilinçli olarak yoktur — Teklifler modülünde yönetilir.)
+        $this->eskiTipBaglantisiniYonlendir('/ekle');
+        $belgeTipi = $this->sabitTip ?? 'satis';
         $faturaNo = $this->fatura->faturaNoUret($belgeTipi);
         $cariId = isset($_GET['cari_id']) ? (int)$_GET['cari_id'] : null;
         $cari = null;
@@ -123,6 +166,7 @@ final class SatisController extends Controller
             'flash'       => $this->getFlash(),
             'topbarTitle' => self::EKLE_BASLIK[$belgeTipi],
             'topbarIcon'  => self::EKLE_IKON[$belgeTipi],
+            'pageTitle'   => self::EKLE_BASLIK[$belgeTipi],
         ]);
     }
 
@@ -139,7 +183,7 @@ final class SatisController extends Controller
     ];
     private const EKLE_IKON = [
         'satis'    => 'fa-file-invoice-dollar',
-        'irsaliye' => 'fa-truck',
+        'irsaliye' => 'fa-truck-ramp-box',
         'numune'   => 'fa-flask',
     ];
 
@@ -170,6 +214,7 @@ final class SatisController extends Controller
             'depolar'     => $this->depoModel->listele(),
             'topbarTitle' => 'Fatura Düzenle — ' . $f['fatura_no'],
             'topbarIcon'  => 'fa-file-invoice-dollar',
+            'activeMenu'  => self::menuAnahtari($f['belge_tipi'] ?? null) ?? '',
         ]);
     }
 
@@ -514,6 +559,7 @@ final class SatisController extends Controller
                 'presetKaynakTeklifId' => $kaynakTeklifId,
                 'topbarTitle' => self::EKLE_BASLIK[$ekleTipi],
                 'topbarIcon'  => self::EKLE_IKON[$ekleTipi],
+                'activeMenu'  => self::menuAnahtari($ekleTipi) ?? '',
             ]);
             return;
         }
@@ -570,15 +616,15 @@ final class SatisController extends Controller
             $this->fatura->ekle($faturaVeri, $kalemler, $depoId);
         } catch (\Throwable $e) {
             $this->setFlash('error', $this->kullaniciHataMesaji($e));
-            $this->redirect('satis/ekle' . ($ekleTipi !== 'satis' ? '?tip=' . $ekleTipi : ''));
+            $this->redirect(self::listeYolu($ekleTipi) . '/ekle');
         }
 
         $belgeEtiketi = ['irsaliye' => 'İrsaliye', 'proforma' => 'Teklif', 'numune' => 'Numune Fişi'][$belgeTipi] ?? 'Fatura';
         $this->setFlash('success', "{$belgeEtiketi} #{$faturaNo} başarıyla kaydedildi.");
         $hedefUrl = match ($belgeTipi) {
-            'irsaliye' => 'satis?tip=irsaliye',
+            'irsaliye' => 'irsaliye',
             'proforma' => 'teklif',
-            'numune'   => 'satis?tip=numune',
+            'numune'   => 'numune',
             default    => 'satis',
         };
         $this->redirect($hedefUrl);
@@ -703,6 +749,7 @@ final class SatisController extends Controller
             'flash'       => $this->getFlash(),
             'topbarTitle' => 'Fatura Detayı — ' . htmlspecialchars($f['fatura_no']),
             'topbarIcon'  => 'fa-file-invoice-dollar',
+            'activeMenu'  => self::menuAnahtari($f['belge_tipi'] ?? null) ?? '',
         ]);
     }
 
@@ -720,7 +767,7 @@ final class SatisController extends Controller
         } else {
             $this->setFlash('error', 'Fatura bulunamadı.');
         }
-        $this->redirect('satis' . (in_array($f['belge_tipi'] ?? '', ['irsaliye', 'numune'], true) ? '?tip=' . $f['belge_tipi'] : ''));
+        $this->redirect(self::listeYolu($f['belge_tipi'] ?? null));
     }
 
     // ─── iptal ──────────────────────────────────────────────────────────
@@ -741,7 +788,7 @@ final class SatisController extends Controller
         } else {
             $this->setFlash('error', 'Fatura bulunamadı.');
         }
-        $this->redirect('satis' . (in_array($f['belge_tipi'] ?? '', ['irsaliye', 'numune'], true) ? '?tip=' . $f['belge_tipi'] : ''));
+        $this->redirect(self::listeYolu($f['belge_tipi'] ?? null));
     }
 
     // ─── sil ────────────────────────────────────────────────────────────
@@ -762,7 +809,7 @@ final class SatisController extends Controller
         } else {
             $this->setFlash('error', 'Fatura bulunamadı.');
         }
-        $this->redirect('satis' . (in_array($f['belge_tipi'] ?? '', ['irsaliye', 'numune'], true) ? '?tip=' . $f['belge_tipi'] : ''));
+        $this->redirect(self::listeYolu($f['belge_tipi'] ?? null));
     }
 
     // ─── AJAX: İrsaliye Getir (irsaliyeden fatura doldurmak için) ────────

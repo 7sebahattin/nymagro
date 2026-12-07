@@ -177,6 +177,21 @@ function sayfalar(): array
             'view' => 'satislar/index',
             'vars' => $ortakFatura + ['faturalar' => $faturalar, 'belgeTipi' => 'satis'],
         ],
+        // İrsaliyeler ve Numuneler Satışlar'dan bağımsız kendi sidebar sayfalarıdır.
+        'irsaliyeler' => [
+            'view' => 'satislar/index',
+            'vars' => $ortakFatura + [
+                'faturalar' => array_map(fn(int $i): array => sahteFatura($i, 'irsaliye'), range(1, 6)),
+                'belgeTipi' => 'irsaliye',
+            ],
+        ],
+        'numuneler' => [
+            'view' => 'satislar/index',
+            'vars' => $ortakFatura + [
+                'faturalar' => array_map(fn(int $i): array => sahteFatura($i, 'numune'), range(1, 6)),
+                'belgeTipi' => 'numune',
+            ],
+        ],
         'alislar' => [
             'view' => 'alislar/index',
             'vars' => $ortakFatura + ['faturalar' => $alislar, 'belgeTipi' => 'alis'],

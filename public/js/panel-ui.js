@@ -259,6 +259,22 @@
     if (kayitli && kayitli !== aktif) temaUygula(kayitli);
   } catch (e) { /* yoksay */ }
 
+  /* ── Kenar çubuğunu daralt / genişlet (yalnızca ikon modu) ───────────
+     Tercih çereze yazılır; PHP <body class="sidebar-dar"> değerini sunucuda
+     basar (bkz. layout/main.php), böylece sayfa açılışında titreme olmaz. */
+  document.querySelectorAll('.js-sidebar-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var dar = document.body.classList.toggle('sidebar-dar');
+      document.cookie = 'nym_sidebar=' + (dar ? 'dar' : 'genis') + ';path=/;max-age=31536000;samesite=Lax';
+      var etiket = dar ? 'Menüyü genişlet' : 'Menüyü daralt';
+      document.querySelectorAll('.js-sidebar-toggle').forEach(function (b) {
+        b.setAttribute('title', etiket);
+        b.setAttribute('aria-label', etiket);
+        b.setAttribute('aria-expanded', dar ? 'false' : 'true');
+      });
+    });
+  });
+
   /* ── Kenar çubuğu açılır menüleri (akordeon) ───────────────────────── */
   document.querySelectorAll('.js-nav-group').forEach(function (btn) {
     btn.addEventListener('click', function () {

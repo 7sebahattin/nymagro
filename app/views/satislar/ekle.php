@@ -12,9 +12,10 @@
  */
 $belgeTipi = in_array($belgeTipi ?? 'satis', ['irsaliye', 'numune'], true) ? $belgeTipi : 'satis';
 $tipMeta = [
-    'satis'    => ['etiket' => 'Yeni Fatura',  'no' => 'Fatura No',   'bos' => 'PERAKENDE', 'liste' => BASE_URL . '/satis'],
-    'irsaliye' => ['etiket' => 'Yeni İrsaliye', 'no' => 'İrsaliye No', 'bos' => 'İRSALİYE',  'liste' => BASE_URL . '/satis?tip=irsaliye'],
-    'numune'   => ['etiket' => 'Yeni Numune Fişi', 'no' => 'Numune No', 'bos' => 'NUMUNE',   'liste' => BASE_URL . '/satis?tip=numune'],
+    // İrsaliyeler ve Numuneler Satışlar'dan bağımsız kendi sidebar sayfalarıdır.
+    'satis'    => ['etiket' => 'Yeni Fatura',  'no' => 'Fatura No',   'bos' => 'PERAKENDE', 'liste' => BASE_URL . '/satis',    'sayfa' => 'Satışlar',    'ikon' => 'fa-cart-shopping'],
+    'irsaliye' => ['etiket' => 'Yeni İrsaliye', 'no' => 'İrsaliye No', 'bos' => 'İRSALİYE',  'liste' => BASE_URL . '/irsaliye', 'sayfa' => 'İrsaliyeler', 'ikon' => 'fa-truck-ramp-box'],
+    'numune'   => ['etiket' => 'Yeni Numune Fişi', 'no' => 'Numune No', 'bos' => 'NUMUNE',   'liste' => BASE_URL . '/numune',   'sayfa' => 'Numuneler',   'ikon' => 'fa-flask'],
 ][$belgeTipi];
 $irsaliyeEkrani = $belgeTipi === 'irsaliye';
 $numuneEkrani   = $belgeTipi === 'numune';
@@ -110,7 +111,7 @@ $err = function(string $k) use ($hatalar): string {
 <!-- Breadcrumb -->
 <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px;font-size:12.5px;color:var(--muted);">
   <a href="<?= $tipMeta['liste'] ?>" style="color:var(--muted);text-decoration:none;">
-    <i class="fa-solid fa-shopping-cart"></i> Satışlar
+    <i class="fa-solid <?= $tipMeta['ikon'] ?>"></i> <?= htmlspecialchars($tipMeta['sayfa']) ?>
   </a>
   <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
   <span><?= htmlspecialchars($tipMeta['etiket']) ?></span>

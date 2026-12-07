@@ -32,6 +32,8 @@ if ($activeMenu === '') {
         'urun' => 'urunler',
         'depo' => 'depolar',
         'satis' => 'satislar',
+        'irsaliye' => 'irsaliyeler',
+        'numune' => 'numuneler',
         'alis' => 'alislar',
         'teklif' => 'teklifler',
         'hesap' => 'hesaplar',
@@ -73,6 +75,10 @@ $menu = [
     ['tip' => 'link', 'key' => 'satislar', 'ad' => 'Satışlar', 'ikon' => 'fa-cart-shopping', 'url' => '/satis', 'bnav' => true, 'bnavAd' => 'Satış'],
     ['tip' => 'link', 'key' => 'alislar', 'ad' => 'Alışlar', 'ikon' => 'fa-truck', 'url' => '/alis', 'bnav' => true, 'bnavAd' => 'Alış'],
     ['tip' => 'link', 'key' => 'teklifler', 'ad' => 'Teklifler', 'ikon' => 'fa-folder-open', 'url' => '/teklif'],
+    /* İrsaliyeler ve Numuneler Satışlar'dan bağımsız kendi sayfalarıdır
+       (satış belgeleri oldukları için yetkileri SATIS_VIEW'a bağlıdır). */
+    ['tip' => 'link', 'key' => 'irsaliyeler', 'ad' => 'İrsaliyeler', 'ikon' => 'fa-truck-ramp-box', 'url' => '/irsaliye'],
+    ['tip' => 'link', 'key' => 'numuneler', 'ad' => 'Numuneler', 'ikon' => 'fa-flask', 'url' => '/numune'],
     ['tip' => 'divider'],
     ['tip' => 'group', 'key' => 'nakit_grup', 'ad' => 'Nakit Yönetimi', 'ikon' => 'fa-lira-sign', 'id' => 'grpNakit', 'alt' => [
         ['key' => 'hesaplar', 'ad' => 'Hesaplarım', 'url' => '/hesap', 'ikon' => 'fa-wallet'],
@@ -108,6 +114,7 @@ $menuModulePermission = [
     'musteriler' => 'MUSTERI_VIEW', 'tedarikciler' => 'TEDARIKCI_VIEW', 'personel' => 'PERSONEL_VIEW',
     'urunler' => 'URUN_VIEW', 'depolar' => 'DEPO_VIEW', 'urun_varyantlari' => 'URUN_VIEW',
     'satislar' => 'SATIS_VIEW', 'alislar' => 'ALIS_VIEW', 'teklifler' => 'TEKLIF_VIEW',
+    'irsaliyeler' => 'SATIS_VIEW', 'numuneler' => 'SATIS_VIEW',
     'hesaplar' => 'HESAP_VIEW', 'masraflar' => 'MASRAF_VIEW', 'gelen_efaturalar' => 'NAKIT_VIEW',
     'ebelge' => 'EBELGE_VIEW',
     'krediler' => 'KREDI_VIEW', 'demirbaslar' => 'DEMIRBAS_VIEW', 'projeler' => 'PROJE_VIEW',
@@ -214,6 +221,10 @@ $currentUserRoleLabel = $roleLabels[$currentUserRole] ?? 'Kullanıcı';
    açılışında açık/koyu tema arasında titreme (flash) olmaz. */
 $tema = (($_COOKIE['nym_theme'] ?? '') === 'acik') ? 'acik' : 'koyu';
 
+/* Kenar çubuğu daraltılmış mı (yalnızca ikon)? Tema gibi çerezden okunur ki
+   sayfa açılışında genişlik titremesi olmasın. */
+$sidebarDar = ($_COOKIE['nym_sidebar'] ?? '') === 'dar';
+
 /* Şirket rengi (Şirket Ayarları → "Şirket rengi") sistemin vurgu rengini
    ezer. Seçim yapılmamışsa tasarım sisteminin varsayılanı kullanılır. */
 $sirketRenkleri = [
@@ -272,7 +283,7 @@ $sayfaIkonu   = $topbarIcon ?? '';
   </style>
   <?php endif; ?>
 </head>
-<body data-theme="<?= $tema === 'acik' ? 'acik' : 'koyu' ?>">
+<body data-theme="<?= $tema === 'acik' ? 'acik' : 'koyu' ?>"<?= $sidebarDar ? ' class="sidebar-dar"' : '' ?>>
 
 <!-- ═══ MASAÜSTÜ KENAR ÇUBUĞU ═══ -->
 <aside class="sidebar">
@@ -352,6 +363,12 @@ $sayfaIkonu   = $topbarIcon ?? '';
   <!-- Masaüstü üst bar -->
   <header class="top-bar">
     <div class="top-title">
+      <button type="button" class="icon-btn sidebar-toggle js-sidebar-toggle"
+              title="<?= $sidebarDar ? 'Menüyü genişlet' : 'Menüyü daralt' ?>"
+              aria-label="<?= $sidebarDar ? 'Menüyü genişlet' : 'Menüyü daralt' ?>"
+              aria-expanded="<?= $sidebarDar ? 'false' : 'true' ?>">
+        <i class="fa-solid fa-angles-left"></i>
+      </button>
       <?php if ($sayfaIkonu !== ''): ?><i class="<?= htmlspecialchars($sayfaIkonu) ?>"></i><?php endif; ?>
       <span><?= htmlspecialchars($sayfaBasligi) ?></span>
     </div>
