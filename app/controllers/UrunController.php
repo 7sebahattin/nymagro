@@ -142,26 +142,35 @@ final class UrunController extends Controller
         }
         $sayfaSayisi = (int)ceil($toplam / $limit);
         $urunler    = $this->urun->listele($arama, $tipFlt, $katFlt, $markaFlt, $limit, $offset);
+        if (method_exists($this->urun, 'hareketliUrunSayilari')) {
+            $hareketHaritasi = $this->urun->hareketliUrunSayilari(array_column($urunler, 'id'));
+        } else {
+            if (function_exists('opcache_invalidate')) {
+                @opcache_invalidate(MODELS_PATH . '/Urun.php', true);
+            }
+            $hareketHaritasi = [];
+        }
         $kategoriler = $this->urun->kategoriler();
         $markalar    = $this->urun->markalar();
 
         $this->view('urunler/index', [
-            'urunler'     => $urunler,
-            'toplam'      => $toplam,
-            'ozet'        => $ozet,
-            'arama'       => $arama,
-            'tipFlt'      => $tipFlt,
-            'katFlt'      => $katFlt,
-            'markaFlt'    => $markaFlt,
-            'kategoriler' => $kategoriler,
-            'markalar'    => $markalar,
-            'sayfa'       => $sayfa,
-            'sayfaSayisi' => $sayfaSayisi,
-            'limit'       => $limit,
-            'flash'       => $this->getFlash(),
-            'topbarTitle' => 'Ürün / Hizmet Tanımları',
-            'topbarIcon'  => 'fa-tags',
-            'activeMenu'  => 'urunler',
+            'urunler'         => $urunler,
+            'hareketHaritasi' => $hareketHaritasi,
+            'toplam'          => $toplam,
+            'ozet'            => $ozet,
+            'arama'           => $arama,
+            'tipFlt'          => $tipFlt,
+            'katFlt'          => $katFlt,
+            'markaFlt'        => $markaFlt,
+            'kategoriler'     => $kategoriler,
+            'markalar'        => $markalar,
+            'sayfa'           => $sayfa,
+            'sayfaSayisi'     => $sayfaSayisi,
+            'limit'           => $limit,
+            'flash'           => $this->getFlash(),
+            'topbarTitle'     => 'Ürün / Hizmet Tanımları',
+            'topbarIcon'      => 'fa-tags',
+            'activeMenu'      => 'urunler',
         ]);
     }
 
@@ -418,6 +427,17 @@ final class UrunController extends Controller
         $alisGecmisi = $this->urun->alisGecmisi($id);
         $manuelHareketler = $this->urun->stokHareketleri($id);
         $depoStoklari = $this->urun->depoStoklariniGetir($id);
+        if (method_exists($this->urun, 'hareketSayilari')) {
+            $hareketSayilari = $this->urun->hareketSayilari($id);
+        } else {
+            if (function_exists('opcache_invalidate')) {
+                @opcache_invalidate(MODELS_PATH . '/Urun.php', true);
+            }
+            $hareketSayilari = [
+                'fatura_kalemi' => count($satisGecmisi) + count($alisGecmisi),
+                'stok_hareketi' => count($manuelHareketler),
+            ];
+        }
 
         require_once MODELS_PATH . '/Depo.php';
         $dModel = new Depo();
@@ -425,6 +445,7 @@ final class UrunController extends Controller
 
         $this->view('urunler/detay', [
             'urun'             => $kayit,
+            'hareketSayilari'  => $hareketSayilari,
             'satisGecmisi'     => $satisGecmisi,
             'alisGecmisi'      => $alisGecmisi,
             'manuelHareketler' => $manuelHareketler,
