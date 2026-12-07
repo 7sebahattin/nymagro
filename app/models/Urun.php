@@ -467,10 +467,114 @@ class Urun
     }
 
     /**
-     * Soft-delete. Depo::sil()'deki desenle tutarlı: stokta hâlâ miktarı olan
-     * ürün silinemez — aksi halde ürün depo stok durumu/depo değeri
-     * raporlarından sessizce kaybolurken stok_miktari ve urun_stok_depo
-     * satırları değişmeden kalır (envanter değeri raporu eksik gösterir).
+     * Bir ürün/hizmete ait aktif belge (fatura/irsaliye/teklif) kalemi ve
+     * stok hareketi sayılarını şirket genelinde (tüm dönemler) döndürür.
+     *
+     * @return array{fatura_kalemi:int, stok_hareketi:int}
+     */
+    public function hareketSayilari(int $id): array
+    {
+        $cid = TenantContext::activeCompanyId();
+        $faturaKalemi = 0;
+        $stokHareketi = 0;
+
+        if (TenantContext::tableExists('fatura_kalemleri') && TenantContext::tableExists('faturalar')) {
+            $row = $this->db->selectOne(
+                "SELECT COUNT(*) AS n
+                 FROM fatura_kalemleri fk
+                 JOIN faturalar f ON f.id = fk.fatura_id
+                 WHERE fk.urun_id = :id AND f.silindi_mi = 0 AND f.company_id = :cid",
+                [':id' => $id, ':cid' => $cid]
+            );
+            $faturaKalemi = (int)($row['n'] ?? 0);
+        }
+
+        if (TenantContext::tableExists('stok_hareketleri')) {
+            $row = $this->db->selectOne(
+                "SELECT COUNT(*) AS n
+                 FROM stok_hareketleri
+                 WHERE urun_id = :id AND company_id = :cid",
+                [':id' => $id, ':cid' => $cid]
+            );
+            $stokHareketi = (int)($row['n'] ?? 0);
+        }
+
+        return [
+            'fatura_kalemi' => $faturaKalemi,
+            'stok_hareketi' => $stokHareketi,
+        ];
+    }
+
+    /**
+     * Liste ekranı için toplu hareket sayıları (N+1 sorgu olmadan).
+     *
+     * @param array<int,int|string> $ids
+     * @return array<int,array{fatura_kalemi:int, stok_hareketi:int}>
+     */
+    public function hareketliUrunSayilari(array $ids): array
+    {
+        $temizIds = array_values(array_unique(array_filter(array_map('intval', $ids), static fn(int $v): bool => $v > 0)));
+        if (empty($temizIds)) {
+            return [];
+        }
+
+        $cid = TenantContext::activeCompanyId();
+        $sonuc = [];
+        foreach ($temizIds as $uid) {
+            $sonuc[$uid] = ['fatura_kalemi' => 0, 'stok_hareketi' => 0];
+        }
+
+        $placeholders = [];
+        $baseParams = [':cid' => $cid];
+        foreach ($temizIds as $i => $uid) {
+            $ph = ':u' . $i;
+            $placeholders[] = $ph;
+            $baseParams[$ph] = $uid;
+        }
+        $inList = implode(',', $placeholders);
+
+        if (TenantContext::tableExists('fatura_kalemleri') && TenantContext::tableExists('faturalar')) {
+            $rows = $this->db->select(
+                "SELECT fk.urun_id, COUNT(*) AS n
+                 FROM fatura_kalemleri fk
+                 JOIN faturalar f ON f.id = fk.fatura_id
+                 WHERE fk.urun_id IN ({$inList}) AND f.silindi_mi = 0 AND f.company_id = :cid
+                 GROUP BY fk.urun_id",
+                $baseParams
+            );
+            foreach ($rows as $r) {
+                $uid = (int)($r['urun_id'] ?? 0);
+                if (isset($sonuc[$uid])) {
+                    $sonuc[$uid]['fatura_kalemi'] = (int)($r['n'] ?? 0);
+                }
+            }
+        }
+
+        if (TenantContext::tableExists('stok_hareketleri')) {
+            $rows = $this->db->select(
+                "SELECT urun_id, COUNT(*) AS n
+                 FROM stok_hareketleri
+                 WHERE urun_id IN ({$inList}) AND company_id = :cid
+                 GROUP BY urun_id",
+                $baseParams
+            );
+            foreach ($rows as $r) {
+                $uid = (int)($r['urun_id'] ?? 0);
+                if (isset($sonuc[$uid])) {
+                    $sonuc[$uid]['stok_hareketi'] = (int)($r['n'] ?? 0);
+                }
+            }
+        }
+
+        return $sonuc;
+    }
+
+    /**
+     * Soft-delete.
+     * Muhasebe ve stok geçmişini korumak için:
+     *  1) Stok bakiyesi sıfırdan farklı olan ürün silinemez.
+     *  2) Herhangi bir aktif fatura/belge kalemi veya stok hareketi bulunan
+     *     ürün/hizmet (stoğu sonradan sıfırlanmış olsa bile) silinemez.
      */
     public function sil(int $id): int
     {
@@ -481,19 +585,32 @@ class Urun
         if ($urun && abs((float)($urun['stok_miktari'] ?? 0)) > 0.0001) {
             throw new RuntimeException('Stokta miktarı olan ürün silinemez. Önce stoğu sıfırlayın.');
         }
-        // Genel toplam sıfır görünse bile depo bazlı satırlarda (depo_id
-        // verilmeden yapılan hareketler yüzünden) sıfırdan farklı miktar
-        // kalmış olabilir — onu da kontrol et. İmzalı toplam alınır (ABS
-        // içeride değil dışarıda): birden fazla depoya dağılmış ama net
-        // toplamı sıfır olan (ör. bir depo düzeltmesiyle dengelenmiş) stok,
-        // her depoyu ayrı ayrı pozitif sayıp yanlışlıkla engellenmesin.
+        // Genel toplam sıfır görünse bile depo bazlı satırlarda sıfırdan
+        // farklı miktar kalmış olabilir — onu da kontrol et.
         $depoStok = $this->db->selectOne(
-            "SELECT SUM(miktar) AS toplam FROM urun_stok_depo WHERE urun_id = :id AND company_id = :cid",
+            "SELECT SUM(ABS(miktar)) AS toplam FROM urun_stok_depo WHERE urun_id = :id AND company_id = :cid",
             [':id' => $id, ':cid' => TenantContext::activeCompanyId()]
         );
         if ($depoStok && abs((float)($depoStok['toplam'] ?? 0)) > 0.0001) {
             throw new RuntimeException('Stokta miktarı olan ürün silinemez. Önce stoğu sıfırlayın.');
         }
+
+        // Hareket kontrolü: geçmiş fatura/irsaliye/teklif veya stok hareketi
+        // bulunan bir ürün/hizmet muhasebe bütünlüğü için silinemez.
+        $hareket = $this->hareketSayilari($id);
+        if ($hareket['fatura_kalemi'] > 0 || $hareket['stok_hareketi'] > 0) {
+            $parcalar = [];
+            if ($hareket['fatura_kalemi'] > 0) {
+                $parcalar[] = $hareket['fatura_kalemi'] . ' fatura/belge kalemi';
+            }
+            if ($hareket['stok_hareketi'] > 0) {
+                $parcalar[] = $hareket['stok_hareketi'] . ' stok hareketi';
+            }
+            throw new RuntimeException(
+                'Bu ürün/hizmete ait hareket bulunduğu için silinemez (' . implode(', ', $parcalar) . ').'
+            );
+        }
+
         $result = $this->db->softDelete('urunler_hizmetler', $id);
         Audit::log('DELETE', 'URUN', $id, $urun, null, 'Ürün/hizmet silindi: ' . ($urun['ad'] ?? ''));
         return $result;
