@@ -481,7 +481,7 @@ final class Rbac
 
     /** RBAC kapsamı dışındaki controller'lar (kendi erişim kontrolü var ya da herkese açık). */
     private const UNMANAGED_CONTROLLERS = [
-        'AuthController', 'HomeController', 'WebsiteController', 'SitemapController',
+        'AuthController', 'HomeController', 'WebsiteController', 'SitemapController', 'IkonController',
         'ProfilController', 'CompanyController', 'PeriodController', 'DashboardController',
     ];
 

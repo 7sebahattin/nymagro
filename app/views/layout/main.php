@@ -248,11 +248,7 @@ $sayfaIkonu   = $topbarIcon ?? '';
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="<?= htmlspecialchars(APP_NAME) ?>">
   <meta name="theme-color" content="<?= $tema === 'acik' ? '#f0f2f5' : '#0d0d1a' ?>">
-  <link rel="manifest" href="<?= varlik('/panel.webmanifest') ?>">
-  <link rel="icon" href="<?= varlik('/favicon.ico') ?>" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="<?= varlik('/favicon-32x32.png') ?>">
-  <link rel="icon" type="image/png" sizes="16x16" href="<?= varlik('/favicon-16x16.png') ?>">
-  <link rel="apple-touch-icon" sizes="180x180" href="<?= varlik('/apple-touch-icon.png') ?>">
+  <?= SiteIkon::etiketler('panel') ?>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

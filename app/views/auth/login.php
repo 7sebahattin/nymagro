@@ -11,9 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0d0d1a">
-  <link rel="icon" href="<?= varlik('/favicon.ico') ?>" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="<?= varlik('/favicon-32x32.png') ?>">
-  <link rel="apple-touch-icon" sizes="180x180" href="<?= varlik('/apple-touch-icon.png') ?>">
+  <?= SiteIkon::etiketler('panel') ?>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
