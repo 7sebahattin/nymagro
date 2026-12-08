@@ -27,7 +27,7 @@ $durumLabel = ['bekliyor' => 'Ödenecekler', 'odendi' => 'Ödenmişler', 'gecikt
 $periodLabel = ['1ay' => 'Son 1 Ay', '3ay' => 'Son 3 Ay', '6ay' => 'Son 6 Ay', '1yil' => 'Son 1 Yıl', 'tum' => 'Tüm Zamanlar'];
 ?>
 <style>
-  :root { --navy:#2c3e6b; --red:#d9534f; --green:#5cb85c; --orange:#f0ad4e; }
+  :root { --navy:#2c3e6b; --red:#c81e1e; --green:#15803d; --orange:#b45309; }
 
   /* ── AKSİYON SATIRI ── */
   .ms-action { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
@@ -38,12 +38,12 @@ $periodLabel = ['1ay' => 'Son 1 Ay', '3ay' => 'Son 3 Ay', '6ay' => 'Son 6 Ay', '
 
   /* ── ÖZET KARTLAR ── */
   .ms-ozet { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
-  @media(max-width:900px) { .ms-ozet { grid-template-columns:1fr 1fr; } }
+  @media(max-width:900px) { .ms-ozet { grid-template-columns:1fr 1fr; gap:8px; } .ozet-kart { padding:10px 12px; } .ozet-val { font-size:15px; } }
   .ozet-kart { background:var(--card-bg); border:1px solid var(--border); border-radius:7px; padding:14px 18px; border-left:4px solid var(--border2); }
   .ozet-kart.all     { border-left-color:var(--text); }
-  .ozet-kart.paid    { border-left-color:#5cb85c; }
-  .ozet-kart.pending { border-left-color:#f0ad4e; }
-  .ozet-kart.late    { border-left-color:#d9534f; }
+  .ozet-kart.paid    { border-left-color:#15803d; }
+  .ozet-kart.pending { border-left-color:#b45309; }
+  .ozet-kart.late    { border-left-color:#c81e1e; }
   .ozet-label { font-size:11.5px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.4px; margin-bottom:5px; }
   .ozet-val   { font-size:17px; font-weight:700; color:var(--text); }
   .ozet-sub   { font-size:11px; color:var(--muted); margin-top:2px; }
@@ -56,22 +56,22 @@ $periodLabel = ['1ay' => 'Son 1 Ay', '3ay' => 'Son 3 Ay', '6ay' => 'Son 6 Ay', '
   .durum-btns::-webkit-scrollbar { display:none; }
   .durum-btns > * { flex:0 0 auto; white-space:nowrap; }
   .durum-btn {
-    padding:6px 14px; border:1px solid var(--border); background:var(--card-bg);
-    font-size:12.5px; font-weight:600; color:var(--text2); cursor:pointer;
-    transition:background .12s, color .12s;
+    padding:6px 14px; border:1px solid var(--border2); background:var(--card-bg);
+    font-size:12.5px; font-weight:600; color:var(--text); cursor:pointer;
+    transition:background .12s, color .12s; text-decoration:none;
   }
   .durum-btn:first-child { border-radius:4px 0 0 4px; }
   .durum-btn:last-child  { border-radius:0 4px 4px 0; }
   .durum-btn + .durum-btn { border-left:none; }
-  .durum-btn.active      { background:#2c3e6b; color:#fff; border-color:var(--text); }
-  .durum-btn.active.paid { background:#5cb85c; border-color:#5cb85c; }
-  .durum-btn.active.pend { background:#f0ad4e; border-color:#f0ad4e; }
-  .durum-btn.active.late { background:#d9534f; border-color:#d9534f; }
+  .durum-btn.active      { background:#2c3e6b; color:#fff; border-color:#2c3e6b; }
+  .durum-btn.active.paid { background:#15803d; color:#fff; border-color:#15803d; }
+  .durum-btn.active.pend { background:#b45309; color:#fff; border-color:#b45309; }
+  .durum-btn.active.late { background:#c81e1e; color:#fff; border-color:#c81e1e; }
 
   .filter-right { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .period-btn {
-    padding:6px 14px; background:var(--ink); color:var(--text);
-    border:1px solid var(--border); border-radius:4px; font-size:12.5px; font-weight:500; cursor:pointer;
+    padding:6px 14px; background:var(--card-bg); color:var(--text);
+    border:1px solid var(--border2); border-radius:4px; font-size:12.5px; font-weight:600; cursor:pointer;
   }
   .search-wrap { position:relative; }
   .search-wrap i { position:absolute; left:9px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:12px; pointer-events:none; }
@@ -130,9 +130,9 @@ $periodLabel = ['1ay' => 'Son 1 Ay', '3ay' => 'Son 3 Ay', '6ay' => 'Son 6 Ay', '
   .pag-bar { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-top:1px solid var(--border); background:var(--surface-2); }
   .pag-info { font-size:12px; color:var(--muted); }
   .pag-btns { display:flex; gap:3px; }
-  .pag-btn { width:30px; height:30px; border:1px solid var(--border); border-radius:5px; background:var(--card-bg); font-size:12px; color:var(--text2); cursor:pointer; display:flex; align-items:center; justify-content:center; text-decoration:none; }
+  .pag-btn { width:30px; height:30px; border:1px solid var(--border2); border-radius:5px; background:var(--card-bg); font-size:12px; color:var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center; text-decoration:none; }
   .pag-btn:hover { background:var(--surface-2); }
-  .pag-btn.active { background:#2c3e6b; border-color:var(--text); color:#4ade80; font-weight:700; }
+  .pag-btn.active { background:#2c3e6b; border-color:#2c3e6b; color:#fff; font-weight:700; }
   .pag-btn.disabled { opacity:.35; pointer-events:none; }
 
   /* ── MODAL ── */
@@ -151,9 +151,9 @@ $periodLabel = ['1ay' => 'Son 1 Ay', '3ay' => 'Son 3 Ay', '6ay' => 'Son 6 Ay', '
   .ms-mftr { padding:12px 22px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:8px; }
   .ms-mbtn { display:inline-flex; align-items:center; gap:5px; padding:7px 16px; border:none; border-radius:5px; font-size:13px; font-weight:600; cursor:pointer; }
   .ms-mbtn:hover { filter:brightness(1.1); }
-  .ms-mbtn.gray   { background:#64748b; color:#fff; }
-  .ms-mbtn.green  { background:#5cb85c; color:#fff; }
-  .ms-mbtn.orange { background:#f0ad4e; color:#fff; }
+  .ms-mbtn.gray   { background:#475569; color:#fff; }
+  .ms-mbtn.green  { background:#15803d; color:#fff; }
+  .ms-mbtn.orange { background:#b45309; color:#fff; }
 
   /* ── TOAST ── */
   .toast-container { position:fixed; bottom:22px; right:22px; z-index:9999; display:flex; flex-direction:column; gap:7px; pointer-events:none; }

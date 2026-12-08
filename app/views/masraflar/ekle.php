@@ -71,17 +71,17 @@ $katOption = function (array $k) use ($seciliKatId): string {
 };
 ?>
 <style>
-  :root { --navy:#2c3e6b; --blue:#337ab7; --green:#5cb85c; --teal:#5bc0de; }
+  :root { --navy:#2c3e6b; --blue:#1d4ed8; --green:#15803d; --teal:#0369a1; }
 
   .me-action { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
   .btn-mgrn  { background:var(--green); color:#fff; padding:7px 15px; border:none; border-radius:4px; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
   .btn-mgrn:hover { filter:brightness(1.1); }
-  .btn-back  { background:#64748b; color:#fff; padding:7px 15px; border:none; border-radius:4px; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
+  .btn-back  { background:#475569; color:#fff; padding:7px 15px; border:none; border-radius:4px; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
   .btn-back:hover { filter:brightness(1.1); color:#fff; }
 
   /* Panels */
   .me-panels { display:flex; gap:20px; align-items:flex-start; }
-  @media(max-width:900px) { .me-panels { flex-direction:column; } }
+  @media(max-width:900px) { .me-panels { flex-direction:column; } .me-panel { width:100%; } }
   .me-panel { background:var(--card-bg); border-radius:6px; box-shadow:0 1px 4px rgba(0,0,0,.08); flex:1; overflow:hidden; }
   .me-panel.p-left  { flex:55; }
   .me-panel.p-right { flex:45; }
@@ -92,6 +92,11 @@ $katOption = function (array $k) use ($seciliKatId): string {
   .mb-body { padding:22px 24px; display:flex; flex-direction:column; gap:16px; }
   .mf-row { display:flex; align-items:flex-start; gap:14px; }
   .mf-row label { font-size:13px; font-weight:600; color:var(--text2); text-align:right; width:130px; flex-shrink:0; padding-top:8px; }
+  @media(max-width:767.98px) {
+    .mb-body { padding:14px; gap:12px; }
+    .mf-row { flex-direction:column; gap:6px; }
+    .mf-row label { width:auto; text-align:left; padding-top:0; }
+  }
   .mf-ctrl { flex:1; min-width:0; }
   .mf-inp, .mf-sel, .mf-textarea {
     width:100%; padding:8px 10px; border:1px solid var(--border2); border-radius:4px;
@@ -105,7 +110,7 @@ $katOption = function (array $k) use ($seciliKatId): string {
   .mf-sel option   { background:var(--ink); color:var(--text); font-weight:400; }
   .mf-textarea { resize:vertical; min-height:80px; }
   .mf-hint  { font-size:11px; color:var(--muted); margin-top:3px; }
-  .mf-hint a { color:#5cb85c; text-decoration:none; cursor:pointer; }
+  .mf-hint a { color:var(--success); text-decoration:none; cursor:pointer; }
 
   /* Tutar preview */
   .tutar-preview { background:var(--surface-2); border:1px solid var(--border); border-radius:5px; padding:10px 14px; display:flex; flex-direction:column; gap:4px; margin-top:4px; }

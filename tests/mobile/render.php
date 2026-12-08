@@ -411,6 +411,68 @@ function sayfalar(): array
                 'sinif1ler' => [], 'sinif2ler' => [], 'flash' => [],
             ],
         ],
+        'satis_detay' => [
+            'view' => 'satislar/detay',
+            'vars' => [
+                'fatura' => $faturalar[0] + ['cari_adres' => 'Aksu / Antalya', 'cari_tel' => '0532 555 55 55', 'cari_eposta' => 'cari@example.com', 'iskonto_tutari' => 0.0],
+                'kalemler' => [[
+                    'id' => 1, 'urun_id' => 1, 'urun_adi' => 'SILATRIX 1 L Şelatlı Mikro Element Gübresi',
+                    'miktar' => 12, 'birim' => 'Adet', 'birim_fiyat' => 2829.72, 'kdv_orani' => 20,
+                    'iskonto_orani' => 0, 'toplam' => 40747.97, 'stok_kodu' => 'STK-1',
+                ]],
+                'company' => TenantContext::activeCompany() + ['address' => 'Aksu / Antalya', 'district' => 'Aksu', 'city' => 'Antalya', 'country' => 'Türkiye', 'phone' => '0532 555 55 55', 'email' => 'info@example.com', 'tax_office' => 'Antalya', 'tax_number' => '1234567890'],
+                'settings' => ['default_currency' => 'TRY'],
+            ],
+        ],
+        'alis_detay' => [
+            'view' => 'alislar/detay',
+            'vars' => [
+                'fatura' => $alislar[0] + ['cari_adres' => 'Aksu / Antalya', 'cari_tel' => '0532 555 55 55', 'cari_eposta' => 'cari@example.com', 'iskonto_tutari' => 0.0],
+                'kalemler' => [[
+                    'id' => 1, 'urun_id' => 1, 'urun_adi' => 'SILATRIX 1 L',
+                    'miktar' => 12, 'birim' => 'Adet', 'birim_fiyat' => 1500.00, 'kdv_orani' => 20,
+                    'iskonto_orani' => 0, 'toplam' => 21600.00, 'stok_kodu' => 'STK-1',
+                ]],
+                'company' => TenantContext::activeCompany() + ['address' => 'Aksu / Antalya', 'district' => 'Aksu', 'city' => 'Antalya', 'country' => 'Türkiye', 'phone' => '0532 555 55 55', 'email' => 'info@example.com', 'tax_office' => 'Antalya', 'tax_number' => '1234567890'],
+            ],
+        ],
+        'musteri_detay' => [
+            'view' => 'musteriler/detay',
+            'vars' => [
+                'musteri' => sahteCari(1), 'cari' => sahteCari(1), 'cariTip' => 'musteri',
+                'satisGecmisi' => $faturalar, 'faturaGecmisi' => $faturalar,
+                'odemeGecmisi' => [], 'hesaplar' => [['id' => 1, 'hesap_adi' => 'Kasa', 'para_birimi' => 'TRY']],
+                'flash' => [],
+            ],
+        ],
+        'depo_detay' => [
+            'view' => 'depolar/detay',
+            'vars' => [
+                'depo' => ['id' => 1, 'ad' => 'Finike Depo', 'adres' => 'Finike / Antalya'],
+                'stoklar' => [['urun_id' => 1, 'ad' => 'SILATRIX 1 L', 'stok_kodu' => 'STK-1', 'miktar' => 500, 'birim' => 'Adet', 'alis_fiyati' => 1500, 'satis_fiyati' => 2829.72]],
+                'toplamDeger' => 750000.0, 'flash' => [],
+            ],
+        ],
+        'depo_sayim' => [
+            'view' => 'depolar/sayim',
+            'vars' => [
+                'depo' => ['id' => 1, 'ad' => 'Finike Depo'],
+                'stoklar' => [['urun_id' => 1, 'ad' => 'SILATRIX 1 L', 'stok_kodu' => 'STK-1', 'miktar' => 500, 'birim' => 'Adet']],
+            ],
+        ],
+        'rapor_finansal' => ['view' => 'raporlar/finansal', 'vars' => []],
+        'rapor_satis_alis' => ['view' => 'raporlar/satis_alis', 'vars' => []],
+        'nakit_gelen_detay' => [
+            'view' => 'nakit/gelen_efaturalar/detay',
+            'vars' => [
+                'fatura' => ['id' => 1, 'fis_fatura_no' => 'GIB2026000001', 'tedarikci_unvan' => 'ATILGAN GÜMRÜK', 'kategori' => 'Lojistik', 'duzenleme_tarihi' => '2026-08-01', 'vade_tarihi' => '2026-09-01', 'doviz_tipi' => 'TRY', 'doviz_kuru' => 1, 'genel_toplam_tl' => 45000, 'toplam_odenen_tl' => 10000, 'kalan_tutar_tl' => 35000, 'odeme_durumu' => 'kismi_odendi', 'vade_durumu' => 'vadesinde', 'pdf_path' => ''],
+                'kalemler' => [['urun_hizmet' => 'Ardiye Hizmeti', 'urun_hizmet_kodu' => 'HZM-1', 'urun_hizmet_aciklamasi' => 'Depo ardiye', 'miktar' => 1, 'birim_fiyati' => 37500, 'kdv_tutari' => 7500, 'net_tutar_tl' => 45000]],
+                'odemeler' => [['odeme_tarihi' => '2026-08-05', 'odeme_hesabi' => 'İş Bankası', 'aciklama' => 'Kısmi ödeme', 'odeme_tutari_tl' => 10000]],
+                'hesaplar' => [['id' => 1, 'hesap_adi' => 'İş Bankası', 'para_birimi' => 'TRY']],
+                'notlar' => [['not_metni' => 'Örnek fatura notu', 'created_at' => '2026-08-02 11:00:00']],
+                'flash' => [],
+            ],
+        ],
     ];
 }
 

@@ -65,12 +65,23 @@ $tipLabel = [
     padding: 7px 15px; border: none; border-radius: 5px;
     font-size: 12.5px; font-weight: 600; cursor: pointer; transition: filter .15s;
   }
-  .bt-guncelle  { background: #5cb85c; color: #fff; }
-  .bt-paragir   { background: #337ab7; color: #fff; }
-  .bt-paracik   { background: #d9534f; color: #fff; }
-  .bt-transfer  { background: #f0ad4e; color: #3d2a06; }
-  .bt-sil       { background: #6c757d; color: #fff; }
+  .bt-guncelle  { background: #15803d; color: #fff; }
+  .bt-paragir   { background: #1d4ed8; color: #fff; }
+  .bt-paracik   { background: #c81e1e; color: #fff; }
+  .bt-transfer  { background: #b45309; color: #fff; }
+  .bt-sil       { background: #475569; color: #fff; border: 1px solid #64748b; }
   .h-action-row button:hover { filter: brightness(1.1); }
+
+  @media (max-width: 767.98px) {
+    .blue-hero { padding: 14px 16px; gap: 12px; }
+    .tl-icon { width: 42px; height: 42px; font-size: 20px; }
+    .hero-title { font-size: 15.5px; }
+    .h-action-row { flex-wrap: nowrap; overflow-x: auto; gap: 6px; }
+    .h-action-row button, .h-action-row .dropdown > button {
+      min-width: 44px; min-height: 44px; padding: 0 12px; justify-content: center;
+    }
+    .table-controls input { width: 100%; flex: 1; }
+  }
 
   /* ── TABLE CARD ── */
   .table-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
@@ -114,7 +125,7 @@ $tipLabel = [
     /* color OLMADAN <button> tarayıcı varsayılanı olan SİYAH metni alır;
        koyu temada koyu zemin üzerinde siyah yazı görünmez olur. */
     color: var(--text);
-    border: 1px solid var(--border); border-radius: 4px; cursor: pointer;
+    border: 1px solid var(--border2); border-radius: 4px; cursor: pointer;
   }
   .btn-islem:hover { background: var(--surface-2); }
 
@@ -176,12 +187,12 @@ $tipLabel = [
     font-size: 13px; font-weight: 600; cursor: pointer;
   }
   .btn-mdl:hover { filter: brightness(1.1); }
-  .btn-mdl.danger  { background: #ef4444; color: #fff; }
-  .btn-mdl.warning { background: #f59e0b; color: #fff; }
-  .btn-mdl.success { background: #5cb85c; color: #fff; }
-  .btn-mdl.blue    { background: #337ab7; color: #fff; }
-  .btn-mdl.gray    { background: #64748b; color: #fff; }
-  .btn-mdl.red     { background: #d9534f; color: #fff; }
+  .btn-mdl.danger  { background: #c81e1e; color: #fff; }
+  .btn-mdl.warning { background: #b45309; color: #fff; }
+  .btn-mdl.success { background: #15803d; color: #fff; }
+  .btn-mdl.blue    { background: #1d4ed8; color: #fff; }
+  .btn-mdl.gray    { background: #475569; color: #fff; }
+  .btn-mdl.red     { background: #c81e1e; color: #fff; }
 
   /* Transfer modal — hesap seç */
   .hupd-row.full { grid-template-columns: 1fr; }
@@ -209,28 +220,28 @@ $tipLabel = [
       Bakiye: <?= $bakiye < 0 ? '-' : '' ?><?= $fmt($bakiye) ?>
     </span>
   </div>
-  <a href="<?= BASE_URL ?>/hesap" style="color:rgba(255,255,255,.7); font-size:12px; text-decoration:none; margin-left:auto; align-self:flex-start;">
-    <i class="fa-solid fa-arrow-left"></i> Geri
+  <a href="<?= BASE_URL ?>/hesap" style="color:rgba(255,255,255,.88); font-size:12px; text-decoration:none; margin-left:auto; align-self:flex-start;" title="Hesaplara Dön" aria-label="Hesaplara Dön">
+    <i class="fa-solid fa-arrow-left"></i> <span class="mob-btn-label">Geri</span>
   </a>
 </div>
 
 <!-- AKSİYON BUTONLARI -->
 <div class="h-action-row">
   <?php if (Rbac::currentUserCan('HESAP_UPDATE')): ?>
-  <button class="bt-guncelle" onclick="openModal('mUpdate')">
-    <i class="fa-solid fa-pen"></i> Güncelle
+  <button class="bt-guncelle mob-icon-btn" onclick="openModal('mUpdate')" title="Güncelle" aria-label="Güncelle">
+    <i class="fa-solid fa-pen"></i> <span class="mob-btn-label">Güncelle</span>
   </button>
   <?php endif; ?>
   <?php if (Rbac::currentUserCan('HESAP_CREATE')): ?>
-  <button class="bt-paragir" onclick="openModal('mGiris')">
-    <i class="fa-solid fa-arrow-down"></i> Para Girişi Yap
+  <button class="bt-paragir mob-icon-btn" onclick="openModal('mGiris')" title="Para Girişi Yap" aria-label="Para Girişi Yap">
+    <i class="fa-solid fa-arrow-down"></i> <span class="mob-btn-label">Para Girişi Yap</span>
   </button>
-  <button class="bt-paracik" onclick="openModal('mCikis')">
-    <i class="fa-solid fa-arrow-up"></i> Para Çıkışı Yap
+  <button class="bt-paracik mob-icon-btn" onclick="openModal('mCikis')" title="Para Çıkışı Yap" aria-label="Para Çıkışı Yap">
+    <i class="fa-solid fa-arrow-up"></i> <span class="mob-btn-label">Para Çıkışı Yap</span>
   </button>
   <div class="dropdown">
-    <button class="bt-transfer dropdown-toggle" data-bs-toggle="dropdown">
-      <i class="fa-solid fa-repeat"></i> Hesaplar Arası Transfer
+    <button class="bt-transfer dropdown-toggle" data-bs-toggle="dropdown" title="Hesaplar Arası Transfer" aria-label="Hesaplar Arası Transfer">
+      <i class="fa-solid fa-repeat"></i> <span class="mob-btn-label">Hesaplar Arası Transfer</span>
     </button>
     <ul class="dropdown-menu shadow">
       <li><a class="dropdown-item" href="#" onclick="openModal('mTransfer');return false;">
@@ -240,8 +251,8 @@ $tipLabel = [
   </div>
   <?php endif; ?>
   <?php if (Rbac::currentUserCan('HESAP_DELETE')): ?>
-  <button class="bt-sil" onclick="hesapSilOnayla()">
-    <i class="fa-solid fa-trash"></i> Hesabı Sil
+  <button class="bt-sil mob-icon-btn" onclick="hesapSilOnayla()" title="Hesabı Sil" aria-label="Hesabı Sil">
+    <i class="fa-solid fa-trash"></i> <span class="mob-btn-label">Hesabı Sil</span>
   </button>
   <?php endif; ?>
 </div>
