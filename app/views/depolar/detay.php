@@ -11,32 +11,32 @@ $fmt = fn($n) => number_format((float)$n, 2, ',', '.');
   .depo-name-header { background: #1e3a5f; color: #fff; padding: 11px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; margin-bottom: 20px; text-transform: uppercase; }
   
   /* Value Card */
-  .value-card { background: #c81e1e; color: #fff; width: 300px; border-radius: 10px; padding: 15px; display: flex; align-items: center; gap: 15px; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.14); }
-  .value-icon { font-size: 30px; background: rgba(255,255,255,0.2); width: 58px; height: 58px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
-  .value-body { flex: 1; }
+  .value-card { background: #c81e1e; color: #fff; width: 300px; max-width: 100%; border-radius: 10px; padding: 15px; display: flex; align-items: center; gap: 15px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.14); }
+  .value-icon { font-size: 30px; background: rgba(255,255,255,0.2); width: 58px; height: 58px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .value-body { flex: 1; min-width: 0; }
   .value-title { font-size: 13px; font-weight: 600; opacity: 0.95; margin-bottom: 4px; }
   .value-amount { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
   /* Buttons */
-  .btn-row { display: flex; gap: 10px; margin-bottom: 25px; }
+  .btn-row { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
   .btn-d { border: none; padding: 8px 16px; border-radius: 7px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: #fff; }
   .btn-cyan { background: #0369a1; }
   .btn-green { background: #15803d; }
-  .btn-cyan:hover, .btn-green:hover { filter: brightness(1.08); }
+  .btn-cyan:hover, .btn-green:hover { filter: brightness(1.08); color: #fff; }
 
   /* Table Section */
-  .stok-section { background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-  .section-header { background: #3a4a5a; color: #fff; padding: 12px 15px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .stok-section { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-card); }
+  .section-header { background: #1e293b; color: #fff; padding: 12px 15px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
   
   .filter-row { padding: 10px 15px; background: var(--card-bg); border-bottom: 1px solid var(--border); display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
   .filter-row label { font-size: 12px; color: var(--muted); }
-  .filter-input { border: 1px solid var(--border); border-radius: 3px; padding: 4px 8px; font-size: 13px; outline: none; }
+  .filter-input { border: 1px solid var(--border2); border-radius: 6px; padding: 6px 10px; font-size: 13px; outline: none; }
 
-  .stok-table { width: 100%; border-collapse: collapse; }
-  .stok-table th { border-bottom: 2px solid var(--border); padding: 10px 15px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text2); }
+  .stok-table { width: 100%; min-width: 500px; border-collapse: collapse; }
+  .stok-table th { border-bottom: 2px solid var(--border); padding: 10px 15px; text-align: left; font-size: 12px; font-weight: 600; color: var(--text2); white-space: nowrap; }
   .stok-table td { padding: 12px 15px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text); }
   .stok-table tr:hover { background: var(--surface-2); }
-  .urun-link { color: #5bc0de; text-decoration: none; font-weight: 600; }
+  .urun-link { color: var(--info); text-decoration: none; font-weight: 600; }
   .urun-link:hover { text-decoration: underline; }
 
   /* Modal Overlay */
@@ -52,8 +52,15 @@ $fmt = fn($n) => number_format((float)$n, 2, ',', '.');
   .fg { margin-bottom: 15px; }
   .flabel { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 5px; }
   .finput { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; outline: none; }
-  .btn-submit { background: #337ab7; color: #fff; border: none; padding: 8px 20px; border-radius: 4px; cursor: pointer; font-weight: 600; }
-  .btn-delete { background: #d9534f; color: #fff; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px; text-decoration: none; }
+  .btn-submit { background: #0369a1; color: #fff; border: none; padding: 8px 20px; border-radius: 4px; cursor: pointer; font-weight: 600; }
+  .btn-delete { background: #c81e1e; color: #fff; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px; text-decoration: none; }
+
+  @media (max-width: 767.98px) {
+    .page-container { padding: 0; min-height: 0; }
+    .value-card { width: 100%; max-width: none; }
+    .filter-row { justify-content: stretch; }
+    .filter-input { flex: 1; width: 100%; }
+  }
 </style>
 
 <div class="page-container">
@@ -97,6 +104,7 @@ $fmt = fn($n) => number_format((float)$n, 2, ',', '.');
       <input type="text" id="tableFilter" class="filter-input" placeholder="filtre" onkeyup="filterTable()">
     </div>
 
+    <div class="table-wrap">
     <table class="stok-table" id="productTable">
       <thead>
         <tr>
@@ -129,6 +137,7 @@ $fmt = fn($n) => number_format((float)$n, 2, ',', '.');
         <?php endif; ?>
       </tbody>
     </table>
+    </div>
   </div>
 </div>
 

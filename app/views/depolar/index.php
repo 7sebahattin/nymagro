@@ -26,11 +26,11 @@
   .depo-info i { width: 14px; text-align: center; font-size: 12px; }
   
   .depo-actions { margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
-  .btn-action { font-size: 12px; font-weight: 600; text-decoration: none; padding: 6px 12px; border-radius: 6px; }
-  .btn-view { background: var(--surface-2); color: var(--text2); }
-  .btn-view:hover { background: var(--surface-2); }
-  .btn-delete { background: rgba(231,76,60,.15); color: #ef4444; }
-  .btn-delete:hover { background: rgba(231,76,60,.15); }
+  .btn-action { font-size: 12px; font-weight: 600; text-decoration: none; padding: 6px 12px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; }
+  .btn-view { background: var(--surface-2); color: var(--text); border-color: var(--border2); }
+  .btn-view:hover { background: var(--card-bg); color: var(--text); border-color: var(--accent); }
+  .btn-delete { background: rgba(231,76,60,.15); color: var(--danger); border-color: rgba(231,76,60,.35); }
+  .btn-delete:hover { background: rgba(231,76,60,.24); color: var(--danger); }
 
   /* Modal */
   .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: none; align-items: center; justify-content: center; }
