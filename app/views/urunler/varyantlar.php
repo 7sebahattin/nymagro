@@ -19,11 +19,11 @@
   /* Top Actions */
   .top-actions { margin-bottom: 30px; }
   .btn-add-variant { 
-    background: #5cb85c; 
+    background: #15803d; 
     color: #fff; 
     border: none; 
     padding: 8px 16px; 
-    border-radius: 3px; 
+    border-radius: 5px; 
     font-size: 13px; 
     font-weight: 600; 
     cursor: pointer; 
@@ -31,7 +31,7 @@
     align-items: center; 
     gap: 6px; 
   }
-  .btn-add-variant:hover { background: #4cae4c; }
+  .btn-add-variant:hover { background: #166534; }
 
   /* Grid Layout for Variant Cards */
   .variants-grid {
@@ -65,16 +65,16 @@
     letter-spacing: 0.5px;
   }
   .btn-add-val {
-    background: #f0ad4e;
+    background: #b45309;
     color: #fff;
     border: none;
-    padding: 4px 10px;
-    border-radius: 3px;
+    padding: 5px 10px;
+    border-radius: 4px;
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
   }
-  .btn-add-val:hover { background: #ec971f; }
+  .btn-add-val:hover { background: #92400e; }
   
   .v-card-body {
     background: var(--surface-2); /* Light grey from screenshot */

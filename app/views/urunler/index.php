@@ -369,6 +369,7 @@ $bitis     = min($sayfa * $limit, $toplam);
     background: var(--urn-segment-active);
     color: var(--text);
     font-weight: 700;
+    border: 1px solid var(--border2);
     box-shadow: 0 1px 3px rgba(0, 0, 0, .14);
   }
 

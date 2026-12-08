@@ -131,20 +131,29 @@ $guncelleyebilir = Rbac::currentUserCan('URUN_UPDATE');
   
   /* Responsive Stat Cards */
   @media (max-width: 1024px) {
-    .stat-cards-container { grid-template-columns: repeat(2, 1fr); }
+    .stat-cards-container { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   }
-  @media (max-width: 576px) {
-    .stat-cards-container { grid-template-columns: 1fr; }
+  @media (max-width: 767.98px) {
+    .stat-cards-container { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-card { padding: 12px 10px; gap: 8px; }
+    .stat-card-icon { font-size: 20px; }
+    .stat-card-title { font-size: 11px; margin-bottom: 2px; }
+    .stat-card-val { font-size: 14.5px; }
+    .stat-card-hint { font-size: 10px; margin-top: 2px; }
+    .stat-card-arrow { right: 8px; bottom: 6px; font-size: 10px; }
+    .actions-row { gap: 6px; margin-bottom: 14px; }
+    .actions-row > .btn-act, .actions-row > .btn-dropdown-wrap { flex: 1 1 0; }
+    .actions-row .btn-act { width: 100%; justify-content: center; }
   }
 
   /* Action Buttons */
   .actions-row { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-  .btn-act { border: none; padding: 8px 16px; border-radius: 3px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-  .btn-act:hover { filter: brightness(1.1); color: #fff; }
-  .btn-act-orange { background: #f0ad4e; }
-  .btn-act-green { background: #5cb85c; }
-  .btn-act-dark { background: #34495e; }
-  .btn-act-red { background: #d9534f; }
+  .btn-act { border: 1px solid transparent; padding: 8px 16px; border-radius: 6px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-act:hover { filter: brightness(1.08); color: #fff; }
+  .btn-act-orange { background: #b45309; color: #fff; }
+  .btn-act-green { background: #15803d; color: #fff; }
+  .btn-act-dark { background: #334155; color: #fff; border-color: #475569; }
+  .btn-act-red { background: #c81e1e; color: #fff; }
   
   .btn-dropdown-wrap { position: relative; display: inline-block; }
   .dropdown-menu-custom { position: absolute; top: calc(100% + 2px); right: 0; background: var(--ink); border: 1px solid var(--border2); border-radius: 4px; box-shadow: 0 6px 12px rgba(0,0,0,.175); min-width: 190px; z-index: 300; display: none; overflow: hidden; }
@@ -265,7 +274,7 @@ $guncelleyebilir = Rbac::currentUserCan('URUN_UPDATE');
 
   <!-- Stat Cards -->
   <div class="stat-cards-container">
-    <button type="button" class="stat-card" style="background: #f17b71; color: #fff;" onclick="openFiyatModal('alis')" title="Alış fiyatını görüntüle / yeni fiyat ekle">
+    <button type="button" class="stat-card" style="background: #c81e1e; color: #fff;" onclick="openFiyatModal('alis')" title="Alış fiyatını görüntüle / yeni fiyat ekle">
       <div class="stat-card-icon"><i class="fa-solid fa-money-bill-1"></i></div>
       <div class="stat-card-body">
         <div class="stat-card-title">Alış Fiyatı</div>
@@ -275,7 +284,7 @@ $guncelleyebilir = Rbac::currentUserCan('URUN_UPDATE');
       <i class="fa-solid fa-pen-to-square stat-card-arrow" aria-hidden="true"></i>
     </button>
     
-    <button type="button" class="stat-card" style="background: #5bc0de; color: #fff;" onclick="openFiyatModal('satis')" title="Satış fiyatını görüntüle / yeni fiyat ekle">
+    <button type="button" class="stat-card" style="background: #0369a1; color: #fff;" onclick="openFiyatModal('satis')" title="Satış fiyatını görüntüle / yeni fiyat ekle">
       <div class="stat-card-icon"><i class="fa-solid fa-tag"></i></div>
       <div class="stat-card-body">
         <div class="stat-card-title">Satış Fiyatı</div>
@@ -285,7 +294,7 @@ $guncelleyebilir = Rbac::currentUserCan('URUN_UPDATE');
       <i class="fa-solid fa-pen-to-square stat-card-arrow" aria-hidden="true"></i>
     </button>
     
-    <button type="button" class="stat-card" style="background: #62c499; color: #fff;" onclick="openModal('depoStokModal')" title="Depo bazlı stok adetlerini görüntüle">
+    <button type="button" class="stat-card" style="background: #047857; color: #fff;" onclick="openModal('depoStokModal')" title="Depo bazlı stok adetlerini görüntüle">
       <div class="stat-card-icon"><i class="fa-solid fa-gavel"></i></div>
       <div class="stat-card-body">
         <div class="stat-card-title">Toplam Stok</div>
@@ -295,7 +304,7 @@ $guncelleyebilir = Rbac::currentUserCan('URUN_UPDATE');
       <i class="fa-solid fa-arrow-right stat-card-arrow" aria-hidden="true"></i>
     </button>
     
-    <button type="button" class="stat-card" style="background: #eebb54; color: #fff;" onclick="openModal('stokDegeriModal')" title="Stok değeri detaylarını görüntüle">
+    <button type="button" class="stat-card" style="background: #b45309; color: #fff;" onclick="openModal('stokDegeriModal')" title="Stok değeri detaylarını görüntüle">
       <div class="stat-card-icon"><i class="fa-solid fa-eye"></i></div>
       <div class="stat-card-body">
         <div class="stat-card-title">Stok Değeri</div>
@@ -309,15 +318,15 @@ $guncelleyebilir = Rbac::currentUserCan('URUN_UPDATE');
   <!-- Actions -->
   <div class="actions-row">
     <?php if (Rbac::currentUserCan('URUN_UPDATE')): ?>
-      <a href="<?= BASE_URL ?>/urun/duzenle/<?= $urun['id'] ?>" class="btn-act btn-act-orange"><i class="fa-solid fa-pen"></i> Güncelle</a>
-      <button type="button" class="btn-act btn-act-green" onclick="openModal('stokModal')"><i class="fa-solid fa-arrow-down"></i> Stoklara Giriş Yap</button>
+      <a href="<?= BASE_URL ?>/urun/duzenle/<?= $urun['id'] ?>" class="btn-act btn-act-orange mob-icon-btn" title="Güncelle" aria-label="Güncelle"><i class="fa-solid fa-pen"></i> <span class="mob-btn-label">Güncelle</span></a>
+      <button type="button" class="btn-act btn-act-green mob-icon-btn" onclick="openModal('stokModal')" title="Stoklara Giriş Yap" aria-label="Stoklara Giriş Yap"><i class="fa-solid fa-arrow-down"></i> <span class="mob-btn-label">Stoklara Giriş Yap</span></button>
     <?php endif; ?>
 
-    <a href="<?= BASE_URL ?>/urun/stokEkstresi/<?= $urun['id'] ?>" class="btn-act btn-act-dark"><i class="fa-solid fa-list"></i> Stok Ekstresi</a>
+    <a href="<?= BASE_URL ?>/urun/stokEkstresi/<?= $urun['id'] ?>" class="btn-act btn-act-dark mob-icon-btn" title="Stok Ekstresi" aria-label="Stok Ekstresi"><i class="fa-solid fa-list"></i> <span class="mob-btn-label">Stok Ekstresi</span></a>
 
     <?php if (Rbac::currentUserCan('URUN_CREATE') || Rbac::currentUserCan('URUN_UPDATE') || Rbac::currentUserCan('URUN_DELETE')): ?>
     <div class="btn-dropdown-wrap">
-      <button type="button" class="btn-act btn-act-red" id="btnDigerIslemler"><i class="fa-solid fa-bars"></i> Diğer İşlemler <i class="fa-solid fa-caret-down" style="margin-left:4px;"></i></button>
+      <button type="button" class="btn-act btn-act-red mob-icon-btn" id="btnDigerIslemler" title="Diğer İşlemler" aria-label="Diğer İşlemler"><i class="fa-solid fa-bars"></i> <span class="mob-btn-label">Diğer İşlemler</span> <i class="fa-solid fa-caret-down mob-btn-label" style="margin-left:4px;"></i></button>
       <div class="dropdown-menu-custom" id="digerIslemlerMenu">
         <?php if (Rbac::currentUserCan('URUN_CREATE')): ?>
           <a href="<?= BASE_URL ?>/urun/ekle?copy_id=<?= $urun['id'] ?>" class="dd-item"><i class="fa-regular fa-copy"></i> Bu üründen kopyala</a>
