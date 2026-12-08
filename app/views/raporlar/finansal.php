@@ -1,190 +1,4 @@
 <style>
-/* YENI EKLENEN HEAD STYLLERI */
-/* ── Dashboard Grid ── */
-    .report-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 12px;
-      max-width: 1400px;
-      margin: 0 auto;
-    }
-
-    .report-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      color: #fff;
-      border-radius: 12px;
-      padding: 24px 12px;
-      text-align: center;
-      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
-      min-height: 160px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .report-btn:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px rgba(0,0,0,0.15);
-      color: #fff;
-      filter: brightness(1.1);
-    }
-
-    .report-btn:active {
-      transform: translateY(0);
-      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    }
-
-    .report-btn i {
-      font-size: 40px;
-      margin-bottom: 12px;
-      opacity: 0.95;
-    }
-
-    .report-btn span {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      line-height: 1.3;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.2);
-    }
-
-    /* Column Spans */
-    .col-span-3 { grid-column: span 3; }
-    .col-span-2 { grid-column: span 2; }
-
-    /* Custom Colors */
-    .bg-r1c1 { background-color: #2a7ab9; }
-    .bg-r1c2 { background-color: #094a2b; }
-    .bg-r1c3 { background-color: var(--text); }
-    .bg-r1c4 { background-color: #f65511; }
-
-    .bg-r2c1 { background-color: #009000; }
-    .bg-r2c2 { background-color: #ffc400; color: #fff; } /* Text is white on yellow? Wait, let's keep it white, looks fine. Or #fff */
-    .bg-r2c3 { background-color: #e64a00; }
-    .bg-r2c4 { background-color: #0000a6; }
-    .bg-r2c5 { background-color: var(--warning); }
-
-    .bg-r3c1 { background-color: #a60015; }
-    .bg-r3c2 { background-color: #000096; }
-    .bg-r3c3 { background-color: #0095d3; }
-    .bg-r3c4 { background-color: #11d943; }
-    .bg-r3c5 { background-color: var(--text2); }
-
-    /* For specific items that need different layout */
-    .no-icon { justify-content: center; }
-
-    
-
-    
-
-    
-    
-
-    
-  
-  
-  .nav-link.active:focus { color: #4ade80; outline: none; }
-</style>
-
-<style>
-/* ── Dashboard Grid ── */
-    .report-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 12px;
-      max-width: 1400px;
-      margin: 0 auto;
-
-    .report-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      color: #fff;
-      border-radius: 12px;
-      padding: 24px 12px;
-      text-align: center;
-      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
-      min-height: 160px;
-      position: relative;
-      overflow: hidden;
-
-    .report-btn:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px rgba(0,0,0,0.15);
-      color: #fff;
-      filter: brightness(1.1);
-
-    .report-btn:active {
-      transform: translateY(0);
-      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-
-    .report-btn i {
-      font-size: 40px;
-      margin-bottom: 12px;
-      opacity: 0.95;
-
-    .report-btn span {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      line-height: 1.3;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.2);
-
-    /* Column Spans */
-    .col-span-3 { grid-column: span 3; }
-    .col-span-2 { grid-column: span 2; }
-
-    /* Custom Colors */
-    .bg-r1c1 { background-color: #2a7ab9; }
-    .bg-r1c2 { background-color: #094a2b; }
-    .bg-r1c3 { background-color: var(--text); }
-    .bg-r1c4 { background-color: #f65511; }
-
-    .bg-r2c1 { background-color: #009000; }
-    .bg-r2c2 { background-color: #ffc400; color: #fff; } /* Text is white on yellow? Wait, let's keep it white, looks fine. Or #fff */
-    .bg-r2c3 { background-color: #e64a00; }
-    .bg-r2c4 { background-color: #0000a6; }
-    .bg-r2c5 { background-color: var(--warning); }
-
-    .bg-r3c1 { background-color: #a60015; }
-    .bg-r3c2 { background-color: #000096; }
-    .bg-r3c3 { background-color: #0095d3; }
-    .bg-r3c4 { background-color: #11d943; }
-    .bg-r3c5 { background-color: var(--text2); }
-
-    /* For specific items that need different layout */
-    .no-icon { justify-content: center; }
-
-    @media (max-width: 1200px) {
-      .report-btn span { font-size: 13px; }
-      .report-btn i { font-size: 32px; }
-
-    @media (max-width: 992px) {
-      .report-grid {
-        grid-template-columns: repeat(6, 1fr);
-
-      .col-span-3 { grid-column: span 3; }
-      .col-span-2 { grid-column: span 2; }
-      /* Adjust spans for medium screens if needed, 
-         but 6-col grid will just wrap them. */
-
-      .report-grid { grid-template-columns: repeat(2, 1fr); }
-      .col-span-3, .col-span-2 { grid-column: span 1; }
-
-      .report-grid { grid-template-columns: 1fr; }
-      .col-span-3, .col-span-2 { grid-column: span 1; }
-
-  .nav-link.active:focus { color: #4ade80; outline: none; }
-</style>
-
-<style>
   .report-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -194,42 +8,86 @@
     margin: 0 auto;
   }
   .report-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #fff;
+    border-radius: 14px;
+    padding: 20px 10px;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
     min-width: 0;
     min-height: 156px;
-    padding: 20px 10px;
-    border-radius: 14px;
+    position: relative;
     overflow: hidden;
     isolation: isolate;
+  }
+  .report-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.22);
+    color: #fff;
+    filter: brightness(1.08);
+  }
+  .report-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.12);
   }
   .report-btn i {
     font-size: clamp(28px, 4vw, 42px);
     margin-bottom: 10px;
+    opacity: 0.95;
   }
   .report-btn span {
     display: block;
     max-width: 100%;
     font-size: clamp(11px, 1.8vw, 15px);
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
     line-height: 1.25;
-    letter-spacing: .2px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
     overflow-wrap: anywhere;
     word-break: normal;
   }
-  .nav-link.active:focus { color:var(--text2); outline:none; }
+
+  .col-span-3 { grid-column: span 3; }
+  .col-span-2 { grid-column: span 2; }
+  .no-icon { justify-content: center; }
+
+  /* Her iki temada da beyaz metinle WCAG AA (>=4.5:1) yüksek kontrastlı kutu renkleri */
+  .bg-r1c1 { background-color: #0369a1; color: #fff; }
+  .bg-r1c2 { background-color: #094a2b; color: #fff; }
+  .bg-r1c3 { background-color: #334155; color: #fff; }
+  .bg-r1c4 { background-color: #c2410c; color: #fff; }
+
+  .bg-r2c1 { background-color: #15803d; color: #fff; }
+  .bg-r2c2 { background-color: #a16207; color: #fff; }
+  .bg-r2c3 { background-color: #b45309; color: #fff; }
+  .bg-r2c4 { background-color: #1e3a8a; color: #fff; }
+  .bg-r2c5 { background-color: #92400e; color: #fff; }
+
+  .bg-r3c1 { background-color: #991b1b; color: #fff; }
+  .bg-r3c2 { background-color: #1d4ed8; color: #fff; }
+  .bg-r3c3 { background-color: #0e7490; color: #fff; }
+  .bg-r3c4 { background-color: #047857; color: #fff; }
+  .bg-r3c5 { background-color: #475569; color: #fff; }
+
+  .nav-link.active:focus { color: var(--text2); outline: none; }
+
   @media (max-width: 992px) {
     .report-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .col-span-3 { grid-column: span 3; }
     .col-span-2 { grid-column: span 2; }
   }
-  @media (max-width: 576px) {
-    .report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 767.98px) {
+    .report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .col-span-3,
     .col-span-2 { grid-column: span 1; }
-    .report-btn { min-height: 126px; padding: 14px 8px; border-radius: 12px; }
-    .report-btn i { font-size: 28px; margin-bottom: 8px; }
+    .report-btn { min-height: 112px; padding: 14px 8px; border-radius: 12px; }
+    .report-btn i { font-size: 26px; margin-bottom: 8px; }
     .report-btn span { font-size: 11.5px; line-height: 1.22; letter-spacing: 0; }
-  }
-  @media (max-width: 360px) {
-    .report-grid { grid-template-columns: 1fr; }
   }
 </style>
 

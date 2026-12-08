@@ -37,14 +37,20 @@ $excelUrl = '?' . http_build_query($excelQuery);
 
 <style>
 .report-page { display: flex; flex-direction: column; gap: 14px; }
-.report-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.report-btn-sm { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
-.report-primary { background: #1e293b; color: #fff; }
-.report-muted { background: var(--surface-2); color: var(--text); }
+.report-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.report-btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; border-radius: 7px; padding: 8px 14px; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; transition: filter .15s, background .15s, border-color .15s; }
+.report-btn-sm:hover { filter: brightness(1.06); }
+.report-primary { background: #0369a1; color: #fff; border-color: #075985; }
+.report-primary:hover { color: #fff; }
+.report-excel { background: #15803d; color: #fff; border-color: #166534; }
+.report-excel:hover { color: #fff; }
+.report-muted { background: var(--card-bg); color: var(--text); border-color: var(--border2); }
+.report-muted:hover { background: var(--surface-2); color: var(--text); border-color: var(--text2); }
+.report-filter-toggle { display: none; margin-left: auto; }
 .filter-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
 .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
 .filter-field label { display: block; font-size: 12px; color: var(--text2); font-weight: 700; margin-bottom: 4px; }
-.filter-field input, .filter-field select { width: 100%; height: 36px; border: 1px solid var(--border2); border-radius: 6px; padding: 6px 9px; font-size: 13px; background: var(--card-bg); }
+.filter-field input, .filter-field select { width: 100%; height: 36px; border: 1px solid var(--border2); border-radius: 6px; padding: 6px 9px; font-size: 13px; background: var(--input-bg); color: var(--text); }
 .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 .summary-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
 .summary-card span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
@@ -97,17 +103,32 @@ $excelUrl = '?' . http_build_query($excelQuery);
   .report-table tfoot td { background: #e2e8f0 !important; color: #0f172a !important; font-weight: 800 !important; border-top: 2px solid #1e293b !important; }
   .empty-state { padding: 12px 4px; font-size: 9px; }
 }
-@media (max-width: 640px) { .summary-card strong { font-size: 15px; } .report-btn-sm { flex: 1; justify-content: center; } }
+@media (max-width: 767.98px) {
+  .report-page { gap: 10px; }
+  .report-filter-toggle { display: inline-flex; }
+  .filter-box.mob-collapsed { display: none; }
+  .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .filter-grid > .report-btn-sm { width: 100%; }
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .summary-card { padding: 10px; }
+  .summary-card span { font-size: 10.5px; }
+  .summary-card strong { font-size: 14.5px; margin-top: 3px; }
+  .report-print-title { padding: 10px 12px; }
+  .report-print-title h1 { font-size: 16px; }
+}
 </style>
 
 <div class="report-page">
     <div class="report-actions no-print">
-        <a class="report-btn-sm report-muted" href="<?= $base ?>/rapor/satis_alis"><i class="fa-solid fa-arrow-left"></i> Geri dön</a>
-        <button class="report-btn-sm report-muted" type="button" onclick="nymYazdir()"><i class="fa-solid fa-print"></i> Yazdır</button>
-        <a class="report-btn-sm report-muted" href="<?= $e($excelUrl) ?>"><i class="fa-solid fa-file-excel"></i> Excel</a>
+        <a class="report-btn-sm report-muted mob-icon-btn" href="<?= $base ?>/rapor/satis_alis" title="Geri dön" aria-label="Geri dön"><i class="fa-solid fa-arrow-left"></i> <span class="mob-btn-label">Geri dön</span></a>
+        <button class="report-btn-sm report-muted mob-icon-btn" type="button" onclick="nymYazdir()" title="Yazdır" aria-label="Yazdır"><i class="fa-solid fa-print"></i> <span class="mob-btn-label">Yazdır</span></button>
+        <a class="report-btn-sm report-excel mob-icon-btn" href="<?= $e($excelUrl) ?>" title="Excel İndir" aria-label="Excel İndir"><i class="fa-solid fa-file-excel"></i> <span class="mob-btn-label">Excel</span></a>
+        <button class="report-btn-sm report-muted report-filter-toggle" type="button" onclick="document.getElementById('reportFilterBox').classList.toggle('mob-collapsed')" aria-controls="reportFilterBox">
+            <i class="fa-solid fa-sliders"></i> Filtreler
+        </button>
     </div>
 
-    <form class="filter-box no-print" method="get">
+    <form class="filter-box no-print mob-collapsed" id="reportFilterBox" method="get">
         <div class="filter-grid">
             <?php if ($has('date')): ?>
                 <div class="filter-field">
