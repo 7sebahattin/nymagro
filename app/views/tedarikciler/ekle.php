@@ -22,10 +22,10 @@ if ($paraBirimiEski === 'TRY') {
 
     /* ── Action Bar ── */
     .action-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
-    .btn-save { display: inline-flex; align-items: center; gap: 7px; background: #22c55e; color: #fff; border: none; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s, box-shadow .2s; }
-    .btn-save:hover { background: #16a34a; box-shadow: 0 4px 12px rgba(34,197,94,.3); }
-    .btn-back { display: inline-flex; align-items: center; gap: 7px; background: #f59e0b; color: #fff; border: none; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; transition: background .2s; }
-    .btn-back:hover { background: #d97706; color: #fff; }
+    .btn-save { display: inline-flex; align-items: center; gap: 7px; background: #15803d; color: #fff; border: none; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s, box-shadow .2s; }
+    .btn-save:hover { background: #166534; box-shadow: 0 4px 12px rgba(21,128,61,.3); }
+    .btn-back { display: inline-flex; align-items: center; gap: 7px; background: #b45309; color: #fff; border: none; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; transition: background .2s; }
+    .btn-back:hover { background: #92400e; color: #fff; }
 
     /* ── Form Card ── */
     .form-card { background: var(--card-bg); border-radius: 14px; box-shadow: 0 2px 16px rgba(0,0,0,.08); overflow: hidden; }
@@ -42,7 +42,7 @@ if ($paraBirimiEski === 'TRY') {
       transition: color .2s, border-color .2s;
     }
     .tab-btn:hover { color: var(--text); }
-    .tab-btn.active { color: #f59e0b; border-bottom-color: #f59e0b; }
+    .tab-btn.active { color: var(--warning); border-bottom-color: var(--warning); }
     .tab-btn i { font-size: 13px; }
 
     /* ── Tab Panels ── */
