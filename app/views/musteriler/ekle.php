@@ -22,10 +22,10 @@ $err = fn(string $key) =>
 ?>
 <style>
   .action-bar { display:flex; align-items:center; gap:10px; margin-bottom:22px; }
-  .btn-save { display:inline-flex; align-items:center; gap:7px; background:#22c55e; color:#fff; border:none; padding:9px 20px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:background .2s,box-shadow .2s; }
-  .btn-save:hover { background:#16a34a; box-shadow:0 4px 12px rgba(34,197,94,.3); }
-  .btn-back { display:inline-flex; align-items:center; gap:7px; background:#0ea5e9; color:#fff; border:none; padding:9px 20px; border-radius:8px; font-size:13px; font-weight:600; text-decoration:none; transition:background .2s; }
-  .btn-back:hover { background:#0284c7; color:#fff; }
+  .btn-save { display:inline-flex; align-items:center; gap:7px; background:#15803d; color:#fff; border:none; padding:9px 20px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:background .2s,box-shadow .2s; }
+  .btn-save:hover { background:#166534; box-shadow:0 4px 12px rgba(21,128,61,.3); }
+  .btn-back { display:inline-flex; align-items:center; gap:7px; background:#0369a1; color:#fff; border:none; padding:9px 20px; border-radius:8px; font-size:13px; font-weight:600; text-decoration:none; transition:background .2s; }
+  .btn-back:hover { background:#075985; color:#fff; }
   .breadcrumb-bar { display:flex; align-items:center; gap:6px; margin-bottom:16px; font-size:12.5px; color:var(--muted); }
   .breadcrumb-bar a { color:var(--muted); text-decoration:none; }
   .breadcrumb-bar a:hover { color:#4ade80; }
@@ -34,7 +34,7 @@ $err = fn(string $key) =>
   .form-tabs::-webkit-scrollbar { display:none; }
   .tab-btn { display:inline-flex; align-items:center; gap:7px; padding:14px 20px; font-size:12.5px; font-weight:600; color:var(--muted); background:none; border:none; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; white-space:nowrap; text-transform:uppercase; letter-spacing:.5px; transition:color .2s,border-color .2s; }
   .tab-btn:hover { color:var(--text); }
-  .tab-btn.active { color:#0ea5e9; border-bottom-color:#0ea5e9; }
+  .tab-btn.active { color:var(--info); border-bottom-color:var(--info); }
   .tab-panel { display:none; padding:28px; }
   .tab-panel.active { display:block; }
   .form-row { display:grid; grid-template-columns:1fr 1fr; gap:20px 28px; }

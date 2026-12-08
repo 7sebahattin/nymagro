@@ -95,8 +95,21 @@ $buildUrl = function (array $extra = []) use ($baseParams, $cfg): string {
 .cari-pg-btn:hover,.cari-pg-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
 .cari-alert-success,.cari-alert-error{padding:12px 18px;border-radius:8px;margin-bottom:16px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px}
 .cari-alert-success{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:var(--success)}.cari-alert-error{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:var(--danger)}
-@media(max-width:768px){.cari-summary-cards{grid-template-columns:1fr 1fr}.cari-filter-bar{flex-direction:column;align-items:flex-start}.cari-search-wrap{margin-left:0;width:100%}.cari-search-inner,.cari-search-input{width:100%}.cari-badge-total{margin-left:0}}
-@media(max-width:560px){.cari-summary-cards{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .cari-summary-cards{grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  .cari-sum-card{padding:10px 8px;flex-direction:column;text-align:center;gap:5px}
+  .cari-sum-icon{width:34px;height:34px;font-size:15px}
+  .cari-sum-val{font-size:17px}
+  .cari-sum-label{font-size:9.5px;line-height:1.2}
+  .cari-action-bar{flex-wrap:nowrap;gap:8px;margin-bottom:10px}
+  .cari-btn-add{flex:1;justify-content:center;padding:9px 14px}
+  .cari-badge-total{display:none}
+  .cari-filter-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .cari-filter-select{width:100%;min-width:0;padding:8px 10px;font-size:13px}
+  .cari-search-wrap{grid-column:1 / -1;margin-left:0;width:100%}
+  .cari-search-label{display:none}
+  .cari-search-inner,.cari-search-input{width:100%}
+}
 </style>
 
 <div class="cari-page theme-<?= $cfg['theme'] === 'supplier' ? 'supplier' : 'customer' ?>">
@@ -125,7 +138,7 @@ $buildUrl = function (array $extra = []) use ($baseParams, $cfg): string {
   <div class="cari-action-bar">
     <?php if (Rbac::currentUserCan($cfg['module'] . '_CREATE')): ?>
       <a href="<?= BASE_URL ?>/<?= $h($cfg['route']) ?>/ekle" class="cari-btn-add"><i class="fa-solid fa-plus"></i> <?= $h($cfg['addText']) ?></a>
-      <button class="cari-btn-excel" type="button" onclick="alert('Excelden toplu yükleme özelliği yakında eklenecek.')"><i class="fa-solid fa-file-excel"></i> <?= $h($cfg['excelText']) ?></button>
+      <button class="cari-btn-excel mob-icon-btn" type="button" title="<?= $h($cfg['excelText']) ?>" aria-label="<?= $h($cfg['excelText']) ?>" onclick="alert('Excelden toplu yükleme özelliği yakında eklenecek.')"><i class="fa-solid fa-file-excel"></i> <span class="mob-btn-label"><?= $h($cfg['excelText']) ?></span></button>
     <?php endif; ?>
     <div class="cari-badge-total"><i class="fa-solid <?= $h($cfg['icon']) ?>"></i><span><?= number_format($toplam) ?></span> <?= $h($cfg['totalLabel']) ?></div>
   </div>

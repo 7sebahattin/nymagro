@@ -119,7 +119,7 @@ foreach ($faturaGecmisi as $fRow) {
 .cd-note-badge{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:12px;padding:9px 12px;border-radius:8px;background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.28);color:var(--text);font-size:13px;line-height:1.45}
 .cd-note-badge-text{display:flex;align-items:flex-start;gap:8px;min-width:0;word-break:break-word;white-space:pre-line}
 .cd-note-badge-text i{color:var(--warning);margin-top:3px;flex-shrink:0}
-.cd-note-badge-edit{border:none;background:transparent;color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;padding:2px 6px;border-radius:5px}
+.cd-note-badge-edit{border:none;background:transparent;color:var(--text2);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;padding:4px 8px;border-radius:6px;min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center}
 .cd-note-badge-edit:hover{background:var(--surface-2);color:var(--text)}
 .cd-note-inline{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:none}
 .cd-note-inline.open{display:block}
@@ -144,9 +144,9 @@ foreach ($faturaGecmisi as $fRow) {
 .cd-stat-sub{font-size:11.5px;font-weight:600;margin-top:3px;opacity:.95}
 .cd-red{background:#c81e1e}.cd-blue{background:#0369a1}.cd-teal{background:#0f766e}.cd-green{background:#047857}.cd-indigo{background:#4338ca}
 .cd-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.cd-btn{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:7px;padding:9px 13px;color:#fff;text-decoration:none;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(15,23,42,.15);line-height:1.15;letter-spacing:0;transition:filter .15s,transform .15s}
+.cd-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;border-radius:7px;padding:9px 13px;color:#fff;text-decoration:none;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(15,23,42,.15);line-height:1.15;letter-spacing:0;transition:filter .15s,transform .15s}
 .cd-btn:hover{filter:brightness(1.08);color:#fff;transform:translateY(-1px)}
-.cd-dark{background:#334155}.cd-orange{background:#b45309}.cd-success{background:#15803d}.cd-info{background:#0369a1}.cd-purple{background:#0b5533}.cd-danger{background:#c81e1e}
+.cd-dark{background:#334155;border-color:#475569}.cd-orange{background:#b45309}.cd-success{background:#15803d}.cd-info{background:#0369a1}.cd-purple{background:#0b5533}.cd-danger{background:#c81e1e}
 .cd-more{position:relative}
 .cd-more .dropdown-menu{min-width:255px;padding:0;border:1px solid var(--border2);border-radius:8px;box-shadow:0 14px 30px rgba(15,23,42,.18);overflow:hidden}
 .cd-more .dropdown-item{display:flex;align-items:center;gap:12px;padding:13px 18px;font-size:14px;color:var(--text);border-bottom:1px solid var(--border)}
@@ -160,15 +160,16 @@ foreach ($faturaGecmisi as $fRow) {
 .cd-form-grid .full{grid-column:1 / -1}
 .cd-form-grid label{font-size:12.5px;font-weight:700;color:var(--text2);margin-bottom:6px}
 .cd-panels{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
-.cd-panel{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-card);overflow:hidden}
+.cd-panel{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-card);overflow:hidden;min-width:0}
 .cd-panel-wide{grid-column:span 1}
 .cd-panel-head{background:#1e293b;color:#fff;padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
 .cd-panel-head h3{margin:0;font-size:13.5px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.02em}
 .cd-collapse{width:34px;height:34px;border:0;border-radius:6px;background:rgba(255,255,255,.15);color:#fff;font-weight:700;cursor:pointer}
 .cd-collapse:hover{background:rgba(255,255,255,.25)}
-.cd-panel-body{padding:18px 18px 16px}
+.cd-panel-body{padding:18px 18px 16px;min-width:0}
+.cd-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .cd-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
-.cd-table th{color:var(--text);background:var(--surface-2);font-weight:700;font-size:12.5px;padding:9px 10px;border-bottom:2px solid var(--border2)}
+.cd-table th{color:var(--text);background:var(--surface-2);font-weight:700;font-size:12.5px;padding:9px 10px;border-bottom:2px solid var(--border2);white-space:nowrap}
 .cd-table td{padding:11px 10px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
 .cd-table tbody tr:hover td{background:var(--surface-2)}
 .cd-table .money{text-align:right;white-space:nowrap;font-weight:600}
@@ -192,13 +193,27 @@ foreach ($faturaGecmisi as $fRow) {
 .cd-alert.success{background:rgba(34,197,94,.15);color:var(--success)}.cd-alert.error{background:rgba(239,68,68,.15);color:var(--danger)}
 .cd-inv-hint{font-size:12px;color:var(--muted);margin-top:5px}
 @media(max-width:1180px){.cd-summary{grid-template-columns:repeat(2,minmax(180px,1fr))}.cd-panels{grid-template-columns:1fr}}
-@media(max-width:760px){
-  .cd-profile{padding:16px}.cd-profile-main{gap:12px}.cd-profile h2{font-size:18px}.cd-avatar{width:54px;height:54px;font-size:22px}
-  .cd-summary{grid-template-columns:1fr}.cd-stat{grid-template-columns:64px 1fr}
-  .cd-actions{display:grid;grid-template-columns:1fr 1fr}.cd-btn{justify-content:center}
-  .cd-actions .dropdown{width:100%}.cd-actions .dropdown .cd-btn{width:100%}.cd-more .dropdown-menu{min-width:100%}
+@media(max-width:767.98px){
+  .cd-page{gap:12px}
+  .cd-profile{padding:14px}.cd-profile-main{gap:10px}.cd-profile h2{font-size:16.5px}.cd-avatar{width:46px;height:46px;font-size:19px}
+  .cd-summary{grid-template-columns:repeat(2,1fr);gap:8px}
+  .cd-stat{min-height:64px;grid-template-columns:40px 1fr}
+  .cd-stat-icon{font-size:18px}
+  .cd-stat-body{padding:6px 8px 6px 0}
+  .cd-stat-title{font-size:10.5px;margin-bottom:2px}
+  .cd-stat-value{font-size:13.5px}
+  .cd-stat-sub{font-size:10px;margin-top:1px}
+  .cd-actions{display:flex;flex-wrap:nowrap;gap:6px;width:100%}
+  .cd-actions > .cd-btn,.cd-actions > .dropdown{flex:1 1 0;min-width:0}
+  .cd-actions .cd-btn{width:100%;justify-content:center}
+  .cd-actions .dropdown-toggle::after{margin-left:4px}
+  .cd-more .dropdown-menu{min-width:220px}
   .cd-form-grid{grid-template-columns:1fr}
-  .cd-info-grid{grid-template-columns:1fr}.cd-table{font-size:12px}.cd-table th:nth-child(3),.cd-table td:nth-child(3){display:none}
+  .cd-info-grid{grid-template-columns:1fr;font-size:12.5px}
+  .cd-panel-body{padding:10px 12px}
+  .cd-table{font-size:12px;min-width:440px}
+  .cd-table-pay{min-width:340px}
+  .cd-table th,.cd-table td{padding:8px 7px}
 }
 </style>
 
@@ -288,26 +303,26 @@ foreach ($faturaGecmisi as $fRow) {
 
   <div class="cd-actions">
     <?php if (Rbac::currentUserCan(($isMusteri ? 'SATIS' : 'ALIS') . '_CREATE')): ?>
-    <a class="cd-btn cd-dark" href="<?= htmlspecialchars($primaryActionUrl) ?>"><i class="fa-solid <?= $primaryActionIcon ?>"></i> <?= htmlspecialchars($primaryActionText) ?></a>
+    <a class="cd-btn cd-dark mob-icon-btn" href="<?= htmlspecialchars($primaryActionUrl) ?>" title="<?= htmlspecialchars($primaryActionText) ?>" aria-label="<?= htmlspecialchars($primaryActionText) ?>"><i class="fa-solid <?= $primaryActionIcon ?>"></i> <span class="mob-btn-label"><?= htmlspecialchars($primaryActionText) ?></span></a>
     <?php endif; ?>
     <?php if ($isMusteri): ?>
       <?php if (Rbac::currentUserCan('SATIS_CREATE')): ?>
-      <a class="cd-btn cd-orange" href="<?= BASE_URL ?>/teklif"><i class="fa-solid fa-list"></i> Teklif Hazırla</a>
+      <a class="cd-btn cd-orange mob-icon-btn" href="<?= BASE_URL ?>/teklif" title="Teklif Hazırla" aria-label="Teklif Hazırla"><i class="fa-solid fa-file-signature"></i> <span class="mob-btn-label">Teklif Hazırla</span></a>
       <?php endif; ?>
       <?php if (Rbac::currentUserCan('NAKIT_CREATE')): ?>
-      <button class="cd-btn cd-success" type="button" onclick="openPaymentModal('giris')"><i class="fa-solid fa-turkish-lira-sign"></i> Tahsilat/Ödeme</button>
+      <button class="cd-btn cd-success mob-icon-btn" type="button" onclick="openPaymentModal('giris')" title="Tahsilat/Ödeme" aria-label="Tahsilat/Ödeme"><i class="fa-solid fa-turkish-lira-sign"></i> <span class="mob-btn-label">Tahsilat/Ödeme</span></button>
       <?php endif; ?>
     <?php else: ?>
       <?php if (Rbac::currentUserCan('NAKIT_CREATE')): ?>
-      <button class="cd-btn cd-success" type="button" onclick="openPaymentModal('cikis')"><i class="fa-solid fa-turkish-lira-sign"></i> Ödeme/Tahsilat</button>
+      <button class="cd-btn cd-success mob-icon-btn" type="button" onclick="openPaymentModal('cikis')" title="Ödeme/Tahsilat" aria-label="Ödeme/Tahsilat"><i class="fa-solid fa-turkish-lira-sign"></i> <span class="mob-btn-label">Ödeme/Tahsilat</span></button>
       <?php endif; ?>
       <?php if (Rbac::currentUserCan('DOKUMAN_VIEW')): ?>
-      <a class="cd-btn cd-info" href="<?= htmlspecialchars($documentUrl) ?>"><i class="fa-solid fa-file-lines"></i> Dökümanlar</a>
+      <a class="cd-btn cd-info mob-icon-btn" href="<?= htmlspecialchars($documentUrl) ?>" title="Dökümanlar" aria-label="Dökümanlar"><i class="fa-solid fa-file-lines"></i> <span class="mob-btn-label">Dökümanlar</span></a>
       <?php endif; ?>
     <?php endif; ?>
     <div class="dropdown cd-more">
-      <button class="cd-btn cd-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-        <i class="fa-solid fa-list"></i> Hesap Ekstresi
+      <button class="cd-btn cd-dark mob-icon-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Hesap Ekstresi" aria-label="Hesap Ekstresi">
+        <i class="fa-solid fa-receipt"></i> <span class="mob-btn-label">Hesap Ekstresi</span>
       </button>
       <div class="dropdown-menu">
         <a class="dropdown-item" href="<?= htmlspecialchars($statementUrl) ?>"><i class="fa-regular fa-file-lines"></i> Ekstre</a>
@@ -317,8 +332,8 @@ foreach ($faturaGecmisi as $fRow) {
       </div>
     </div>
     <div class="dropdown cd-more">
-      <button class="cd-btn cd-danger dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-        <i class="fa-solid fa-bars"></i> Diğer İşlemler
+      <button class="cd-btn cd-danger mob-icon-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Diğer İşlemler" aria-label="Diğer İşlemler">
+        <i class="fa-solid fa-bars"></i> <span class="mob-btn-label">Diğer İşlemler</span>
       </button>
       <div class="dropdown-menu">
         <?php if (Rbac::currentUserCan(($isMusteri ? 'MUSTERI' : 'TEDARIKCI') . '_UPDATE')): ?>
@@ -364,6 +379,7 @@ foreach ($faturaGecmisi as $fRow) {
         <?php if (empty($faturaGecmisi)): ?>
           <div class="cd-empty"><?= htmlspecialchars($emptyInvoiceText) ?> <a href="<?= htmlspecialchars($primaryActionUrl) ?>"><?= htmlspecialchars($primaryActionText) ?> için tıklayın.</a></div>
         <?php else: ?>
+          <div class="cd-table-wrap table-wrap">
           <table class="cd-table">
             <thead><tr><th></th><th>Tarih</th><th>No</th><th>Tip</th><th>Durum</th><th class="money">Tutar</th></tr></thead>
             <tbody>
@@ -384,7 +400,7 @@ foreach ($faturaGecmisi as $fRow) {
                     </div>
                     <span>Vade: <?= htmlspecialchars($fmtDate($row['vade_tarihi'] ?? '')) ?></span>
                     <span>KDV: <?= $fmtMoney($row['kdv_tutari'] ?? 0) ?></span>
-                    <span>Kalan: <strong style="color:#f59e0b;"><?= $fmtMoney($row['kalan_tutar'] ?? 0) ?></strong></span>
+                    <span>Kalan: <strong style="color:var(--warning);"><?= $fmtMoney($row['kalan_tutar'] ?? 0) ?></strong></span>
                     <?php if (!empty($row['aciklama'])): ?><span><?= htmlspecialchars($row['aciklama']) ?></span><?php endif; ?>
                   </div>
                 </td>
@@ -392,6 +408,7 @@ foreach ($faturaGecmisi as $fRow) {
             <?php endforeach; ?>
             </tbody>
           </table>
+          </div>
         <?php endif; ?>
       </div>
     </section>
@@ -405,7 +422,8 @@ foreach ($faturaGecmisi as $fRow) {
         <?php if (empty($odemeGecmisi)): ?>
           <div class="cd-empty">Bu <?= htmlspecialchars($entityLabel) ?> için kayıtlı nakit hareketi yok.</div>
         <?php else: ?>
-          <table class="cd-table">
+          <div class="cd-table-wrap table-wrap">
+          <table class="cd-table cd-table-pay">
             <thead><tr><th></th><th>Tarih</th><th class="money">Tutar</th><th>Şekli</th></tr></thead>
             <tbody>
             <?php foreach ($odemeGecmisi as $row): $rid = (int)($row['id'] ?? 0); ?>
@@ -427,6 +445,7 @@ foreach ($faturaGecmisi as $fRow) {
             <?php endforeach; ?>
             </tbody>
           </table>
+          </div>
         <?php endif; ?>
       </div>
     </section>

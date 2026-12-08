@@ -30,7 +30,7 @@ $formatDate = static function ($value): string {
 .doc-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .doc-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:4px;padding:10px 14px;color:#fff;text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 5px 13px rgba(15,23,42,.18)}
 .doc-btn:hover{color:#fff;filter:brightness(1.05);transform:translateY(-1px)}
-.doc-green{background:#40b94f}.doc-orange{background:#f3a635}.doc-blue{background:#2f83c7}.doc-red{background:#cf4444}
+.doc-green{background:#15803d}.doc-orange{background:#b45309}.doc-blue{background:#0369a1}.doc-red{background:#c81e1e}
 .doc-profile{max-width:820px;min-height:116px;border-radius:4px;background:
   linear-gradient(90deg,rgba(255,255,255,.36),rgba(255,255,255,.08)),
   repeating-linear-gradient(90deg,rgba(166,111,45,.10) 0 18px,rgba(255,255,255,.12) 18px 36px),
