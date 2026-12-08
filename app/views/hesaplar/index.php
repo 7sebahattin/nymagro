@@ -38,11 +38,11 @@ $fmt = fn(float $n, string $pb = 'TRY') =>
   }
 
   .h-action-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-  .btn-tgreen { background: #5cb85c; color: #fff; padding: 7px 14px; border: none; border-radius: 4px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-  .btn-tgreen:hover { background: #4cae4c; color: #fff; }
-  .btn-teal { background: #5bc0de; color: #fff; padding: 7px 14px; border: none; border-radius: 4px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-  .btn-teal:hover { background: #46b8da; color: #fff; }
-  .yeni-badge { background: var(--card-bg); color: #5bc0de; font-size: 10px; padding: 1px 6px; border-radius: 8px; font-weight: 700; }
+  .btn-tgreen { background: #15803d; color: #fff; padding: 7px 14px; border: none; border-radius: 4px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-tgreen:hover { background: #166534; color: #fff; }
+  .btn-teal { background: #0369a1; color: #fff; padding: 7px 14px; border: none; border-radius: 4px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-teal:hover { background: #075985; color: #fff; }
+  .yeni-badge { background: var(--card-bg); color: var(--info); font-size: 10px; padding: 1px 6px; border-radius: 8px; font-weight: 700; }
 
   /* ── GRID ── */
   .hesap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
@@ -105,10 +105,10 @@ $fmt = fn(float $n, string $pb = 'TRY') =>
   .ym-select { cursor: pointer; }
   .ym-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .ym-footer { padding: 12px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-shrink: 0; }
-  .ym-btn-iptal { display: inline-flex; align-items: center; gap: 5px; padding: 8px 18px; background: #64748b; color: #fff; border: none; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .ym-btn-iptal:hover { background: #475569; }
-  .ym-btn-kaydet { display: inline-flex; align-items: center; gap: 5px; padding: 8px 18px; background: #5cb85c; color: #fff; border: none; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .ym-btn-kaydet:hover { background: #4cae4c; }
+  .ym-btn-iptal { display: inline-flex; align-items: center; gap: 5px; padding: 8px 18px; background: #475569; color: #fff; border: none; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .ym-btn-iptal:hover { background: #334155; }
+  .ym-btn-kaydet { display: inline-flex; align-items: center; gap: 5px; padding: 8px 18px; background: #15803d; color: #fff; border: none; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .ym-btn-kaydet:hover { background: #166534; }
 
   /* ── TOAST ── */
   .toast-container { position: fixed; bottom: 22px; right: 22px; z-index: 9999; display: flex; flex-direction: column; gap: 7px; pointer-events: none; }

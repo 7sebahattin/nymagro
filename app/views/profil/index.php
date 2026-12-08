@@ -47,7 +47,7 @@ $initial = strtoupper(substr((string)($user['full_name'] ?: $user['username'] ?:
   .hs-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
   .hs-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:11px 16px;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer}
   .hs-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 20px rgba(13,98,58,.25)}
-  .hs-btn.ghost{background:var(--card-bg);color:var(--accent2);border:1.5px solid var(--border)}
+  .hs-btn.ghost{background:var(--card-bg);color:var(--accent-text);border:1.5px solid var(--border2)}
   .hs-btn.danger{background:rgba(231,76,60,.15);color:var(--danger)}
   .hs-alert{border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:13px;font-weight:700}
   .hs-alert.success{background:rgba(46,204,113,.15);color:var(--success);border:1px solid rgba(46,204,113,.28)}

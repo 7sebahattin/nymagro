@@ -4,7 +4,7 @@ $statusText = ['odenmedi'=>'Ödenmedi','kismi_odendi'=>'Kısmi Ödendi','odendi'
 $dueText = ['vade_yok'=>'Vade Yok','vadesi_gecti'=>'Vadesi Geçti','vadesi_yaklasiyor'=>'Vadesi Yaklaşıyor','vadesinde'=>'Vadesinde','odendi'=>'Ödendi'];
 ?>
 <style>
-.gef-btn{border:0;border-radius:4px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#fff;text-decoration:none;background:#337ab7;display:inline-flex;gap:6px;align-items:center;cursor:pointer}.gef-btn.green{background:#5cb85c}.gef-btn.gray{background:#64748b}.gef-btn.red{background:#d9534f}
+.gef-btn{border:0;border-radius:4px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#fff;text-decoration:none;background:#1d4ed8;display:inline-flex;gap:6px;align-items:center;cursor:pointer}.gef-btn.green{background:#15803d}.gef-btn.gray{background:#475569}.gef-btn.red{background:#c81e1e}
 .gef-layout{display:grid;grid-template-columns:2fr 1fr;gap:14px}.panel{background:var(--card-bg);border:1px solid var(--border);border-radius:6px;overflow:hidden}.panel h5{margin:0;background:#2c3e6b;color:#fff;padding:11px 14px;font-size:14px}.body{padding:14px}
 .info{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.info div{background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:9px}.info small{display:block;color:var(--muted);font-weight:700}.info b{font-size:14px}
 table{width:100%;border-collapse:collapse}th{background:var(--surface-2);text-align:left;color:var(--text2);font-size:12px;padding:8px}td{border-bottom:1px solid var(--border);padding:8px;font-size:12.5px}.txt-r{text-align:right}
@@ -42,8 +42,8 @@ input,select,textarea{width:100%;border:1px solid var(--border2);border-radius:4
         <div><small>PDF</small><b><?= !empty($fatura['pdf_path']) ? '<a target="_blank" href="' . BASE_URL . '/nakit/gelen-e-faturalar/pdf/' . (int)$fatura['id'] . '">Görüntüle</a>' : 'PDF Eksik' ?></b></div>
       </div>
 
-      <h5 style="margin-top:16px;background:#64748b">Fatura Kalemleri</h5>
-      <div style="overflow-x:auto">
+      <h5 style="margin-top:16px;background:#475569">Fatura Kalemleri</h5>
+      <div class="table-wrap" style="overflow-x:auto">
         <table>
           <thead><tr><th>Ürün/Hizmet</th><th>Kod</th><th>Açıklama</th><th class="txt-r">Miktar</th><th class="txt-r">Birim</th><th class="txt-r">KDV</th><th class="txt-r">Net TL</th></tr></thead>
           <tbody>
@@ -54,14 +54,16 @@ input,select,textarea{width:100%;border:1px solid var(--border2);border-radius:4
         </table>
       </div>
 
-      <h5 style="margin-top:16px;background:#64748b">Ödemeler</h5>
-      <table>
-        <thead><tr><th>Tarih</th><th>Hesap</th><th>Açıklama</th><th class="txt-r">Tutar TL</th></tr></thead>
-        <tbody>
-        <?php if (empty($odemeler)): ?><tr><td colspan="4">Ödeme kaydı yok.</td></tr><?php endif; ?>
-        <?php foreach ($odemeler as $o): ?><tr><td><?= $o['odeme_tarihi'] ? date('d.m.Y', strtotime($o['odeme_tarihi'])) : '-' ?></td><td><?= htmlspecialchars($o['odeme_hesabi'] ?? '') ?></td><td><?= htmlspecialchars($o['aciklama'] ?? '') ?></td><td class="txt-r"><?= $fmt($o['odeme_tutari_tl']) ?></td></tr><?php endforeach; ?>
-        </tbody>
-      </table>
+      <h5 style="margin-top:16px;background:#475569">Ödemeler</h5>
+      <div class="table-wrap" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Tarih</th><th>Hesap</th><th>Açıklama</th><th class="txt-r">Tutar TL</th></tr></thead>
+          <tbody>
+          <?php if (empty($odemeler)): ?><tr><td colspan="4">Ödeme kaydı yok.</td></tr><?php endif; ?>
+          <?php foreach ($odemeler as $o): ?><tr><td><?= $o['odeme_tarihi'] ? date('d.m.Y', strtotime($o['odeme_tarihi'])) : '-' ?></td><td><?= htmlspecialchars($o['odeme_hesabi'] ?? '') ?></td><td><?= htmlspecialchars($o['aciklama'] ?? '') ?></td><td class="txt-r"><?= $fmt($o['odeme_tutari_tl']) ?></td></tr><?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 

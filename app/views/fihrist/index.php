@@ -8,10 +8,10 @@ $siniflar2 = $grouped['fihrist_grup_2'] ?? [];
 ?>
 <style>
 /* ── Fihrist Styles ── */
-    .btn-green { background-color: #5cb85c; border-color: #4cae4c; color: #fff; }
-    .btn-green:hover { background-color: #449d44; border-color: #398439; color: #fff; }
-    .btn-orange { background-color: #f0ad4e; border-color: #eea236; color: #fff; }
-    .btn-orange:hover { background-color: #ec971f; border-color: #d58512; color: #fff; }
+    .btn-green { background-color: #15803d; border-color: #166534; color: #fff; }
+    .btn-green:hover { background-color: #166534; border-color: #14532d; color: #fff; }
+    .btn-orange { background-color: #b45309; border-color: #92400e; color: #fff; }
+    .btn-orange:hover { background-color: #92400e; border-color: #78350f; color: #fff; }
 
     .info-alert {
       background-color: rgba(243,156,18,.15);
@@ -25,7 +25,7 @@ $siniflar2 = $grouped['fihrist_grup_2'] ?? [];
 
     /* Tabs */
     .card-tabs-header {
-      background-color: #5cb85c;
+      background-color: #15803d;
       border-radius: 4px 4px 0 0;
       padding: 0;
     }
@@ -47,7 +47,7 @@ $siniflar2 = $grouped['fihrist_grup_2'] ?? [];
     }
     .fihrist-tabs .nav-link.active {
       background-color: var(--card-bg) !important;
-      color: #5cb85c !important;
+      color: var(--success) !important;
       border-radius: 4px 4px 0 0;
     }
 
@@ -71,13 +71,13 @@ $siniflar2 = $grouped['fihrist_grup_2'] ?? [];
     }
     .add-link {
       font-size: 11px;
-      color: #5cb85c;
+      color: var(--success);
       text-decoration: none;
       font-weight: 600;
       display: inline-block;
       margin-top: 4px;
     }
-    .add-link:hover { text-decoration: underline; color: #449d44; }
+    .add-link:hover { text-decoration: underline; color: var(--success); }
 
     /* Input group with icon */
     .input-group-custom .input-group-text {

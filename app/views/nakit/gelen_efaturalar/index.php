@@ -21,20 +21,21 @@ $buildUrl = function(array $extra = []) use ($filters) {
 <style>
 .gef-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .gef-btn{border:0;border-radius:4px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-.gef-btn.green{background:#5cb85c}.gef-btn.blue{background:#337ab7}.gef-btn.gray{background:#64748b}.gef-btn.orange{background:#f0ad4e}.gef-btn.red{background:#d9534f}
+.gef-btn.green{background:#15803d}.gef-btn.blue{background:#1d4ed8}.gef-btn.gray{background:#475569;border:1px solid #64748b}.gef-btn.orange{background:#b45309}.gef-btn.red{background:#c81e1e}
 .gef-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
-.gef-card{background:var(--card-bg);border:1px solid var(--border);border-left:4px solid #337ab7;border-radius:6px;padding:12px 14px}
+.gef-card{background:var(--card-bg);border:1px solid var(--border);border-left:4px solid #1d4ed8;border-radius:6px;padding:12px 14px}
 .gef-card .l{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700}.gef-card .v{font-size:17px;font-weight:800;color:var(--text);margin-top:4px}
 .gef-filters{background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:14px}
 .gef-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .gef-grid label{font-size:11px;font-weight:700;color:var(--text2)}.gef-grid input,.gef-grid select{width:100%;padding:7px;border:1px solid var(--border2);border-radius:4px;font-size:12px}
-.gef-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.gef-quick a{font-size:12px;padding:5px 9px;border-radius:4px;border:1px solid var(--border2);text-decoration:none;color:var(--text2);background:var(--surface-2)}
+.gef-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.gef-quick a{font-size:12px;padding:5px 9px;border-radius:4px;border:1px solid var(--border2);text-decoration:none;color:var(--text);background:var(--surface-2)}
 .gef-table-wrap{background:var(--card-bg);border:1px solid var(--border);border-radius:6px;overflow:hidden}.gef-table{width:100%;border-collapse:collapse;min-width:1280px}
 .gef-table th{background:var(--surface-2);color:var(--text);font-size:11.5px;text-align:left;padding:9px;white-space:nowrap}.gef-table td{font-size:12.5px;padding:8px 9px;border-bottom:1px solid var(--border);vertical-align:middle}
 .txt-r{text-align:right}.badge{display:inline-block;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:700;white-space:nowrap}
 .b-red{background:rgba(231,76,60,.15);color:var(--danger)}.b-orange{background:rgba(243,156,18,.17);color:var(--warning)}.b-green{background:rgba(46,204,113,.15);color:var(--success)}.b-gray{background:var(--surface-2);color:var(--text2)}.b-yellow{background:rgba(243,156,18,.15);color:var(--warning)}
 .empty{padding:42px;text-align:center;color:var(--muted)}.pag{display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--surface-2);border-top:1px solid var(--border)}.pag a{padding:5px 9px;border:1px solid var(--border2);border-radius:4px;text-decoration:none;color:var(--text2)}
-@media(max-width:1100px){.gef-cards{grid-template-columns:repeat(2,1fr)}.gef-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){.gef-cards,.gef-grid{grid-template-columns:1fr}}
+@media(max-width:1100px){.gef-cards{grid-template-columns:repeat(2,1fr)}.gef-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:767.98px){.gef-actions{gap:6px}.gef-cards{grid-template-columns:repeat(2,1fr);gap:8px}.gef-card{padding:9px 10px}.gef-card .v{font-size:14px}.gef-grid{grid-template-columns:repeat(2,1fr)}}
 
 /* ── TOPLU ÖDEME PANELİ ── */
 .top-panel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:none}
@@ -43,14 +44,14 @@ $buildUrl = function(array $extra = []) use ($filters) {
 .top-panel.open{right:0}
 .top-panel-hdr{background:linear-gradient(135deg,#2c3e6b,#1e293b);color:#fff;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
 .top-panel-hdr h5{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:9px}
-.top-panel-close{background:none;border:none;color:#fff;font-size:24px;cursor:pointer;opacity:.8;line-height:1;padding:0}
-.top-panel-close:hover{opacity:1}
+.top-panel-close{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:6px;color:#fff;font-size:20px;cursor:pointer;opacity:.92;line-height:1;min-width:36px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.top-panel-close:hover{opacity:1;background:rgba(255,255,255,.24)}
 .top-panel-settings{background:var(--surface-2);border-bottom:1px solid var(--border);padding:14px 22px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;flex-shrink:0}
 .top-panel-settings label{font-size:11px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px}
 .top-panel-settings input,.top-panel-settings select,.top-panel-settings textarea{padding:7px 9px;border:1px solid var(--border2);border-radius:5px;font-size:12.5px;color:var(--text);outline:none}
 .top-panel-settings input:focus,.top-panel-settings select:focus{border-color:var(--text)}
 .tp-settings-col{display:flex;flex-direction:column}
-.tp-apply-all{background:#f0ad4e;color:#fff;border:none;border-radius:5px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;align-self:flex-end}
+.tp-apply-all{background:#b45309;color:#fff;border:none;border-radius:5px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;align-self:flex-end}
 .tp-apply-all:hover{filter:brightness(1.08)}
 .top-panel-body{flex:1;overflow-y:auto;padding:16px 22px}
 .top-panel-body table{width:100%;border-collapse:collapse}
@@ -61,10 +62,10 @@ $buildUrl = function(array $extra = []) use ($filters) {
 .tp-tutar-inp{width:110px;padding:6px 8px;border:1px solid var(--border2);border-radius:4px;font-size:13px;text-align:right;font-weight:600;color:var(--text)}
 .tp-tutar-inp:focus{border-color:var(--info);outline:none}
 .tp-tutar-inp.tam{border-color:#16a34a;background:rgba(46,204,113,.10)}
-.tp-tutar-inp.kismi{border-color:#f0ad4e;background:rgba(243,156,18,.15)}
+.tp-tutar-inp.kismi{border-color:#b45309;background:rgba(243,156,18,.15)}
 .top-panel-ftr{padding:14px 22px;border-top:1px solid var(--border);background:var(--surface-2);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;flex-wrap:wrap;gap:10px}
 .tp-toplam{font-size:13px;color:var(--text2)}.tp-toplam strong{font-size:17px;color:var(--text)}
-.tp-kaydet-btn{background:#5cb85c;color:#fff;border:none;border-radius:5px;padding:10px 24px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tp-kaydet-btn{background:#15803d;color:#fff;border:none;border-radius:5px;padding:10px 24px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .tp-kaydet-btn:hover{filter:brightness(1.08)}
 .tp-kaydet-btn:disabled{opacity:.55;cursor:not-allowed}
 .tp-empty-warn{text-align:center;padding:32px;color:var(--muted);font-size:13px}
@@ -76,14 +77,14 @@ $buildUrl = function(array $extra = []) use ($filters) {
 
 <div class="gef-actions">
   <?php if (Rbac::currentUserCan('NAKIT_CREATE')): ?>
-  <a class="gef-btn green" href="<?= BASE_URL ?>/nakit/gelen-e-faturalar/yeni"><i class="fa-solid fa-plus"></i> Yeni Gelen Fatura Ekle</a>
-  <a class="gef-btn blue" href="<?= BASE_URL ?>/nakit/gelen-e-faturalar/toplu-yukle"><i class="fa-solid fa-file-excel"></i> Excel ile Toplu Yükle</a>
-  <button class="gef-btn orange" type="button" onclick="topluOdemeAc()"><i class="fa-solid fa-money-bill"></i> Toplu Ödeme</button>
-  <button class="gef-btn gray" type="button" onclick="submitBulk('not')"><i class="fa-solid fa-note-sticky"></i> Toplu Not</button>
+  <a class="gef-btn green" href="<?= BASE_URL ?>/nakit/gelen-e-faturalar/yeni" title="Yeni Gelen Fatura Ekle"><i class="fa-solid fa-plus"></i> <span>Yeni Fatura</span></a>
+  <a class="gef-btn blue mob-icon-btn" href="<?= BASE_URL ?>/nakit/gelen-e-faturalar/toplu-yukle" title="Excel ile Toplu Yükle" aria-label="Excel ile Toplu Yükle"><i class="fa-solid fa-file-excel"></i> <span class="mob-btn-label">Excel ile Toplu Yükle</span></a>
+  <button class="gef-btn orange mob-icon-btn" type="button" onclick="topluOdemeAc()" title="Toplu Ödeme" aria-label="Toplu Ödeme"><i class="fa-solid fa-money-bill"></i> <span class="mob-btn-label">Toplu Ödeme</span></button>
+  <button class="gef-btn gray mob-icon-btn" type="button" onclick="submitBulk('not')" title="Toplu Not" aria-label="Toplu Not"><i class="fa-solid fa-note-sticky"></i> <span class="mob-btn-label">Toplu Not</span></button>
   <?php endif; ?>
-  <a class="gef-btn gray" href="<?= $buildUrl(['quick'=>'pdf_eksik']) ?>"><i class="fa-solid fa-file-circle-exclamation"></i> PDF Eksik Faturalar</a>
-  <a class="gef-btn red" href="<?= $buildUrl(['quick'=>'vadesi_gecen']) ?>"><i class="fa-solid fa-triangle-exclamation"></i> Vadesi Geçenler</a>
-  <a class="gef-btn gray" href="<?= BASE_URL ?>/nakit/gelen-e-faturalar/export?<?= http_build_query(array_filter($filters)) ?>"><i class="fa-solid fa-download"></i> Excel'e Aktar</a>
+  <a class="gef-btn gray mob-icon-btn" href="<?= $buildUrl(['quick'=>'pdf_eksik']) ?>" title="PDF Eksik Faturalar" aria-label="PDF Eksik Faturalar"><i class="fa-solid fa-file-circle-exclamation"></i> <span class="mob-btn-label">PDF Eksik Faturalar</span></a>
+  <a class="gef-btn red mob-icon-btn" href="<?= $buildUrl(['quick'=>'vadesi_gecen']) ?>" title="Vadesi Geçenler" aria-label="Vadesi Geçenler"><i class="fa-solid fa-triangle-exclamation"></i> <span class="mob-btn-label">Vadesi Geçenler</span></a>
+  <a class="gef-btn gray mob-icon-btn" href="<?= BASE_URL ?>/nakit/gelen-e-faturalar/export?<?= http_build_query(array_filter($filters)) ?>" title="Excel'e Aktar" aria-label="Excel'e Aktar"><i class="fa-solid fa-download"></i> <span class="mob-btn-label">Excel'e Aktar</span></a>
 </div>
 
 <div class="gef-cards">

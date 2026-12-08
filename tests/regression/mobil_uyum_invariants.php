@@ -99,6 +99,31 @@ kontrol('main.php: kullanıcı yakınlaştırması engellenmemiş (erişilebilir
     !str_contains($layout, 'user-scalable=no') && !preg_match('/maximum-scale=1(?![\d.])/', $layout));
 
 // ═════════════════════════════════════════════════════════════════════
+// 3b) Statik: toggle-switch bozulması, mobil ikon buton ve tablo kaydırma korumaları
+// ═════════════════════════════════════════════════════════════════════
+
+kontrol('panel-ui.css: .toggle-switch mobil checkbox min-height:44px kuralından hariç tutuluyor',
+    (bool)preg_match('/label:has\(input\[type="checkbox"\]\):not\(\.toggle-switch\)/', $css));
+kontrol('panel-ui.css: mobil ikon-only buton yardımcıları (.mob-icon-btn ve .mob-btn-label) tanımlı',
+    str_contains($css, '.mob-icon-btn') && str_contains($css, '.mob-btn-label'));
+
+$tabloSariliGorunumler = [
+    'app/views/satislar/detay.php',
+    'app/views/alislar/index.php',
+    'app/views/teklifler/index.php',
+    'app/views/partials/cari_detay_modern.php',
+    'app/views/depolar/detay.php',
+    'app/views/depolar/sayim.php',
+    'app/views/nakit/gelen_efaturalar/detay.php',
+];
+foreach ($tabloSariliGorunumler as $yol) {
+    $kaynak = oku($yol);
+    $kisaAd = basename(dirname($yol)) . '/' . basename($yol);
+    kontrol("{$kisaAd}: tablolar yatay kaydırma kapsayıcısı (.table-wrap) kullanıyor",
+        str_contains($kaynak, 'table-wrap'));
+}
+
+// ═════════════════════════════════════════════════════════════════════
 // 4) Gerçek tarayıcı ölçümü (Node + Playwright varsa)
 // ═════════════════════════════════════════════════════════════════════
 

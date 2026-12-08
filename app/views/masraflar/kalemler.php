@@ -9,7 +9,7 @@
 $renkler = ['#5cb85c','#5bc0de','#f0ad4e','#d9534f','#2f7350','#34495e','#e67e22','#2980b9','#1abc9c','#e74c3c','#3498db','#2a6b4a'];
 ?>
 <style>
-  :root { --navy:#2c3e6b; --green:#5cb85c; --red:#d9534f; --orange:#f0ad4e; }
+  :root { --navy:#2c3e6b; --green:#15803d; --red:#c81e1e; --orange:#b45309; }
 
   .mk-action { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
   .btn-mk-ekle { background:var(--green); color:#fff; padding:7px 15px; border:none; border-radius:4px; font-size:12.5px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
@@ -24,16 +24,16 @@ $renkler = ['#5cb85c','#5bc0de','#f0ad4e','#d9534f','#2f7350','#34495e','#e67e22
   .mk-card { background:var(--card-bg); border:1px solid var(--border); border-radius:6px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.06); margin-bottom:16px; }
   .mk-header {
     background:var(--navy); color:#fff;
-    padding:10px 16px; font-size:13px; font-weight:700; text-transform:uppercase;
-    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 14px; font-size:13px; font-weight:700; text-transform:uppercase;
+    display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
   }
-  .mk-header-btns { display:flex; gap:5px; }
-  .btn-althesap { background:#f0ad4e; color:#fff; border:none; font-size:11px; font-weight:600; padding:3px 8px; border-radius:3px; cursor:pointer; }
+  .mk-header-btns { display:flex; gap:6px; align-items:center; }
+  .btn-althesap { background:#b45309; color:#fff; border:none; font-size:11.5px; font-weight:600; padding:5px 10px; min-height:34px; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
   .btn-althesap:hover { filter:brightness(1.1); }
-  .btn-kat-sil  { background:rgba(255,255,255,.2); color:#fff; border:none; font-size:11px; padding:3px 8px; border-radius:3px; cursor:pointer; }
-  .btn-kat-sil:hover  { background:rgba(255,0,0,.4); }
-  .btn-kat-duzenle { background:rgba(255,255,255,.2); color:#fff; border:none; font-size:11px; padding:3px 8px; border-radius:3px; cursor:pointer; }
-  .btn-kat-duzenle:hover { background:rgba(255,255,255,.35); }
+  .btn-kat-sil  { background:rgba(0,0,0,.24); color:#fff; border:1px solid rgba(255,255,255,.25); font-size:12px; min-width:34px; min-height:34px; padding:0 8px; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+  .btn-kat-sil:hover  { background:rgba(200,30,30,.75); }
+  .btn-kat-duzenle { background:rgba(0,0,0,.24); color:#fff; border:1px solid rgba(255,255,255,.25); font-size:12px; min-width:34px; min-height:34px; padding:0 8px; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+  .btn-kat-duzenle:hover { background:rgba(255,255,255,.28); }
 
   .mk-body { padding:14px 16px; display:flex; flex-wrap:wrap; gap:7px; min-height:50px; }
 

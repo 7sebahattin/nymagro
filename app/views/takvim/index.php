@@ -63,13 +63,13 @@ $upcomingEvents = array_slice($upcomingEvents, 0, 6);
   .cal-event:hover{color:#fff;filter:brightness(1.05)}
   .cal-event i{font-size:10px;opacity:.92;flex-shrink:0}
   .cal-event span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .event-danger{background:#ef4444}.event-blue{background:#2563eb}.event-green{background:#16a34a}.event-cyan{background:#06b6d4}.event-orange{background:#f59e0b}.event-mint{background:#10b981}.event-purple{background:var(--accent)}.event-note{background:var(--card-bg);color:var(--accent2);border:1px solid var(--border)}.event-note:hover{color:var(--accent2)}.event-slate{background:#334155}
+  .event-danger{background:#ef4444}.event-blue{background:#2563eb}.event-green{background:#16a34a}.event-cyan{background:#06b6d4}.event-orange{background:#f59e0b}.event-mint{background:#10b981}.event-purple{background:var(--accent)}.event-note{background:var(--card-bg);color:var(--accent-text);border:1px solid var(--border2)}.event-note:hover{color:var(--accent-text)}.event-slate{background:#334155}
   .calendar-sidebar{display:grid;gap:14px}
   .side-card{background:var(--card-bg);border:1px solid var(--border);border-radius:18px;box-shadow:0 14px 38px rgba(8,69,38,.08);padding:18px}
   .side-card h3{font-size:15px;font-weight:900;color:var(--text);margin:0 0 12px;display:flex;align-items:center;gap:8px}
   .stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .stat-box{padding:14px;border-radius:14px;background:rgba(46,204,113,.10);border:1px solid rgba(46,204,113,.18)}
-  .stat-box b{display:block;font-size:24px;line-height:1;color:var(--accent)}
+  .stat-box b{display:block;font-size:24px;line-height:1;color:var(--accent-text)}
   .stat-box span{display:block;font-size:11px;color:var(--muted);font-weight:800;margin-top:6px}
   .legend-list{display:flex;flex-wrap:wrap;gap:8px}
   .legend-pill{--legend-color:var(--accent);display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 10px;background:color-mix(in srgb,var(--legend-color) 11%,var(--card-bg));border:1px solid color-mix(in srgb,var(--legend-color) 28%,var(--border2));font-size:11.5px;font-weight:800;color:var(--info)}
@@ -78,7 +78,7 @@ $upcomingEvents = array_slice($upcomingEvents, 0, 6);
   .upcoming{display:grid;gap:8px}
   .upcoming-item{display:flex;gap:10px;padding:10px;border-radius:12px;background:rgba(46,204,113,.10);text-decoration:none;color:var(--text);border:1px solid rgba(46,204,113,.18);min-width:0}
   .upcoming-date{width:48px;flex-shrink:0;text-align:center;border-radius:10px;background:var(--card-bg);border:1px solid var(--border);padding:6px 4px}
-  .upcoming-date b{display:block;color:var(--accent);font-size:16px;line-height:1}
+  .upcoming-date b{display:block;color:var(--accent-text);font-size:16px;line-height:1}
   .upcoming-date span{font-size:10px;font-weight:900;color:var(--muted)}
   .upcoming-title{font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .upcoming-meta{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -90,7 +90,7 @@ $upcomingEvents = array_slice($upcomingEvents, 0, 6);
   .note-dialog{width:min(460px,100%);background:var(--card-bg);border-radius:18px;box-shadow:0 28px 80px rgba(6,58,34,.32);overflow:hidden}
   .note-head{padding:18px 20px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:flex;justify-content:space-between;align-items:center}
   .note-head h3{font-size:16px;font-weight:900;margin:0}
-  .note-close{width:32px;height:32px;border:0;border-radius:9px;background:rgba(255,255,255,.18);color:#fff}
+  .note-close{width:34px;height:34px;border:0;border-radius:9px;background:rgba(255,255,255,.18);color:#fff}
   .note-form{padding:20px;display:grid;gap:12px}
   .note-form label{font-size:12px;font-weight:900;color:var(--text2)}
   .note-form input,.note-form textarea{width:100%;background:var(--ink);border:1.5px solid var(--border);border-radius:10px;padding:11px 12px;font:inherit;font-size:13.5px;color:var(--text);outline:none}
@@ -99,7 +99,7 @@ $upcomingEvents = array_slice($upcomingEvents, 0, 6);
   .note-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
   .note-btn{border:0;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:900}
   .note-btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
-  .note-btn.ghost{background:var(--card-bg);color:var(--accent2);border:1.5px solid var(--border)}
+  .note-btn.ghost{background:var(--card-bg);color:var(--accent-text);border:1.5px solid var(--border2)}
   @media(max-width:1050px){.calendar-page{grid-template-columns:1fr}.calendar-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-sidebar .side-card:last-child{grid-column:1/-1}}
   @media(max-width:680px){.calendar-page{font-size:100%}.calendar-hero{flex-direction:column;align-items:flex-start}.calendar-nav{justify-content:flex-start}.calendar-body{padding:12px;overflow-x:auto}.calendar-weekdays,.calendar-grid{min-width:720px}.calendar-day{min-height:104px}.calendar-sidebar{grid-template-columns:1fr}.note-actions{flex-direction:column}.note-btn{width:100%}}
   @media print{
