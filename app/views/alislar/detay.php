@@ -11,41 +11,43 @@ $companyLogoUrl = $companyLogoPath !== '' && !empty($company['id']) ? BASE_URL .
 ?>
 <style>
     /* ── Action Buttons Row ── */
-    .top-action-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .top-action-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
     .btn-act {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 14px; border: none; border-radius: 4px;
+      padding: 7px 14px; border: 1px solid transparent; border-radius: 6px;
       font-size: 12.5px; font-weight: 600; color: #fff; cursor: pointer;
       text-decoration: none; transition: filter .15s;
     }
-    .btn-act:hover { filter: brightness(1.1); color: #fff; text-decoration: none; }
+    .btn-act:hover { filter: brightness(1.08); color: #fff; text-decoration: none; }
     
-    .b-yazdir { background: #f0ad4e; }
-    .b-duzenle { background: #414e62; }
-    .b-iptal { background: #d9534f; }
-    .b-paylas { background: #5cb85c; }
-    .b-kopyala { background: #14603c; }
-    .b-tedarikci { background: #5bc0de; }
+    .b-yazdir { background: #b45309; color: #fff; }
+    .b-duzenle { background: #334155; color: #fff; border-color: #475569; }
+    .b-iptal { background: #c81e1e; color: #fff; }
+    .b-paylas { background: #15803d; color: #fff; }
+    .b-kopyala { background: #14603c; color: #fff; }
+    .b-tedarikci { background: #0369a1; color: #fff; }
+    .b-geri { background: var(--card-bg); color: var(--text); border-color: var(--border2); }
+    .b-geri:hover { background: var(--surface-2); color: var(--text); }
 
     /* ── Panels Container ── */
     .panels-container { display: flex; gap: 20px; align-items: flex-start; }
-    .panel { background: var(--card-bg); border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.08); flex: 1; display: flex; flex-direction: column; overflow:hidden; }
+    .panel { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-card); flex: 1; display: flex; flex-direction: column; overflow:hidden; }
     
     /* ── Left Panel ── */
     .panel-left { max-width: 440px; }
-    .panel-left .p-header { background: #337ab7; color: #fff; padding: 12px 20px; font-size: 13.5px; font-weight: 700; text-transform: uppercase; }
+    .panel-left .p-header { background: #0369a1; color: #fff; padding: 12px 20px; font-size: 13.5px; font-weight: 700; text-transform: uppercase; }
     
     .ro-group { display: flex; align-items: baseline; gap: 16px; padding: 7px 24px; font-size: 13px; border-bottom: 1px solid var(--border); }
     .ro-group label { width: 90px; text-align: right; color: var(--text); font-weight: 700; flex-shrink: 0; }
-    .ro-group .val { color: var(--text2); flex: 1; }
-    .badge-fatura { background: #5cb85c; color: #fff; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: 700; }
+    .ro-group .val { color: var(--text2); flex: 1; min-width: 0; word-break: break-word; }
+    .badge-fatura { background: #15803d; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
 
     /* ── Right Panel ── */
-    .panel-right .p-header { background: #5cb85c; color: #fff; padding: 12px 20px; font-size: 13.5px; font-weight: 700; text-transform: uppercase; }
+    .panel-right .p-header { background: #15803d; color: #fff; padding: 12px 20px; font-size: 13.5px; font-weight: 700; text-transform: uppercase; }
     
-    .ro-table { width: 100%; border-collapse: collapse; }
+    .ro-table { width: 100%; border-collapse: collapse; min-width: 520px; }
     .ro-table thead { background: var(--surface-2); border-bottom: 1px solid var(--border); }
-    .ro-table th { font-size: 11px; color: var(--muted); font-weight: 600; padding: 8px 12px; text-align: right; }
+    .ro-table th { font-size: 11px; color: var(--muted); font-weight: 600; padding: 8px 12px; text-align: right; white-space: nowrap; }
     .ro-table th:first-child, .ro-table th:nth-child(2) { text-align: left; }
     .ro-table td { padding: 12px 12px; font-size: 12px; color: var(--text2); text-align: right; border-bottom: 1px solid var(--border); }
     .ro-table td:first-child, .ro-table td:nth-child(2) { text-align: left; }
@@ -78,7 +80,7 @@ $companyLogoUrl = $companyLogoPath !== '' && !empty($company['id']) ? BASE_URL .
       .ro-group { padding: 4px 10px; gap: 10px; font-size: 9.5px; border-bottom: 1px solid #e2e8f0 !important; }
       .ro-group label { width: 85px; color: #111827 !important; }
       .ro-group .val { color: #334155 !important; }
-      .ro-table { width: 100% !important; table-layout: auto; border-collapse: collapse !important; }
+      .ro-table { width: 100% !important; min-width: 0 !important; table-layout: auto; border-collapse: collapse !important; }
       .ro-table thead { display: table-header-group; }
       .ro-table tr { break-inside: avoid; page-break-inside: avoid; }
       .ro-table th { background: #f1f5f9 !important; color: #1e293b !important; border-bottom: 1px solid #cbd5e1 !important; padding: 5px 6px; font-size: 9px; white-space: normal; }
@@ -90,20 +92,25 @@ $companyLogoUrl = $companyLogoPath !== '' && !empty($company['id']) ? BASE_URL .
     }
 
     @media (max-width: 1000px) { .panels-container { flex-direction: column; } .panel-left { max-width: 100%; } }
+    @media (max-width: 767.98px) {
+      .ro-group { padding: 8px 14px; gap: 10px; }
+      .ro-group label { width: 76px; text-align: left; }
+      .totals-area { padding: 14px; }
+    }
 </style>
 
 <!-- Action Buttons -->
 <div class="top-action-row no-print">
-  <button class="btn-act b-yazdir" onclick="nymYazdir()"><i class="fa-solid fa-print"></i> Yazdır</button>
+  <a href="<?= BASE_URL ?>/alis" class="btn-act b-geri mob-icon-btn" title="Geri Dön" aria-label="Geri Dön"><i class="fa-solid fa-arrow-left"></i> <span class="mob-btn-label">Geri Dön</span></a>
+  <button class="btn-act b-yazdir mob-icon-btn" onclick="nymYazdir()" title="Yazdır" aria-label="Yazdır"><i class="fa-solid fa-print"></i> <span class="mob-btn-label">Yazdır</span></button>
   <?php if (($fatura['durum'] ?? '') !== 'iptal' && Rbac::currentUserCan('ALIS_UPDATE')): ?>
-  <a href="<?= BASE_URL ?>/alis/duzenle/<?= (int)$fatura['id'] ?>" class="btn-act b-duzenle"><i class="fa-solid fa-pen"></i> Düzenle</a>
+  <a href="<?= BASE_URL ?>/alis/duzenle/<?= (int)$fatura['id'] ?>" class="btn-act b-duzenle mob-icon-btn" title="Düzenle" aria-label="Düzenle"><i class="fa-solid fa-pen"></i> <span class="mob-btn-label">Düzenle</span></a>
   <?php endif; ?>
   <?php if (($fatura['durum'] ?? '') !== 'iptal' && Rbac::currentUserCan('ALIS_UPDATE')): ?>
-  <button type="button" class="btn-act b-iptal" onclick="return nymPost('<?= BASE_URL ?>/alis/iptal/<?= $fatura['id'] ?>', 'İptal edilsin mi?')"><i class="fa-solid fa-xmark"></i> İptal Et</button>
+  <button type="button" class="btn-act b-iptal mob-icon-btn" title="İptal Et" aria-label="İptal Et" onclick="return nymPost('<?= BASE_URL ?>/alis/iptal/<?= $fatura['id'] ?>', 'İptal edilsin mi?')"><i class="fa-solid fa-xmark"></i> <span class="mob-btn-label">İptal Et</span></button>
   <?php endif; ?>
-  <button class="btn-act b-paylas" onclick="alisPaylas(this)"><i class="fa-regular fa-envelope"></i> Paylaş</button>
-  <button class="btn-act b-tedarikci" onclick="window.location.href='<?= BASE_URL ?>/tedarikci/detay/<?= (int)$fatura['cari_id'] ?>'"><i class="fa-solid fa-user"></i> Tedarikçi Sayfası</button>
-  <a href="<?= BASE_URL ?>/alis" class="btn-act" style="background:#64748b;"><i class="fa-solid fa-reply"></i> Geri Dön</a>
+  <button class="btn-act b-paylas mob-icon-btn" onclick="alisPaylas(this)" title="Paylaş" aria-label="Paylaş"><i class="fa-regular fa-envelope"></i> <span class="mob-btn-label">Paylaş</span></button>
+  <button class="btn-act b-tedarikci mob-icon-btn" title="Tedarikçi Sayfası" aria-label="Tedarikçi Sayfası" onclick="window.location.href='<?= BASE_URL ?>/tedarikci/detay/<?= (int)$fatura['cari_id'] ?>'"><i class="fa-solid fa-user"></i> <span class="mob-btn-label">Tedarikçi Sayfası</span></button>
 </div>
 
 <div class="purchase-print-area">

@@ -15,10 +15,10 @@ $val = fn(string $k, string $def='') => htmlspecialchars($eski[$k] ?? $def, ENT_
       text-decoration: none; transition: filter .15s;
     }
     .top-btn:hover { filter: brightness(1.1); color: #fff; }
-    .btn-proforma   { background: #57b764; }
-    .btn-irsaliye   { background: #4ca2da; }
-    .btn-fatura     { background: #da4c4c; }
-    .btn-geridon    { background: #efa341; }
+    .btn-proforma   { background: #15803d; color: #fff; }
+    .btn-irsaliye   { background: #0369a1; color: #fff; }
+    .btn-fatura     { background: #c81e1e; color: #fff; }
+    .btn-geridon    { background: #b45309; color: #fff; }
 
     /* ── Panels ── */
     .panels-container { display: flex; gap: 20px; align-items: flex-start; }

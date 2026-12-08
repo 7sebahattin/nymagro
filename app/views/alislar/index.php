@@ -15,8 +15,8 @@ $belgeTipi = $belgeTipi ?? 'alis';
       transition: filter .15s, box-shadow .15s; text-decoration: none; white-space: nowrap;
     }
     .btn-action:hover { filter: brightness(1.12); box-shadow: 0 3px 10px rgba(0,0,0,.18); color: #fff; }
-    .btn-kayitli   { background: #c0392b; color: #fff; }
-    .btn-yeni      { background: #5bc0de; color: #fff; }
+    .btn-kayitli   { background: #c81e1e; color: #fff; }
+    .btn-yeni      { background: #0369a1; color: #fff; }
 
     /* ── FILTER PANEL ── */
     .filter-panel { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px 8px 0 0; border-bottom: none; }
@@ -28,7 +28,7 @@ $belgeTipi = $belgeTipi ?? 'alis';
     .btn-period {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 6px 14px; background: var(--ink); color: var(--text);
-      border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-weight: 500;
+      border: 1px solid var(--border2); border-radius: 6px; font-size: 13px; font-weight: 500;
       cursor: pointer;
     }
     .period-dropdown {
@@ -43,11 +43,11 @@ $belgeTipi = $belgeTipi ?? 'alis';
 
     /* İptalleri toggle */
     .iptalli-wrap { display: flex; align-items: center; gap: 7px; margin-left: auto; font-size: 13px; color: var(--text2); font-weight: 500; }
-    .toggle-switch { position: relative; width: 38px; height: 21px; }
+    .toggle-switch { position: relative; width: 38px; height: 21px; flex-shrink: 0; }
     .toggle-switch input { opacity: 0; width: 0; height: 0; }
-    .toggle-slider { position: absolute; inset: 0; background: #cbd5e1; border-radius: 21px; cursor: pointer; transition: background .2s; }
-    .toggle-slider::before { content: ''; position: absolute; width: 15px; height: 15px; left: 3px; top: 3px; background: var(--card-bg); border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
-    .toggle-switch input:checked + .toggle-slider { background: #22c55e; }
+    .toggle-slider { position: absolute; inset: 0; background: #94a3b8; border-radius: 21px; cursor: pointer; transition: background .2s; }
+    .toggle-slider::before { content: ''; position: absolute; width: 15px; height: 15px; left: 3px; top: 3px; background: #ffffff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+    .toggle-switch input:checked + .toggle-slider { background: #16a34a; }
     .toggle-switch input:checked + .toggle-slider::before { transform: translateX(17px); }
 
     /* Arama */
@@ -57,9 +57,9 @@ $belgeTipi = $belgeTipi ?? 'alis';
 
     /* ── TABLE ── */
     .table-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 0 0 10px 10px; overflow: hidden; box-shadow: var(--shadow-card); }
-    .sales-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .sales-table { width: 100%; min-width: 640px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
     .sales-table thead tr { background: var(--surface-2); }
-    .sales-table thead th { padding: 11px 14px; font-size: 12.5px; font-weight: 700; color: var(--text); text-align: left; border-bottom: 2px solid var(--border2); }
+    .sales-table thead th { padding: 11px 14px; font-size: 12.5px; font-weight: 700; color: var(--text); text-align: left; border-bottom: 2px solid var(--border2); white-space: nowrap; }
     .sales-table tbody tr.data-row { border-bottom: 1px solid var(--border); cursor: pointer; }
     .sales-table tbody tr.data-row:hover { background: var(--surface-2); }
     .sales-table tbody td { padding: 10px 14px; font-size: 13.5px; color: var(--text); }
@@ -92,12 +92,22 @@ $belgeTipi = $belgeTipi ?? 'alis';
     .btn-det { padding: 5px 13px; border: none; border-radius: 5px; font-size: 12.5px; font-weight: 600; cursor: pointer; color: #fff; margin-right: 5px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
 
     /* Modal */
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 1000; display: none; align-items: center; justify-content: center; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal-overlay.open { display: flex; }
-    .modal-box { background: var(--ink); border: 1px solid var(--border2); border-radius: 10px; width: 450px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.22); }
+    .modal-box { background: var(--ink); border: 1px solid var(--border2); border-radius: 10px; width: 450px; max-width: 100%; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.22); }
     .modal-head { background: #047857; color: #fff; padding: 14px 18px; font-size: 15px; font-weight: 700; display: flex; justify-content: space-between; }
     .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
     .modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+    @media (max-width: 767.98px) {
+      .action-btns .btn-action { flex: 1 1 auto; justify-content: center; padding: 8px 12px; font-size: 12.5px; }
+      .filter-row { padding: 8px 10px; gap: 8px; }
+      .period-wrap { flex: 1 1 0; }
+      .btn-period { width: 100%; justify-content: space-between; }
+      .search-label { display: none; }
+      .search-txt { flex: 1; width: auto; min-width: 0; }
+      .detail-inner { padding: 10px 12px; }
+    }
 </style>
 
 <?php if (!empty($flash)): ?>
@@ -113,10 +123,10 @@ $belgeTipi = $belgeTipi ?? 'alis';
 <!-- Belge Tipi Sekmeleri: "Yeni Alış Faturası" ekranındaki Fatura/İrsaliye Kaydet
      butonlarıyla kaydedilen belgeler burada ayrı sekmelerde gözlemlenebilir. -->
 <div class="tab-scroll" style="margin-bottom:14px; border-bottom:1px solid var(--border);">
-  <a href="<?= BASE_URL ?>/alis" style="padding:9px 16px; font-size:13px; font-weight:600; text-decoration:none; border-bottom:2px solid <?= $belgeTipi === 'alis' ? '#5bc0de' : 'transparent' ?>; color:<?= $belgeTipi === 'alis' ? 'var(--text)' : 'var(--muted)' ?>;">
+  <a href="<?= BASE_URL ?>/alis" style="padding:9px 16px; font-size:13px; font-weight:600; text-decoration:none; border-bottom:2px solid <?= $belgeTipi === 'alis' ? '#0369a1' : 'transparent' ?>; color:<?= $belgeTipi === 'alis' ? 'var(--text)' : 'var(--muted)' ?>;">
     <i class="fa-solid fa-file-invoice-dollar"></i> Faturalar
   </a>
-  <a href="<?= BASE_URL ?>/alis?tip=irsaliye" style="padding:9px 16px; font-size:13px; font-weight:600; text-decoration:none; border-bottom:2px solid <?= $belgeTipi === 'irsaliye' ? '#5bc0de' : 'transparent' ?>; color:<?= $belgeTipi === 'irsaliye' ? 'var(--text)' : 'var(--muted)' ?>;">
+  <a href="<?= BASE_URL ?>/alis?tip=irsaliye" style="padding:9px 16px; font-size:13px; font-weight:600; text-decoration:none; border-bottom:2px solid <?= $belgeTipi === 'irsaliye' ? '#0369a1' : 'transparent' ?>; color:<?= $belgeTipi === 'irsaliye' ? 'var(--text)' : 'var(--muted)' ?>;">
     <i class="fa-solid fa-truck"></i> İrsaliyeler
   </a>
 </div>
@@ -128,10 +138,10 @@ $belgeTipi = $belgeTipi ?? 'alis';
 <div class="action-btns">
   <?php if ($belgeTipi === 'alis'): ?>
     <button class="btn-action btn-kayitli" onclick="document.getElementById('modalKayitli').classList.add('open')">
-      <i class="fa-solid fa-plus"></i> Kayıtlı Tedarikçiden Alış Gir
+      <i class="fa-solid fa-plus"></i> Kayıtlı Tedarikçiden Alış
     </button>
     <button class="btn-action btn-yeni" onclick="document.getElementById('modalYeni').classList.add('open')">
-      <i class="fa-solid fa-plus"></i> Yeni Tedarikçiden Alış Gir
+      <i class="fa-solid fa-user-plus"></i> Yeni Tedarikçiden Alış
     </button>
   <?php elseif ($belgeTipi === 'irsaliye'): ?>
     <a href="<?= BASE_URL ?>/alis/ekle" class="btn-action btn-yeni">
@@ -178,7 +188,7 @@ $belgeTipi = $belgeTipi ?? 'alis';
   <div class="filter-row" style="justify-content:flex-end;">
     <span class="search-label">Ara:</span>
     <input type="text" id="araInput" class="search-txt" placeholder="tedarikçi adı veya belge no..." value="<?= htmlspecialchars($arama ?? '') ?>">
-    <button onclick="doArama()" style="padding:6px 14px; min-width:44px; background:var(--ink); color:#4ade80; border:1px solid var(--border); border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;">
+    <button onclick="doArama()" aria-label="Ara" title="Ara" style="padding:6px 14px; min-width:44px; background:var(--ink); color:var(--success); border:1px solid var(--border2); border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;">
       <i class="fa-solid fa-search"></i>
     </button>
   </div>
@@ -186,6 +196,7 @@ $belgeTipi = $belgeTipi ?? 'alis';
 
 <!-- Table -->
 <div class="table-card">
+  <div class="table-wrap">
   <table class="sales-table">
     <thead>
       <tr>
@@ -220,9 +231,9 @@ $belgeTipi = $belgeTipi ?? 'alis';
               <span class="status-badge status-<?= $f['durum'] ?>"><?= $f['durum'] === 'onaylandi' ? 'Onaylandı' : ($f['durum'] === 'iptal' ? 'İptal' : 'Taslak') ?></span>
               <?php if ($belgeTipi === 'irsaliye'): ?>
                 <?php if ((int)($f['irsaliye_kullanildi'] ?? 0) === 1): ?>
-                  <span class="status-badge" style="background:#16a34a;color:#fff;" title="Bu irsaliye bir alış faturasına dönüştürüldü.">Faturalandı</span>
+                  <span class="status-badge" style="background:#15803d;color:#fff;" title="Bu irsaliye bir alış faturasına dönüştürüldü.">Faturalandı</span>
                 <?php else: ?>
-                  <span class="status-badge" style="background:#94a3b8;color:#fff;">Faturalandırılmadı</span>
+                  <span class="status-badge" style="background:#475569;color:#fff;">Faturalandırılmadı</span>
                 <?php endif; ?>
               <?php endif; ?>
             </td>
@@ -230,20 +241,20 @@ $belgeTipi = $belgeTipi ?? 'alis';
           <tr class="detail-row" id="detail-<?= $f['id'] ?>">
             <td colspan="6">
               <div class="detail-inner">
-                <div style="margin-bottom:10px;">
-                  <a href="<?= BASE_URL ?>/alis/detay/<?= $f['id'] ?>" class="btn-det" style="background:#5bc0de;" onclick="event.stopPropagation()"><i class="fa-solid fa-eye"></i> Detaya Git</a>
-                  <a href="<?= BASE_URL ?>/alis/detay/<?= $f['id'] ?>?print=1" class="btn-det" style="background:#efa341;" onclick="event.stopPropagation()"><i class="fa-solid fa-print"></i> Yazdır</a>
+                <div style="margin-bottom:10px; display:flex; flex-wrap:wrap; gap:6px;">
+                  <a href="<?= BASE_URL ?>/alis/detay/<?= $f['id'] ?>" class="btn-det" style="background:#0369a1;" onclick="event.stopPropagation()"><i class="fa-solid fa-eye"></i> Detaya Git</a>
+                  <a href="<?= BASE_URL ?>/alis/detay/<?= $f['id'] ?>?print=1" class="btn-det" style="background:#b45309;" onclick="event.stopPropagation()"><i class="fa-solid fa-print"></i> Yazdır</a>
                   <?php if ($belgeTipi === 'alis' && !empty($f['cari_id']) && (float)($f['kalan_tutar'] ?? 0) > 0.004 && Rbac::currentUserCan('NAKIT_CREATE')): ?>
-                    <button type="button" class="btn-det" style="background:#5cb85c;"
+                    <button type="button" class="btn-det" style="background:#15803d;"
                             onclick="event.stopPropagation(); odemeEkleAc(<?= (int)$f['cari_id'] ?>, '<?= htmlspecialchars(addslashes($f['cari_unvan'] ?? '')) ?>', <?= (float)$f['kalan_tutar'] ?>, '<?= htmlspecialchars(addslashes($f['fatura_no'] ?? '')) ?>')">
                       <i class="fa-solid fa-turkish-lira-sign"></i> Ödeme Ekle
                     </button>
                   <?php endif; ?>
                   <?php if ($belgeTipi === 'irsaliye' && $f['durum'] !== 'iptal' && (int)($f['irsaliye_kullanildi'] ?? 0) === 0 && Rbac::currentUserCan('ALIS_CREATE')): ?>
-                    <a href="<?= BASE_URL ?>/alis/ekle?kaynak_irsaliye_id=<?= $f['id'] ?>" class="btn-det" style="background:#16a34a;" onclick="event.stopPropagation()"><i class="fa-solid fa-file-invoice-dollar"></i> Faturalandır</a>
+                    <a href="<?= BASE_URL ?>/alis/ekle?kaynak_irsaliye_id=<?= $f['id'] ?>" class="btn-det" style="background:#15803d;" onclick="event.stopPropagation()"><i class="fa-solid fa-file-invoice-dollar"></i> Faturalandır</a>
                   <?php endif; ?>
                   <?php if ($f['durum'] !== 'iptal' && Rbac::currentUserCan('ALIS_UPDATE')): ?>
-                    <a href="#" class="btn-det" style="background:#ef4444;" onclick="event.stopPropagation(); return nymPost('<?= BASE_URL ?>/alis/iptal/<?= $f['id'] ?>', '<?= $belgeTipi === 'irsaliye' ? 'İrsaliye' : 'Fatura' ?> iptal edilsin mi?')"><i class="fa-solid fa-ban"></i> İptal Et</a>
+                    <a href="#" class="btn-det" style="background:#c81e1e;" onclick="event.stopPropagation(); return nymPost('<?= BASE_URL ?>/alis/iptal/<?= $f['id'] ?>', '<?= $belgeTipi === 'irsaliye' ? 'İrsaliye' : 'Fatura' ?> iptal edilsin mi?')"><i class="fa-solid fa-ban"></i> İptal Et</a>
                   <?php endif; ?>
                 </div>
                 <div style="font-size:12px; color:var(--muted);">
@@ -259,6 +270,7 @@ $belgeTipi = $belgeTipi ?? 'alis';
       <?php endif; ?>
     </tbody>
   </table>
+  </div>
 </div>
 
 <!-- Modal: Kayıtlı Tedarikçi Arama -->

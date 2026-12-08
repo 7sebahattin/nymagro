@@ -9,34 +9,64 @@ $date = static fn($value) => $value ? date('d.m.Y', strtotime($value)) : '-';
 $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
 ?>
 <style>
-    .invoice-actions { display: flex; gap: 10px; margin-bottom: 18px; }
-    .btn-action { padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: 0; }
-    .btn-print { background: #111827; color: #fff; }
-    .btn-back { background: #94a3b8; color: #fff; }
+    .invoice-actions { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+    .btn-action { padding: 8px 14px; border-radius: 7px; font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; transition: filter .15s, background .15s; }
+    .btn-action:hover { filter: brightness(1.08); }
+    .btn-print { background: #1e293b; color: #fff; border-color: #334155; }
+    .btn-print:hover { color: #fff; }
+    .btn-edit { background: #0369a1; color: #fff; border-color: #075985; }
+    .btn-edit:hover { color: #fff; }
+    .btn-approve { background: #15803d; color: #fff; border-color: #166534; }
+    .btn-approve:hover { color: #fff; }
+    .btn-back { background: var(--card-bg); color: var(--text); border-color: var(--border2); }
+    .btn-back:hover { background: var(--surface-2); color: var(--text); }
 
-    .invoice-print-area { background: var(--card-bg); border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 28px; margin-bottom: 20px; position: relative; }
-    .invoice-header { display: grid; grid-template-columns: 1.3fr .8fr; gap: 24px; border-bottom: 2px solid #1e293b; padding-bottom: 18px; margin-bottom: 18px; }
-    .company-brand { display: flex; align-items: flex-start; gap: 10px; }
+    .invoice-print-area { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-card); padding: 28px; margin-bottom: 20px; position: relative; max-width: 100%; }
+    .invoice-header { display: grid; grid-template-columns: 1.3fr .8fr; gap: 24px; border-bottom: 2px solid var(--border2); padding-bottom: 18px; margin-bottom: 18px; }
+    .company-brand { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
     .company-logo { width: 48px; height: 48px; object-fit: contain; border: 1px solid var(--border); border-radius: 6px; padding: 4px; background: var(--card-bg); flex: 0 0 auto; }
     .company-logo-fallback { width: 48px; height: 48px; border-radius: 6px; background: #1e293b; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; flex: 0 0 auto; }
-    .company-info h2 { color: var(--text); margin: 0 0 5px; font-size: 24px; }
-    .company-info p { margin: 2px 0; color: var(--text2); font-size: 13px; }
-    .invoice-meta { text-align: right; }
+    .company-info { min-width: 0; }
+    .company-info h2 { color: var(--text); margin: 0 0 5px; font-size: 22px; word-break: break-word; }
+    .company-info p { margin: 2px 0; color: var(--text2); font-size: 13px; word-break: break-word; }
+    .invoice-meta { text-align: right; min-width: 0; }
     .invoice-meta h3 { color: var(--success); margin: 0 0 8px; font-size: 22px; }
     .invoice-meta p { color: var(--text2); font-size: 13px; margin: 4px 0; }
-    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 22px; }
-    .info-box { border: 1px solid var(--border); border-radius: 7px; padding: 13px 14px; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 22px; }
+    .info-box { border: 1px solid var(--border); border-radius: 7px; padding: 13px 14px; min-width: 0; }
     .info-box h4 { font-size: 12px; color: var(--muted); text-transform: uppercase; margin: 0 0 9px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-    .info-box p { font-size: 14px; color: var(--text2); line-height: 1.55; margin: 3px 0; }
-    .items-table { width: 100%; border-collapse: collapse; margin-bottom: 22px; table-layout: fixed; }
+    .info-box p { font-size: 14px; color: var(--text2); line-height: 1.55; margin: 3px 0; word-break: break-word; }
+    .items-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 22px; }
+    .items-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
     .items-table th { text-align: left; background: var(--surface-2); padding: 10px; font-size: 12px; color: var(--muted); border: 1px solid var(--border); }
     .items-table td { padding: 10px; border: 1px solid var(--border); font-size: 13.5px; color: var(--text2); vertical-align: top; }
     .items-table .text-right { text-align: right; white-space: nowrap; }
     .items-table .line-name { word-break: break-word; }
     .totals-area { display: flex; justify-content: flex-end; break-inside: avoid; page-break-inside: avoid; }
-    .totals-box { width: 290px; border: 1px solid #1e293b; border-radius: 7px; overflow: hidden; }
-    .total-row { display: flex; justify-content: space-between; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+    .totals-box { width: 290px; border: 1px solid var(--border2); border-radius: 7px; overflow: hidden; }
+    .total-row { display: flex; justify-content: space-between; padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text); }
     .total-row.grand { border-bottom: none; font-weight: 800; font-size: 17px; color: #fff; background: #1e293b; }
+
+    @media (max-width: 767.98px) {
+        .invoice-actions { gap: 8px; margin-bottom: 12px; }
+        .invoice-print-area { padding: 14px; margin-bottom: 14px; }
+        .invoice-header { grid-template-columns: 1fr; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; }
+        .company-logo, .company-logo-fallback { width: 40px; height: 40px; font-size: 14px; }
+        .company-info h2 { font-size: 16px; line-height: 1.3; }
+        .company-info p { font-size: 12px; }
+        .invoice-meta { text-align: left; padding-top: 10px; border-top: 1px dashed var(--border); }
+        .invoice-meta h3 { font-size: 16px; margin-bottom: 4px; }
+        .invoice-meta p { font-size: 12.5px; display: inline-block; margin: 2px 12px 2px 0; }
+        .info-grid { grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }
+        .info-box { padding: 11px 12px; }
+        .info-box p { font-size: 13px; }
+        .items-table-wrap { margin-bottom: 16px; }
+        .items-table { table-layout: auto; min-width: 480px; }
+        .items-table th, .items-table td { padding: 8px 9px; font-size: 12px; }
+        .totals-area { justify-content: stretch; }
+        .totals-box { width: 100%; }
+        .total-row.grand { font-size: 15px; }
+    }
 
     @page { size: A4 portrait; margin: 10mm; }
     @media print {
@@ -50,6 +80,7 @@ $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
             margin: 0 !important;
             padding: 0 !important;
             background: #fff !important;
+            border: 0 !important;
             box-shadow: none !important;
             border-radius: 0 !important;
             color-adjust: exact;
@@ -58,7 +89,8 @@ $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
             font-size: 11px;
         }
         .invoice-header, .info-grid, .totals-area { break-inside: avoid; page-break-inside: avoid; }
-        .items-table { margin-bottom: 10px; }
+        .items-table-wrap { overflow: visible !important; margin-bottom: 10px; }
+        .items-table { margin-bottom: 0; min-width: 0 !important; }
         .items-table thead { display: table-header-group; }
         .items-table tr { break-inside: avoid; page-break-inside: avoid; }
         .items-table th { background: #1e293b !important; color: #fff !important; border-color: #1e293b !important; padding: 6px 7px; font-size: 10.5px; }
@@ -75,20 +107,20 @@ $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
 </style>
 
 <div class="invoice-actions no-print">
-    <a href="<?= BASE_URL ?>/<?= ['irsaliye' => 'irsaliye', 'numune' => 'numune'][$fatura['belge_tipi'] ?? ''] ?? 'satis' ?>" class="btn-action btn-back"><i class="fa-solid fa-arrow-left"></i> Geri Dön</a>
+    <a href="<?= BASE_URL ?>/<?= ['irsaliye' => 'irsaliye', 'numune' => 'numune'][$fatura['belge_tipi'] ?? ''] ?? 'satis' ?>" class="btn-action btn-back mob-icon-btn" title="Geri Dön" aria-label="Geri Dön"><i class="fa-solid fa-arrow-left"></i> <span class="mob-btn-label">Geri Dön</span></a>
     <?php if (($fatura['durum'] ?? '') !== 'iptal'): ?>
-    <a href="<?= BASE_URL ?>/satis/duzenle/<?= (int)$fatura['id'] ?>" class="btn-action btn-print">
-        <i class="fa-solid fa-pen"></i> Düzenle
+    <a href="<?= BASE_URL ?>/satis/duzenle/<?= (int)$fatura['id'] ?>" class="btn-action btn-edit mob-icon-btn" title="Düzenle" aria-label="Düzenle">
+        <i class="fa-solid fa-pen"></i> <span class="mob-btn-label">Düzenle</span>
     </a>
     <?php endif; ?>
     <?php if (($fatura['durum'] ?? '') === 'taslak' && Rbac::currentUserCan('SATIS_UPDATE')): ?>
-    <a href="#" class="btn-action" style="background:#3b82f6;color:#fff;"
+    <a href="#" class="btn-action btn-approve mob-icon-btn" title="Onayla" aria-label="Onayla"
        onclick="return nymPost('<?= BASE_URL ?>/satis/durum/<?= (int)$fatura['id'] ?>', 'Fatura onaylansın mı?')">
-        <i class="fa-solid fa-check"></i> Onayla
+        <i class="fa-solid fa-check"></i> <span class="mob-btn-label">Onayla</span>
     </a>
     <?php endif; ?>
-    <button type="button" onclick="window.open('<?= htmlspecialchars($printUrl) ?>', '_blank', 'noopener')" class="btn-action btn-print">
-        <i class="fa-solid fa-print"></i> Yazdır
+    <button type="button" onclick="window.open('<?= htmlspecialchars($printUrl) ?>', '_blank', 'noopener')" class="btn-action btn-print mob-icon-btn" title="Yazdır" aria-label="Yazdır">
+        <i class="fa-solid fa-print"></i> <span class="mob-btn-label">Yazdır</span>
     </button>
 </div>
 
@@ -136,6 +168,7 @@ $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
         </div>
     </div>
 
+    <div class="items-table-wrap table-wrap">
     <table class="items-table">
         <thead>
             <tr>
@@ -163,6 +196,7 @@ $printUrl = BASE_URL . '/satis/fatura/' . (int)$fatura['id'] . '/print';
             <?php endforeach; ?>
         </tbody>
     </table>
+    </div>
 
     <div class="totals-area">
         <div class="totals-box">

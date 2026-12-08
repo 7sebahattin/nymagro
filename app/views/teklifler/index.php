@@ -161,8 +161,8 @@ $durumRenk = [
       font-size: 15px; font-weight: 700; cursor: pointer; transition: background .12s; line-height: 1;
       background: transparent;
     }
-    .row-toggle.plus  { border-color: #22c55e; color: #22c55e; }
-    .row-toggle.minus { border-color: #ef4444; color: #ef4444; }
+    .row-toggle.plus  { border-color: var(--success); color: var(--success); }
+    .row-toggle.minus { border-color: var(--danger); color: var(--danger); }
     .row-toggle.plus:hover  { background: rgba(34,197,94,.08); }
     .row-toggle.minus:hover { background: rgba(239,68,68,.08); }
 
@@ -175,10 +175,10 @@ $durumRenk = [
 
     /* Status badges */
     .status-badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-    .status-faturalasms { background: #22c55e; color: #fff; }
-    .status-bekliyor    { background: #f59e0b; color: #fff; }
-    .status-siparis     { background: #3b82f6; color: #fff; }
-    .status-iptal       { background: #94a3b8; color: #fff; }
+    .status-faturalasms { background: #15803d; color: #fff; }
+    .status-bekliyor    { background: #b45309; color: #fff; }
+    .status-siparis     { background: #1d4ed8; color: #fff; }
+    .status-iptal       { background: #475569; color: #fff; }
 
     /* Detail row */
     .detail-row { display: none; }
@@ -192,10 +192,10 @@ $durumRenk = [
       padding: 5px 13px; border: none; border-radius: 5px;
       font-size: 12.5px; font-weight: 600; cursor: pointer; transition: filter .15s;
     }
-    .btn-det:hover { filter: brightness(1.12); }
-    .btn-det.red   { background: #ef4444; color: #fff; }
-    .btn-det.green { background: #22c55e; color: #fff; }
-    .btn-det.blue  { background: #3b82f6; color: #fff; }
+    .btn-det:hover { filter: brightness(1.12); color: #fff; }
+    .btn-det.red   { background: #c81e1e; color: #fff; }
+    .btn-det.green { background: #15803d; color: #fff; }
+    .btn-det.blue  { background: #1d4ed8; color: #fff; }
 
     .detail-prod-table { border-collapse: collapse; min-width: 500px; max-width: 680px; }
     .detail-prod-table thead th { padding: 5px 10px; font-size: 12px; font-weight: 700; color: var(--muted); border-bottom: 2px solid var(--border); text-align: left; }
@@ -241,7 +241,7 @@ $durumRenk = [
       display: flex; flex-direction: column; max-height: 94vh;
     }
     .ym-header {
-      background: #6ad0a5; color: #fff; padding: 14px 18px;
+      background: #047857; color: #fff; padding: 14px 18px;
       font-size: 15px; font-weight: 700;
       display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
     }
@@ -263,13 +263,18 @@ $durumRenk = [
     .ym-hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .ym-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .ym-footer { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-shrink: 0; }
-    .ym-btn-vazgec { display: inline-flex; align-items: center; gap: 5px; padding: 8px 18px; background: #e67e22; color: #fff; border: none; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer; transition: filter .15s; }
+    .ym-btn-vazgec { display: inline-flex; align-items: center; gap: 5px; padding: 8px 18px; background: #b45309; color: #fff; border: none; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer; transition: filter .15s; }
     .ym-btn-vazgec:hover { filter: brightness(1.1); }
-    .ym-btn-devam  { display: inline-flex; align-items: center; gap: 5px; padding: 8px 18px; background: #27ae60; color: #fff; border: none; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer; transition: filter .15s; }
+    .ym-btn-devam  { display: inline-flex; align-items: center; gap: 5px; padding: 8px 18px; background: #15803d; color: #fff; border: none; border-radius: 5px; font-size: 13px; font-weight: 600; cursor: pointer; transition: filter .15s; }
     .ym-btn-devam:hover { filter: brightness(1.1); }
-    
-    
-  
+
+    .teklif-search-form { margin-left: auto; display: flex; gap: 6px; }
+    @media (max-width: 767.98px) {
+      .teklif-search-form { margin-left: 0; width: 100%; }
+      .teklif-search-form .search-txt { flex: 1; width: auto; min-width: 0; padding-left: 12px; }
+      .sales-table { min-width: 600px; }
+      .detail-inner { padding: 10px 12px; }
+    }
   
   .nav-link.active:focus { color: #4ade80; outline: none; }
 </style>
@@ -284,13 +289,13 @@ $durumRenk = [
 <!-- ── Üst Aksiyon Çubuğu ── -->
     <div class="action-btns" style="display:flex; gap:10px; align-items:center; margin-bottom: 16px; flex-wrap:wrap;">
       <?php if (Rbac::currentUserCan('SATIS_CREATE')): ?>
-      <a href="<?= BASE_URL ?>/satis/ekle" class="btn-action" style="background:#5bc0de; color:#fff; padding:7px 12px; border-radius:3px; font-weight:600; font-size:12.5px; display:inline-flex; align-items:center; gap:6px;">
+      <a href="<?= BASE_URL ?>/satis/ekle" class="btn-action" style="background:#0369a1; color:#fff; padding:8px 14px; border-radius:6px; font-weight:600; font-size:13px; display:inline-flex; align-items:center; gap:6px;">
         <i class="fa-solid fa-plus"></i> Yeni Teklif Hazırla
       </a>
       <?php endif; ?>
-      <form method="GET" action="<?= BASE_URL ?>/teklif" style="margin-left:auto; display:flex; gap:6px;">
+      <form method="GET" action="<?= BASE_URL ?>/teklif" class="teklif-search-form">
         <input type="text" name="ara" value="<?= htmlspecialchars($arama) ?>" placeholder="Müşteri veya belge no ara…" class="search-txt">
-        <button type="submit" class="btn-action" style="background:#334155;">
+        <button type="submit" class="btn-action" aria-label="Ara" title="Ara" style="background:#334155; color:#fff;">
           <i class="fa-solid fa-magnifying-glass"></i>
         </button>
       </form>
@@ -299,10 +304,11 @@ $durumRenk = [
     <?php if (empty($teklifler)): ?>
     <!-- Boş durum bilgi kutusu -->
     <div style="background-color: rgba(243,156,18,.15); border: 1px solid rgba(243,156,18,.28); color: var(--warning); padding: 15px 20px; border-radius: 4px; font-size: 13px; line-height: 1.6; margin-top: 10px;">
-      <?= $arama !== '' ? 'Aramanızla eşleşen teklif bulunamadı.' : 'Hiç teklif kaydetmemişsiniz.' ?> Yukarıdaki <span style="color:#5cb85c; font-weight:600;">Yeni Teklif Hazırla</span> düğmesine tıklayarak müşterilerinize teklif hazırlayabilir, "Proforma Kaydet" ile kaydedip dilediğinizde gerçek satış faturasına dönüştürebilirsiniz.
+      <?= $arama !== '' ? 'Aramanızla eşleşen teklif bulunamadı.' : 'Hiç teklif kaydetmemişsiniz.' ?> Yukarıdaki <span style="color:var(--success); font-weight:600;">Yeni Teklif Hazırla</span> düğmesine tıklayarak müşterilerinize teklif hazırlayabilir, "Proforma Kaydet" ile kaydedip dilediğinizde gerçek satış faturasına dönüştürebilirsiniz.
     </div>
     <?php else: ?>
     <div class="table-card">
+      <div class="table-wrap">
       <table class="sales-table">
         <thead>
           <tr>
@@ -316,7 +322,7 @@ $durumRenk = [
         </thead>
         <tbody>
           <?php foreach ($teklifler as $t):
-            $dr = $durumRenk[$t['durum']] ?? ['#94a3b8', '#fff', $t['durum']];
+            $dr = $durumRenk[$t['durum']] ?? ['#475569', '#fff', $t['durum']];
           ?>
             <tr class="data-row" id="row-<?= $t['id'] ?>">
               <td class="td-toggle">
@@ -335,9 +341,9 @@ $durumRenk = [
               <td>
                 <span class="status-badge" style="background:<?= $dr[0] ?>;color:<?= $dr[1] ?>;"><?= $dr[2] ?></span>
                 <?php if ((int)($t['teklif_kullanildi'] ?? 0) === 1): ?>
-                  <span class="status-badge" style="background:#16a34a;color:#fff;" title="Bu teklif bir satış faturasına dönüştürüldü.">Satışa Dönüştü</span>
+                  <span class="status-badge" style="background:#15803d;color:#fff;" title="Bu teklif bir satış faturasına dönüştürüldü.">Satışa Dönüştü</span>
                 <?php else: ?>
-                  <span class="status-badge" style="background:#94a3b8;color:#fff;">Dönüşmedi</span>
+                  <span class="status-badge" style="background:#475569;color:#fff;">Dönüşmedi</span>
                 <?php endif; ?>
               </td>
             </tr>
@@ -346,7 +352,7 @@ $durumRenk = [
                 <div class="detail-inner">
                   <div class="detail-btns">
                     <a href="<?= BASE_URL ?>/satis/duzenle/<?= $t['id'] ?>" class="btn-det blue"><i class="fa-solid fa-pen"></i> Görüntüle / Düzenle</a>
-                    <a href="<?= BASE_URL ?>/satis/fatura/<?= $t['id'] ?>/print" target="_blank" rel="noopener" class="btn-det" style="background:#efa341;"><i class="fa-solid fa-print"></i> Yazdır</a>
+                    <a href="<?= BASE_URL ?>/satis/fatura/<?= $t['id'] ?>/print" target="_blank" rel="noopener" class="btn-det" style="background:#b45309;color:#fff;"><i class="fa-solid fa-print"></i> Yazdır</a>
                     <?php if ($t['durum'] !== 'iptal' && (int)($t['teklif_kullanildi'] ?? 0) === 0 && Rbac::currentUserCan('SATIS_CREATE')): ?>
                       <a href="<?= BASE_URL ?>/satis/ekle?kaynak_teklif_id=<?= $t['id'] ?>" class="btn-det green"><i class="fa-solid fa-file-invoice-dollar"></i> Satışa Dönüştür</a>
                     <?php endif; ?>
@@ -360,6 +366,7 @@ $durumRenk = [
           <?php endforeach; ?>
         </tbody>
       </table>
+      </div>
       <?php if ($sayfaSayisi > 1): ?>
         <div class="pag-bar">
           <span class="pag-info"><?= number_format($toplam) ?> kayıt</span>

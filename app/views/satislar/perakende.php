@@ -8,14 +8,14 @@
     .page-actions { display: flex; gap: 8px; margin-bottom: 16px; }
     .btn-kaydet {
       display: inline-flex; align-items: center; gap: 6px;
-      background: #e74c3c; color: #fff; border: none;
+      background: #c81e1e; color: #fff; border: none;
       padding: 8px 18px; border-radius: 5px; font-size: 13px; font-weight: 600;
       cursor: pointer; transition: filter .15s;
     }
     .btn-kaydet:hover { filter: brightness(1.1); }
     .btn-geri {
       display: inline-flex; align-items: center; gap: 6px;
-      background: #e67e22; color: #fff; border: none;
+      background: #b45309; color: #fff; border: none;
       padding: 8px 18px; border-radius: 5px; font-size: 13px; font-weight: 600;
       cursor: pointer; transition: filter .15s; text-decoration: none;
     }
