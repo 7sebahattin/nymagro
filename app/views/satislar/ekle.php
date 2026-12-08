@@ -154,15 +154,15 @@ $err = function(string $k) use ($hatalar): string {
      ekranlarında yanlışlıkla fatura kaydedilmesi mümkün değildir.) -->
 <div class="top-action-row">
   <?php if ($irsaliyeEkrani): ?>
-  <button type="submit" name="belge_tipi" value="irsaliye" id="btnIrsaliye" class="top-btn" style="background:#5bc0de; color:#fff;">
+  <button type="submit" name="belge_tipi" value="irsaliye" id="btnIrsaliye" class="top-btn" style="background:#0369a1; color:#fff;">
     <i class="fa-solid fa-truck"></i> İrsaliye Kaydet
   </button>
   <?php elseif ($numuneEkrani): ?>
-  <button type="submit" name="belge_tipi" value="numune" id="btnNumune" class="top-btn" style="background:#8e44ad; color:#fff;">
+  <button type="submit" name="belge_tipi" value="numune" id="btnNumune" class="top-btn" style="background:#6d28d9; color:#fff;">
     <i class="fa-solid fa-flask"></i> Numune Kaydet
   </button>
   <?php else: ?>
-  <button type="submit" name="belge_tipi" value="proforma" id="btnProforma" class="top-btn" style="background:#5cb85c; color:#fff;">
+  <button type="submit" name="belge_tipi" value="proforma" id="btnProforma" class="top-btn" style="background:#15803d; color:#fff;">
     <i class="fa-solid fa-cloud-arrow-up"></i> Proforma Kaydet
   </button>
   <button type="submit" name="belge_tipi" value="satis" id="btnFatura" class="top-btn btn-kaydet">

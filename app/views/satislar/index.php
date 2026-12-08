@@ -167,6 +167,25 @@ $qStr = fn(array $extra=[]) => http_build_query(array_filter(array_merge(
 
   .alert-success { background:rgba(46,204,113,.15); border:1px solid rgba(46,204,113,.28); color:var(--success); padding:12px 18px; border-radius:8px; margin-bottom:14px; font-size:13px; display:flex; align-items:center; gap:8px; }
   .alert-error   { background:rgba(231,76,60,.15); border:1px solid rgba(231,76,60,.28); color:var(--danger); padding:12px 18px; border-radius:8px; margin-bottom:14px; font-size:13px; display:flex; align-items:center; gap:8px; }
+
+  @media (max-width: 767.98px) {
+    .action-btns { gap: 8px; margin-bottom: 10px; }
+    .action-btns .btn-action { flex: 1 1 auto; justify-content: center; padding: 8px 12px; font-size: 12.5px; }
+    .ozet-row { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .ozet-kart { padding: 10px 12px; }
+    .ozet-kart .ok-label { font-size: 10px; }
+    .ozet-kart .ok-value { font-size: 15.5px; }
+    .filter-row { padding: 8px 10px; gap: 8px; }
+    .donem-wrap { flex: 1 1 0; }
+    .btn-donem { width: 100%; justify-content: space-between; }
+    .filter-select { flex: 1 1 0; min-width: 0; }
+    .iptalli-wrap { margin-left: 0; width: 100%; justify-content: space-between; font-size: 13px; }
+    .search-label { display: none; }
+    .search-input-wrap, .search-txt { width: 100%; }
+    .detail-inner { padding: 10px 12px; }
+    .detail-prod-table { min-width: 380px; }
+    .pag-bar { flex-wrap: wrap; gap: 8px; }
+  }
 </style>
 
 <?php if (!empty($flash)): ?>
@@ -189,18 +208,18 @@ $qStr = fn(array $extra=[]) => http_build_query(array_filter(array_merge(
 <?php if (Rbac::currentUserCan('SATIS_CREATE')): ?>
 <div class="action-btns">
   <?php if ($belgeTipi === 'satis'): ?>
-    <button type="button" class="btn-action" style="background:#5bc0de; color:#fff;" data-bs-toggle="modal" data-bs-target="#yeniMusteriModal">
-      <i class="fa-solid fa-plus"></i> Yeni Müşteriye Satış Gir
+    <button type="button" class="btn-action" style="background:#0369a1; color:#fff;" data-bs-toggle="modal" data-bs-target="#yeniMusteriModal">
+      <i class="fa-solid fa-user-plus"></i> Yeni Müşteriye Satış
     </button>
-    <button type="button" class="btn-action" style="background:#d9534f; color:#fff;" data-bs-toggle="modal" data-bs-target="#kayitliMusteriModal">
-      <i class="fa-solid fa-plus"></i> Kayıtlı Müşteriye Satış Gir
+    <button type="button" class="btn-action" style="background:#c81e1e; color:#fff;" data-bs-toggle="modal" data-bs-target="#kayitliMusteriModal">
+      <i class="fa-solid fa-plus"></i> Kayıtlı Müşteriye Satış
     </button>
   <?php elseif ($belgeTipi === 'irsaliye'): ?>
-    <a href="<?= BASE_URL ?>/irsaliye/ekle" class="btn-action" style="background:#5bc0de; color:#fff;">
+    <a href="<?= BASE_URL ?>/irsaliye/ekle" class="btn-action" style="background:#0369a1; color:#fff;">
       <i class="fa-solid fa-plus"></i> Yeni İrsaliye Ekle
     </a>
   <?php elseif ($belgeTipi === 'numune'): ?>
-    <a href="<?= BASE_URL ?>/numune/ekle" class="btn-action" style="background:#8e44ad; color:#fff;">
+    <a href="<?= BASE_URL ?>/numune/ekle" class="btn-action" style="background:#6d28d9; color:#fff;">
       <i class="fa-solid fa-plus"></i> Yeni Numune Fişi Kaydet
     </a>
   <?php endif; ?>
