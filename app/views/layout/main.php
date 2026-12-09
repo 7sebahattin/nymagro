@@ -404,15 +404,13 @@ $sayfaIkonu   = $topbarIcon ?? '';
 
 <!-- ═══ MASAÜSTÜ KENAR ÇUBUĞU ═══ -->
 <aside class="sidebar">
-  <div class="sidebar-head">
-    <span class="sidebar-head-label">Menü</span>
-    <button type="button" class="icon-btn sidebar-toggle js-sidebar-toggle"
-            title="<?= $sidebarDar ? 'Menüyü genişlet' : 'Menüyü daralt' ?>"
-            aria-label="<?= $sidebarDar ? 'Menüyü genişlet' : 'Menüyü daralt' ?>"
-            aria-expanded="<?= $sidebarDar ? 'false' : 'true' ?>">
-      <i class="fa-solid fa-angles-left"></i>
-    </button>
-  </div>
+  <!-- Daralt/genişlet çentiği: sidebar'ın sağ kenarında, şirket kutusunun hizasında -->
+  <button type="button" class="sidebar-toggle js-sidebar-toggle"
+          title="<?= $sidebarDar ? 'Menüyü genişlet' : 'Menüyü daralt' ?>"
+          aria-label="<?= $sidebarDar ? 'Menüyü genişlet' : 'Menüyü daralt' ?>"
+          aria-expanded="<?= $sidebarDar ? 'false' : 'true' ?>">
+    <i class="fa-solid fa-chevron-left"></i>
+  </button>
 
   <div class="tenant-box tenant-box-top">
     <div class="tenant-mark"></div>

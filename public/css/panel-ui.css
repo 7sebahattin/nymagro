@@ -246,7 +246,7 @@ body[data-theme="acik"] .sidebar {
 .nav-divider { height: 1px; background: var(--border); margin: 8px 6px; }
 
 /* ── 4.1.1 Daraltılabilir kenar çubuğu (yalnızca ikon) ───────────────────
-   Kenar çubuğunun en üstündeki (.sidebar-head) .js-sidebar-toggle düğmesi <body>'ye .sidebar-dar ekler;
+   Kenar çubuğunun sağ kenarındaki .js-sidebar-toggle çentiği <body>'ye .sidebar-dar ekler;
    tercih çereze (nym_sidebar) yazılır ve PHP sınıfı sunucuda basar, böylece
    sayfa açılışında titreme olmaz. Daraltılmışken fareyle kenar çubuğunun
    üzerine gelinince menü içeriği itmeden (üstüne binerek) geçici olarak
@@ -260,26 +260,27 @@ body.sidebar-dar .sidebar:not(:hover) .nav-txt,
 body.sidebar-dar .sidebar:not(:hover) .nav-caret,
 body.sidebar-dar .sidebar:not(:hover) .nav-group,
 body.sidebar-dar .sidebar:not(:hover) .tenant-info,
-body.sidebar-dar .sidebar:not(:hover) .tenant-mark,
-body.sidebar-dar .sidebar:not(:hover) .sidebar-head-label { display: none; }
-body.sidebar-dar .sidebar:not(:hover) .sidebar-head { justify-content: center; padding: 0; }
+body.sidebar-dar .sidebar:not(:hover) .tenant-mark { display: none; }
 body.sidebar-dar .sidebar:not(:hover) .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
 body.sidebar-dar .sidebar:not(:hover) .tenant-box { justify-content: center; padding-left: 0; padding-right: 0; }
 body.sidebar-dar .sidebar:hover { box-shadow: 10px 0 30px rgba(0, 0, 0, .35); }
 
-/* Daralt/genişlet düğmesi: kenar çubuğunun en üstünde; daraltılmışken de
-   ikon olarak aynı yerde (üstte, ortalı) kalır. */
-.sidebar-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 2px 0 11px; margin-bottom: 12px;
+/* Daralt/genişlet çentiği: sidebar'ın sağ kenarına yarı taşan küçük yuvarlak
+   düğme, şirket kutusuyla aynı hizada (yer kaplamaz). Açıkken ‹, kapalıyken ›.
+   Çentik her zaman sidebar'ın o anki kenarında durur (hover ile geçici açılan
+   menüde de), böylece şirket adının üstüne binmez. */
+.sidebar-toggle {
+  position: absolute; z-index: 5;
+  top: 36px; right: -11px;
+  width: 22px; height: 22px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: var(--card-bg); border: 1px solid var(--border2);
+  color: var(--text2); font-size: 9px; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+  transition: all .18s;
 }
-.sidebar-head-label {
-  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--muted);
-}
-.sidebar-toggle { flex-shrink: 0; }
-.sidebar .sidebar-toggle i { color: var(--text); font-size: 14px; }
-.sidebar .sidebar-toggle:hover i { color: var(--accent-text); }
+.sidebar-toggle:hover { color: #fff; background: var(--accent); border-color: var(--accent); }
 .sidebar-toggle i { transition: transform .2s ease; }
 body.sidebar-dar .sidebar-toggle i { transform: rotate(180deg); }
 
