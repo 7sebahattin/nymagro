@@ -88,15 +88,12 @@ $durumBadge = function(string $d): string {
     border-color:var(--accent); background:var(--accent-soft);
     box-shadow:0 8px 22px var(--glow); transform:translateY(-2px);
   }
-  .dash-urun-ico { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:14px; background:var(--surface-2); color:var(--accent-text); }
-  .dash-urun-ico.warn { color:var(--warning); background:rgba(245,158,11,.16); }
-  .dash-urun-ico.danger { color:var(--danger); background:rgba(239,68,68,.16); }
   .dash-urun-name { font-size:13px; font-weight:700; color:var(--text); line-height:1.35; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; min-height:34px; }
-  .dash-urun-meta { display:flex; justify-content:space-between; align-items:baseline; font-size:12px; color:var(--text2); gap:6px; font-variant-numeric:tabular-nums; }
+  .dash-urun-meta { display:flex; flex-direction:column; align-items:flex-start; font-size:12px; color:var(--text2); gap:2px; font-variant-numeric:tabular-nums; }
   .dash-urun-stok { font-weight:700; color:var(--text2); }
   .dash-urun-stok.warn { color:var(--warning); }
   .dash-urun-stok.danger { color:var(--danger); }
-  .dash-urun-fiyat { font-size:13px; font-weight:700; color:var(--text); white-space:nowrap; }
+  .dash-urun-fiyat { font-size:15px; font-weight:700; color:var(--text); white-space:nowrap; }
   .dash-urun-empty { grid-column:1/-1; padding:30px; text-align:center; color:var(--muted); font-size:13.5px; background:var(--card-bg); border:1px dashed var(--border2); border-radius:var(--rsm); }
 
   /* ── 6'lı özet kart ızgarası ── */
@@ -158,11 +155,10 @@ $durumBadge = function(string $d): string {
       $durum = $miktar <= 0 ? 'danger' : ($kritik > 0 && $miktar <= $kritik ? 'warn' : '');
     ?>
       <a href="<?= BASE_URL ?>/urun/detay/<?= (int)$u['id'] ?>" class="dash-urun-card">
-        <div class="dash-urun-ico<?= $durum ? ' ' . $durum : '' ?>"><i class="fa-solid fa-box"></i></div>
         <div class="dash-urun-name" title="<?= htmlspecialchars($u['ad']) ?>"><?= htmlspecialchars($u['ad']) ?></div>
         <div class="dash-urun-meta">
-          <span class="dash-urun-stok<?= $durum ? ' ' . $durum : '' ?>"><?= $fmt($miktar) ?> <?= htmlspecialchars($u['birim'] ?: 'Adet') ?></span>
           <span class="dash-urun-fiyat"><?= $fmt($u['satis_fiyati'] ?? 0) ?> TL</span>
+          <span class="dash-urun-stok<?= $durum ? ' ' . $durum : '' ?>"><?= $fmt($miktar) ?> <?= htmlspecialchars($u['birim'] ?: 'Adet') ?></span>
         </div>
       </a>
     <?php endforeach; ?>
