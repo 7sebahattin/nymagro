@@ -10,6 +10,7 @@ class Urun
 {
     private Database $db;
     private static bool $fiyatTabloHazir = false;
+    private static bool $tipDegerleriOnarildi = false;
 
     /** Toplu atama için izin verilen sütunlar */
     private array $fillable = [
@@ -29,6 +30,41 @@ class Urun
         if (!$this->db->inTransaction()) {
             $this->ensureSyncColumns();
             $this->ensurePerformansIndeksi();
+            $this->ensureGecerliTipDegerleri();
+        }
+    }
+
+    /**
+     * Hızlı ürün ekleme (satış/numune/irsaliye ekranındaki "Yeni Ürün" modalı)
+     * eskiden tip olarak 'stoklu' yazıyordu. Geçerli değerler yalnızca
+     * 'urun'/'hizmet' olduğu için stokTakipliSatirMi() bu kartları stok
+     * takibine tabi saymıyor, stokHareketiEkle() de hiçbir belgede (numune,
+     * satış, irsaliye, alış) stok hareketi yazmıyordu — belge kaydedilir ama
+     * stok DEĞİŞMEZ. kartAlanlariniNormalize() yalnızca YENİ yazmaları
+     * düzeltiyordu; eski kartlar bozuk kalmıştı.
+     *
+     * Tanınmayan her tip 'urun' yapılır (hizmet olanlar zaten 'hizmet').
+     * Idempotent: önce ucuz bir varlık kontrolü, gerekirse tek UPDATE.
+     * Geçmişte stoksuz kalmış belgelerin stoğu otomatik DÜZELTİLMEZ —
+     * hangi miktarın doğru olduğu bilinemez; Depolar > Stok Sayımı ile
+     * sayım yapılmalıdır.
+     */
+    private function ensureGecerliTipDegerleri(): void
+    {
+        if (self::$tipDegerleriOnarildi) {
+            return;
+        }
+        self::$tipDegerleriOnarildi = true;
+        try {
+            $var = $this->db->selectOne(
+                "SELECT 1 AS n FROM urunler_hizmetler WHERE tip NOT IN ('urun', 'hizmet') LIMIT 1"
+            );
+            if ($var) {
+                $this->db->query("UPDATE urunler_hizmetler SET tip = 'urun' WHERE tip NOT IN ('urun', 'hizmet')");
+                self::stokTakipCacheTemizle();
+            }
+        } catch (\Throwable $e) {
+            error_log('[NYMAGRO] urunler_hizmetler.tip değerleri onarılamadı: ' . $e->getMessage());
         }
     }
 

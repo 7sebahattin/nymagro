@@ -898,7 +898,7 @@ $err = function(string $k) use ($hatalar): string {
                 <div class="col-md-6">
                     <label style="font-weight:600; font-size:13px; color:var(--text2);">Ürün Tipi</label>
                     <select class="form-select" name="tip" style="font-size:13px;">
-                        <option value="stoklu">Stoklu ürün</option>
+                        <option value="urun">Stoklu ürün</option>
                         <option value="hizmet">Hizmet</option>
                     </select>
                 </div>

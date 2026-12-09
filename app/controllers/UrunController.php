@@ -385,7 +385,7 @@ final class UrunController extends Controller
 
         $id = $this->urun->ekle([
             'ad'           => $ad,
-            'tip'          => trim($_POST['tip'] ?? 'stoklu'),
+            'tip'          => trim($_POST['tip'] ?? 'urun'),
             'satis_fiyati' => $satisFiyati,
             'kdv_orani'    => $kdvOrani,
             'birim'        => $birim,
