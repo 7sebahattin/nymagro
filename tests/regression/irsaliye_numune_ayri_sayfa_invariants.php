@@ -151,7 +151,9 @@ kontrol('CSS: daraltılmışken yalnızca ikonlar kalıyor (metin/ok/alt menü g
         && str_contains($css, 'body.sidebar-dar .sidebar:not(:hover) .nav-group'));
 kontrol('CSS: daraltma yalnızca masaüstü kenar çubuğunu etkiliyor (mobil margin-left:0 !important korunuyor)',
     (bool)preg_match('/@media \(max-width: 767\.98px\)\s*\{.*?\.main-wrap\s*\{\s*margin-left:\s*0 !important;/s', $css));
-kontrol('Layout: üst barda daralt/genişlet düğmesi var', str_contains($layout, 'class="icon-btn sidebar-toggle js-sidebar-toggle"'));
+kontrol('Layout: daralt/genişlet düğmesi kenar çubuğunun en üstünde (üst barda değil)',
+    (bool)preg_match('/<aside class="sidebar">\s*<div class="sidebar-head">.*?class="icon-btn sidebar-toggle js-sidebar-toggle".*?<\/aside>/s', $layout)
+        && !preg_match('/<header class="top-bar">.*?js-sidebar-toggle.*?<\/header>/s', $layout));
 kontrol('Layout: tercih çerezden okunup <body class="sidebar-dar"> sunucuda basılıyor (titreme yok)',
     str_contains($layout, "\$sidebarDar = (\$_COOKIE['nym_sidebar'] ?? '') === 'dar';")
         && str_contains($layout, "<?= \$sidebarDar ? ' class=\"sidebar-dar\"' : '' ?>"));

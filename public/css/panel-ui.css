@@ -246,7 +246,7 @@ body[data-theme="acik"] .sidebar {
 .nav-divider { height: 1px; background: var(--border); margin: 8px 6px; }
 
 /* ── 4.1.1 Daraltılabilir kenar çubuğu (yalnızca ikon) ───────────────────
-   Üst bardaki .js-sidebar-toggle düğmesi <body>'ye .sidebar-dar ekler;
+   Kenar çubuğunun en üstündeki (.sidebar-head) .js-sidebar-toggle düğmesi <body>'ye .sidebar-dar ekler;
    tercih çereze (nym_sidebar) yazılır ve PHP sınıfı sunucuda basar, böylece
    sayfa açılışında titreme olmaz. Daraltılmışken fareyle kenar çubuğunun
    üzerine gelinince menü içeriği itmeden (üstüne binerek) geçici olarak
@@ -260,12 +260,26 @@ body.sidebar-dar .sidebar:not(:hover) .nav-txt,
 body.sidebar-dar .sidebar:not(:hover) .nav-caret,
 body.sidebar-dar .sidebar:not(:hover) .nav-group,
 body.sidebar-dar .sidebar:not(:hover) .tenant-info,
-body.sidebar-dar .sidebar:not(:hover) .tenant-mark { display: none; }
+body.sidebar-dar .sidebar:not(:hover) .tenant-mark,
+body.sidebar-dar .sidebar:not(:hover) .sidebar-head-label { display: none; }
+body.sidebar-dar .sidebar:not(:hover) .sidebar-head { justify-content: center; padding: 0; }
 body.sidebar-dar .sidebar:not(:hover) .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
 body.sidebar-dar .sidebar:not(:hover) .tenant-box { justify-content: center; padding-left: 0; padding-right: 0; }
 body.sidebar-dar .sidebar:hover { box-shadow: 10px 0 30px rgba(0, 0, 0, .35); }
 
+/* Daralt/genişlet düğmesi: kenar çubuğunun en üstünde; daraltılmışken de
+   ikon olarak aynı yerde (üstte, ortalı) kalır. */
+.sidebar-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2px 0 11px; margin-bottom: 12px;
+}
+.sidebar-head-label {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted);
+}
 .sidebar-toggle { flex-shrink: 0; }
+.sidebar .sidebar-toggle i { color: var(--text); font-size: 14px; }
+.sidebar .sidebar-toggle:hover i { color: var(--accent-text); }
 .sidebar-toggle i { transition: transform .2s ease; }
 body.sidebar-dar .sidebar-toggle i { transform: rotate(180deg); }
 
@@ -320,8 +334,6 @@ body[data-theme="acik"] .top-bar {
   display: flex; align-items: center; gap: 10px; min-width: 0;
 }
 .top-title i { color: var(--accent-text); font-size: 16px; }
-.top-title .sidebar-toggle i { color: var(--text); font-size: 14px; }
-.top-title .sidebar-toggle:hover i { color: var(--accent-text); }
 .top-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 

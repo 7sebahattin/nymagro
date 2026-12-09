@@ -404,6 +404,16 @@ $sayfaIkonu   = $topbarIcon ?? '';
 
 <!-- ═══ MASAÜSTÜ KENAR ÇUBUĞU ═══ -->
 <aside class="sidebar">
+  <div class="sidebar-head">
+    <span class="sidebar-head-label">Menü</span>
+    <button type="button" class="icon-btn sidebar-toggle js-sidebar-toggle"
+            title="<?= $sidebarDar ? 'Menüyü genişlet' : 'Menüyü daralt' ?>"
+            aria-label="<?= $sidebarDar ? 'Menüyü genişlet' : 'Menüyü daralt' ?>"
+            aria-expanded="<?= $sidebarDar ? 'false' : 'true' ?>">
+      <i class="fa-solid fa-angles-left"></i>
+    </button>
+  </div>
+
   <div class="tenant-box tenant-box-top">
     <div class="tenant-mark"></div>
     <div class="tenant-info">
@@ -480,12 +490,6 @@ $sayfaIkonu   = $topbarIcon ?? '';
   <!-- Masaüstü üst bar -->
   <header class="top-bar">
     <div class="top-title">
-      <button type="button" class="icon-btn sidebar-toggle js-sidebar-toggle"
-              title="<?= $sidebarDar ? 'Menüyü genişlet' : 'Menüyü daralt' ?>"
-              aria-label="<?= $sidebarDar ? 'Menüyü genişlet' : 'Menüyü daralt' ?>"
-              aria-expanded="<?= $sidebarDar ? 'false' : 'true' ?>">
-        <i class="fa-solid fa-angles-left"></i>
-      </button>
       <?php if ($sayfaIkonu !== ''): ?><i class="<?= htmlspecialchars($sayfaIkonu) ?>"></i><?php endif; ?>
       <span><?= htmlspecialchars($sayfaBasligi) ?></span>
     </div>
